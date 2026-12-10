@@ -23,7 +23,7 @@ La Versión 2 entrega el producto completo, refactorizado, documentado y verific
 | **3. Comunicación temprana y oportuna** | Reporte diario obligatorio a las **20:00** en el grupo (3 líneas: *hecho hoy, tarea de mañana, bloqueos*) y alerta inmediata si un bloqueo supera 2 horas. | PRs incrementales desde el día 1 sin entregas de último minuto. |
 | **4. Mejorar el entendimiento del dominio del producto** | **Sesión obligatoria de alineación de dominio (Jue 10 dic, 45 min)** revisando *Lineamientos MSP 2017* (MAIS-FCI, plantas cálidas/frías, Tabla 1 de suelos, 4 fases lunares, tipos de cerca, ciclo fenológico y 8 labores hasta secado y empaquetado). | Acta breve de dominio + validación cruzada de Analista y Tester contra MSP 2017. |
 
-> **Nota sobre Demo V1:** En la reunión de arranque de hoy (10 dic) se confirmará si hubo alguna observación verbal adicional de la profesora durante la demo presencial del 13 de noviembre para integrarla de inmediato al backlog.
+> **Observaciones verbales integradas del audio oficial de la Demo V1:** (1) Mantener el estilo sobrio en el panel **Admin MSP**, pero transformar la vista comunitaria en una experiencia **más «jugable»** (colores vivos, ilustraciones, animaciones activas y sensación de juego); (2) habilitar la **propuesta comunitaria de plantas** con revisión y autorización del **Admin MSP** antes de pasar al Catálogo General; (3) separar claramente el **Catálogo General MSP** del **«mini-catálogo» dinámico de cada huerto**, permitiendo **finalizar ciclos y rotar casillas** con nuevas plantas recomendadas sin perder puntos ni historial; y (4) asegurar que los 6 integrantes dominen la arquitectura de 3 capas, el stack real y declaren con transparencia el uso de IA.
 
 ---
 
@@ -36,7 +36,7 @@ La Versión 2 entrega el producto completo, refactorizado, documentado y verific
 | **F-01** | Nombre del software | Existe | Consolidar *Kawsapacha — Tierra & Comunidad* en todas las pantallas, metadatos, PDF y video. | Ángel / Lenin |
 | **F-02** | **Mapa del Ecuador con los huertos** | Falta | Mapa interactivo del Ecuador con marcadores por coordenadas reales (`latitude`/`longitude`), filtros y ficha emergente. | Mateo / Lenin / Ángel |
 | **F-03** | **Huerto virtual 2D:** tipo de huerto, tipo de cerca, plantas y **ciclo de crecimiento visible** | Mejorar | Tipos de cerca (`CERCA_VIVA`, `MADERA`, `MALLA`, `PIEDRA`, `NINGUNA`), diferenciación visual clara de etapas (`Preparación → Siembra → Crecimiento → Cosecha`) y fix de `selectedPlant is not defined` (P-015). | Ángel / Lenin / Mateo |
-| **F-04** | **Mejora de elementos visuales** (imágenes e iconografía) | Mejorar | Unificar iconografía, calidad de imágenes botánicas/terreno, contraste claro/oscuro y jerarquía visual. | Ángel / Lenin |
+| **F-04** | **Elementos visuales, iconografía y «jugabilidad» comunitaria** *(Audio V1)* | Mejorar | Mantener sobrio el panel MSP; dar a la vista comunitaria personalidad **lúdica/jugable** con colores vivos, mejor iconografía, animaciones GSAP/Lottie activas y feedback visual tipo juego. | Ángel / Lenin |
 | **F-05** | Visualización de rankings | Base | Pulir Ranking Nacional Justo (PRJ proporcional por cultivo activo) con filtros y pruebas. | Lenin / Mateo / María |
 | **F-06** | Enseñanza de saberes ancestrales y usos medicinales | Reforzar | Sección educativa clara sobre saberes ancestrales, calendario lunar y usos/precauciones medicinales. | Nayia / Ángel / Lenin |
 | **F-07** | **Actividades con evidencias** acordes al calendario lunar y conocimientos ancestrales | Parcial | Ampliar `TaskType` y UI a las 8 labores obligatorias: **preparación, siembra, cuidados de crecimiento, baño de las plantas, cosecha, limpieza, secado y empaquetado** + `hoursWorked`. | Mateo / Lenin / Nayia |
@@ -50,6 +50,8 @@ La Versión 2 entrega el producto completo, refactorizado, documentado y verific
 | **F-15** | **Aceptación de reglas del foro** al registrarse | Falta | Checkbox obligatorio + modal de lectura + validación en servidor + fecha en `User`. | Nayia / Mateo / Lenin |
 | **F-16** | **Visualización de fuentes de información** | Parcial | Sección dedicada con bibliografía oficial (MSP 2017, MAIS-FCI, ISO/IEC 25010:2023, fuentes botánicas y créditos). | Nayia / Lenin / Ángel |
 | **F-17** | **Documentación de diseño y casos de prueba en GitHub** | Faltó V1 | Publicar HUs, Arquitectura/Diseño V2, Herramientas, Casos de Prueba ejecutados y evidencias en `documentos-v2/`. | Ángel / María / Todos |
+| **F-18** | **Propuesta comunitaria de plantas + autorización MSP** *(Audio V1)* | Falta | Permitir que un `USUARIO` proponga nuevas especies (`PENDIENTE`) y que el `ADMINISTRADOR` MSP revise y autorice su publicación al Catálogo General. | Mateo / Lenin / Nayia |
+| **F-19** | **Mini-catálogo dinámico del huerto y rotación de ciclos** *(Audio V1)* | Falta | Separar Catálogo General MSP vs. Mis Plantas Activas del Huerto (duración por ciclo); permitir **Finalizar ciclo / Rotar casilla** archivando historial y puntos para sembrar otra especie recomendada. | Mateo / Lenin / Ángel |
 
 ### 2.2. Características de Calidad ISO/IEC 25010:2023 (Revisión 9 × 40 y 5 Indispensables)
 
@@ -139,7 +141,7 @@ Cada integrante debe guiarse directamente por **su ficha** para completar sus en
 **Paso a paso obligatorio:**
 1. **Día 1 (Jue 10 Dic) — Arranque y control de GitHub:**
    - Activar en GitHub (*Settings → Branches*) protección básica de `main` para exigir Pull Request antes de mergear.
-   - Enviar `PLAN_TRABAJO_V2.pdf` al grupo y dirigir la **sesión de dominio MSP 2017 (45 min)** junto con Nayia; anotar cualquier observación verbal adicional de la demo V1.
+   - Enviar `PLAN_TRABAJO_V2.pdf` al grupo y dirigir junto con Nayia la **sesión de dominio MSP 2017 y alineación técnica (45 min)** asegurando que los 6 integrantes dominen la arquitectura real de 3 capas (Frontend / Backend Express+REST / Persistencia Prisma+PostgreSQL) y el stack real sin confusiones.
 2. **Días 2–4 (Vie 11 – Dom 13 Dic) — Seguimiento diario y PRs:**
    - Pedir reporte diario a las **20:00** en el grupo (*hecho hoy / mañana / bloqueos*) y destrabar dependencias entre roles.
    - Revisar cada Pull Request hacia `develop` verificando que: (a) use `.github/pull_request_template.md`, (b) el autor corresponda al rol de los archivos modificados, (c) no incluya `.env` ni `.sql`.
@@ -183,7 +185,9 @@ Cada integrante debe guiarse directamente por **su ficha** para completar sus en
        - `HU-013`: Foro comunitario con mecanismo de moderación y reportes.
        - `HU-014`: Bodega comunitaria (herramientas, implementos, semillas, abonos y secado).
        - `HU-015`: Enseñanza de saberes ancestrales, usos medicinales y visualización de fuentes de información.
-       - `HU-016` (o `RNF-01..05`): Requisitos de calidad ISO/IEC 25010:2023 (Capacidad de interacción, Fiabilidad, Seguridad, Mantenibilidad, Flexibilidad).
+       - `HU-016`: Requisitos de calidad ISO/IEC 25010:2023 (Capacidad de interacción con enfoque «jugable», Fiabilidad, Seguridad, Mantenibilidad, Flexibilidad).
+       - `HU-017` *(Audio V1)*: Propuesta de nuevas plantas por usuarios/comunidades con revisión y autorización del Administrador MSP al Catálogo General.
+       - `HU-018` *(Audio V1)*: Gestión dinámica del «mini-catálogo» activo por huerto (duración por ciclo, finalización de cosecha, historial y rotación/reemplazo de casilla con especie recomendada).
 4. **Días 5–7 (Lun 14 – Mié 16 Dic) — Validación y Video:**
    - Verificar en la app desplegada que los textos legales, fuentes y reglas del dominio coincidan con tus documentos.
    - Registrar tu uso de IA en `DECLARACION_USO_IA_V2.md` y presentar la documentación ISO 25010 + HUs en la Parte 2 del video (6:00–7:00).
@@ -198,8 +202,10 @@ Cada integrante debe guiarse directamente por **su ficha** para completar sus en
 
 **Paso a paso obligatorio:**
 1. **Día 1–2 (Jue 10 – Vie 11 Dic, entregar antes de las 20:00) — Modelo ER V2 y Bocetos UI:**
-   - Diseñar el **Modelo Entidad-Relación (ER) actualizado V2** incorporando los nuevos campos/tablas acordados con Mateo: consentimientos en `User`, tipos de cerca en `Garden`, 8 valores en `TaskType` + `hoursWorked` en `Activity`, categoría `IMPLEMENTOS` en `InventoryItem`, y `ForumReport` + `hidden` en `ForumPost`/`ForumComment`.
-   - Entregar bocetos/guía visual para Lenin respondiendo directamente a la retroalimentación de la profesora:
+   - Diseñar el **Modelo Entidad-Relación (ER) actualizado V2** incorporando los nuevos campos/tablas acordados con Mateo: consentimientos en `User`, tipos de cerca en `Garden`, propuesta/estado en `Plant` (`status`, `proposedById`), rotación e historial de ciclos en `Crop` (`active`, `cycleMonths`, `finishedAt`), 8 valores en `TaskType` + `hoursWorked` en `Activity`, categoría `IMPLEMENTOS` en `InventoryItem`, y `ForumReport` + `hidden` en `ForumPost`/`ForumComment`.
+   - Entregar bocetos/guía visual para Lenin respondiendo directamente a la retroalimentación y al audio de la profesora:
+     - **Doble personalidad visual (Audio V1):** mantener el estilo formal/institucional en el panel **Admin MSP**, pero transformar las vistas de la **comunidad y el huerto 2D** en una experiencia **«jugable»** (más colores botánicos vivos, medallas/XP visibles, animaciones activas y sensación de juego).
+     - **Separación Catálogo General vs. Mini-catálogo del huerto (Audio V1):** diseñar pestañas/vistas claramente separadas para el Catálogo General MSP, «Mis Plantas Activas del Huerto» (con duración del ciclo y botón *Finalizar ciclo y rotar*) e «Historial de ciclos».
      - **Ciclo de crecimiento en el tablero 2D:** definir escala visual clara para cada etapa: (1) *Preparación* (suelo preparado/surcos + etiqueta `25%`), (2) *Siembra* (brote/semilla + `50%`), (3) *Crecimiento* (planta mediana con borde térmico rojo/verde + `75%`), (4) *Cosecha* (planta madura destacada + ícono de cosecha + `100%`).
      - **Tipo de huerto y tipo de cerca en el 2D:** bordes/marcos visuales distintos para *Cerca viva*, *Madera*, *Malla*, *Piedra* y *Sin cerca*, más distintivo de tipología (*En tierra*, *Vertical*, *Recipientes*, *Colgante*).
      - **Mapa del Ecuador:** diseño del contenedor del mapa, pines por estado (`ACTIVO`), leyenda y tarjeta emergente del huerto.
@@ -226,6 +232,8 @@ Cada integrante debe guiarse directamente por **su ficha** para completar sus en
 1. **Día 1–2 (Jue 10 – Vie 11 Dic, antes de las 20:00) — Migración Prisma V2 y Reglas de Dominio:**
    - Actualizar `codigo-v2/prisma/schema.prisma` y generar migración aditiva (sin borrar datos existentes):
      - En `User`: agregar `acceptedTermsAt DateTime?`, `acceptedPrivacyAt DateTime?`, `acceptedForumRulesAt DateTime?`.
+     - En `Plant` *(Audio V1)*: agregar `status` (`PENDIENTE`/`APROBADA`/`RECHAZADA`, default `APROBADA` para existentes), `proposedById String?`, `reviewedById String?`, `reviewNote String?` y `cycleMonths Int?`.
+     - En `Crop` *(Audio V1 — rotación de ciclos)*: agregar `active Boolean @default(true)` y `finishedAt DateTime?`; reemplazar la restricción rígida `@@unique([gardenId, cell])` por un **índice único parcial SQL** (`WHERE active = true`) para que una casilla acepte nuevos ciclos tras finalizar cosecha sin perder historial ni puntos.
      - En `TaskType`: agregar `BANO_PLANTAS`, `LIMPIEZA`, `SECADO`, `EMPAQUETADO` (conservando los 5 actuales).
      - En `Activity`: agregar `hoursWorked Float?`.
      - En `ForumPost` y `ForumComment`: agregar `hidden Boolean @default(false)` y crear modelo `ForumReport` (`id`, `reporterId`, `postId?`, `commentId?`, `reason`, `status` [`PENDIENTE`, `RESUELTO`, `DESCARTADO`], `reviewedById?`, `createdAt`).
@@ -236,6 +244,8 @@ Cada integrante debe guiarse directamente por **su ficha** para completar sus en
 2. **Días 2–3 (Vie 11 – Sáb 12 Dic) — Endpoints V2 y Errores HTTP Completos:**
    - `POST /api/auth/register`: exigir `acceptedTerms === true`, `acceptedPrivacy === true` y `acceptedForumRules === true`; si falta alguno, responder HTTP `400` indicando exactamente qué aceptación falta; guardar timestamps en BD.
    - `GET /api/huertos/mapa`: devolver lista pública de huertos activos/validados con `id`, `name`, `communityName`, `province`, `parish`, `latitude`, `longitude`, `architecture`, `fence`, `soil`, `cropsCount`, `status`.
+   - `POST /api/plantas/propuestas` *(Audio V1)*: permitir a cualquier `USUARIO` proponer una planta (`status: PENDIENTE`) + `GET /api/admin/plantas/propuestas` y `PATCH /api/admin/plantas/:id/autorizar` (solo `ADMINISTRADOR` aprueba y publica al Catálogo General, o rechaza con motivo, con `AuditLog`).
+   - `POST /api/huertos/:id/cultivos/:cropId/rotar` *(Audio V1)*: finalizar ciclo del cultivo actual (`active: false`, `finishedAt: now()`) preservando actividades y puntos, y opcionalmente sembrar la nueva especie recomendada en la misma casilla; `GET /api/huertos/:id/cultivos/historial` para consultar ciclos pasados.
    - `POST /api/cultivos/:id/actividades`: aceptar las 8 labores + `hoursWorked` (opcional/validado `0.25–12 h`), actualizar avance de retos/misiones y acreditar puntos al aprobarse.
    - `POST /api/foro/reportes` (usuarios autenticados) y `GET /api/admin/foro/reportes` + `PATCH /api/admin/foro/reportes/:id` (solo `ADMINISTRADOR`: ocultar post/comentario, cerrar hilo o descartar reporte, registrando en `AuditLog`).
    - **Middleware centralizado de errores (`src/middlewares/errorHandler.js`):** traducir TODOS los errores a mensajes completos y claros en español (Multer `LIMIT_FILE_SIZE` → HTTP `413` con `{ error: "La fotografía supera el tamaño máximo permitido de 5 MB. Comprime la imagen o elige otra más ligera." }`, `P2002` → HTTP `409` específico, validaciones → HTTP `400` indicando el campo).
@@ -266,6 +276,8 @@ Cada integrante debe guiarse directamente por **su ficha** para completar sus en
 2. **Días 2–3 (Vie 11 – Sáb 12 Dic) — Refactorización Modular y Nuevas Pantallas V2:**
    - Dividir `codigo-v2/public/app.js` (5,428 líneas) en módulos claros dentro de `codigo-v2/public/js/modules/` (`api.js`, `state.js`, `auth.js`, `map-ecuador.js`, `virtual-grid.js`, `activities.js`, `forum.js`, `warehouse.js`, `gamification.js`, `sources.js`) con comentarios e indentación uniforme (respetando CSP `'self'`).
    - Implementar las funcionalidades faltantes en UI:
+     - **Personalidad visual «jugable» + animaciones activas *(Audio V1)*:** integrar estilos coloridos/lúdicos de Ángel y activar animaciones GSAP/Lottie en comunidad (al sembrar, regar, completar retos o subir de nivel), manteniendo el estilo formal solo en el panel Admin MSP.
+     - **Propuesta de plantas + Mini-catálogo dinámico con rotación *(Audio V1)*:** agregar botón «Proponer nueva planta al MSP» (para usuarios) y bandeja de autorización (para Admin MSP); separar claramente **Catálogo General MSP** vs. **Mis Plantas Activas del Huerto** mostrando duración del ciclo, botón **«Finalizar ciclo / Rotar casilla»** (sugiriendo plantas recomendadas) y pestaña **Historial de ciclos**.
      - **3 checkboxes obligatorios en registro (`auth.js`):** Términos y condiciones, Uso de datos personales y Reglas del foro, cada uno con enlace modal para leer los textos redactados por Nayia; deshabilitar o validar envío mostrando mensaje exacto si falta marcar alguno.
      - **Mapa del Ecuador con huertos (`map-ecuador.js`):** integrar mapa interactivo del Ecuador (ej. Leaflet servido localmente en `public/vendor/leaflet` para cumplir CSP `'self'`, o mapa SVG interactivo del Ecuador con proyección real lat/lon) consumiendo `GET /api/huertos/mapa`, con pines clickeables y filtro por provincia.
      - **Actividades completas + horas (`activities.js`):** habilitar las 8 labores (*Preparación, Siembra, Cuidados de crecimiento, Baño de las plantas, Cosecha, Limpieza, Secado, Empaquetado*), campo de **horas trabajadas**, aviso lunar y manejo de errores legible (incluyendo fotos >5 MB).
@@ -303,8 +315,10 @@ Cada integrante debe guiarse directamente por **su ficha** para completar sus en
        - `P-027`: Foro comunitario — publicación, reporte de contenido y moderación por Administrador.
        - `P-028`: Bodega comunitaria — registro y movimiento en las 4 categorías (incluyendo **Implementos**) + secado y etiqueta 100 g.
        - `P-029`: Consulta de sección educativa de saberes ancestrales y **Fuentes de información**.
+       - `P-030` *(Audio V1)*: Propuesta de nueva planta por `USUARIO` → revisión y autorización por `ADMINISTRADOR` MSP → publicación en el Catálogo General.
+       - `P-031` *(Audio V1)*: Rotación dinámica de ciclo en huerto — finalizar ciclo de cultivo con evidencias aprobadas, verificar preservación de historial/puntos y sembrar nueva planta recomendada en la misma casilla.
      - **Bloque C — Casos de Calidad ISO/IEC 25010:2023 (`PC-001` a `PC-014`):**
-       - *Capacidad de interacción (`PC-001..004`):* mensajes de error completos en formularios/API, conservación de datos tras error, contraste claro/oscuro, facilidad de navegación.
+       - *Capacidad de interacción (`PC-001..004`):* mensajes de error completos en formularios/API, conservación de datos tras error, contraste claro/oscuro, **experiencia «jugable» (colores, animaciones activas y progreso visual en comunidad vs. vista formal MSP)**.
        - *Fiabilidad (`PC-005..006`):* cero excepciones en consola del navegador durante el recorrido completo y respuesta `ok: true` en `/api/health`.
        - *Seguridad (`PC-007..009`):* acceso denegado (HTTP 403) para `USUARIO` en rutas admin, bloqueo de autovalidación, archivo falso renombrado a `.jpg` rechazado.
        - *Mantenibilidad (`PC-010..012`):* evidencia de ejecución en verde de `npm run check`, `npm test` y estructura modular verificada en `codigo-v2/`.
