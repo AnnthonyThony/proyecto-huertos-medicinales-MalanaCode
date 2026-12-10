@@ -8,3 +8,6 @@ backups/
 *.tar.gz
 *.sql
 *.bak
+*.log
+.DS_Store
+Thumbs.db
