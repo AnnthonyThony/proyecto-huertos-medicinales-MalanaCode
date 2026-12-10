@@ -51,18 +51,18 @@ proyecto-huertos-medicinales-MalanaCode/
 
 ---
 
-## 2. Equipo, Roles y Flujo de Ramas Git
+## 2. Equipo, Roles, Specs y Flujo de Ramas Git
 
-Cada integrante trabaja estrictamente bajo su rol asignado y en su propia rama (creada a partir de `develop`):
+Cada integrante trabaja estrictamente bajo su rol asignado y en su propia rama (creada a partir de `develop`). Antes de iniciar, todos deben revisar el [**Plan de Trabajo Operativo V2 (PDF)**](./documentos-v2/00-gestion-proyecto/PLAN_TRABAJO_V2.pdf) y el [**Contrato Compartido V2**](./documentos-v2/00-gestion-proyecto/specs-por-rol/00_CONTRATO_COMPARTIDO_V2.md):
 
-| Integrante | Rol | Rama asignada | Área principal |
-| :--- | :--- | :--- | :--- |
-| **Anthony Minayo** | Gestor del Proyecto | `docs/gestion-pm` | `documentos-v2/00-gestion-proyecto/`, `README.md`, despliegue e integración |
-| **Nayia Cóndor** | Analista | `docs/analisis-requisitos` | `documentos-v2/01-analisis-requisitos/` (ISO 25010, HUs V2, textos legales y fuentes) |
-| **Ángel Barahona** | Diseñador | `design/arquitectura-ui` | `documentos-v2/02-arquitectura-diseno/`, `codigo-v2/public/css/`, `codigo-v2/public/assets/` |
-| **Mateo Yaguari** | Programador Backend | `feat/backend-v2` | `codigo-v2/src/`, `codigo-v2/prisma/`, `codigo-v2/tests/unit/`, docs técnicas |
-| **Lenin Jerez** | Programador Frontend | `feat/frontend-v2` | `codigo-v2/public/js/`, `codigo-v2/public/index.html`, `codigo-v2/public/app.js`, docs técnicas |
-| **María Alquinga** | Tester (QA) | `qa/pruebas-v2` | `documentos-v2/04-pruebas-calidad/`, `codigo-v2/tests/quality/`, `codigo-v2/tests/e2e/` |
+| Integrante | Rol | Rama asignada | Carpetas propias | Spec y guía paso a paso |
+| :--- | :--- | :--- | :--- | :--- |
+| **Anthony Minayo** | Gestor del Proyecto | `docs/gestion-pm` | [`00-gestion-proyecto/`](./documentos-v2/00-gestion-proyecto/), `README.md`, `.github/` | [Spec PM](./documentos-v2/00-gestion-proyecto/specs-por-rol/01_SPEC_ANTHONY_PM.md) |
+| **Nayia Cóndor** | Analista | `docs/analisis-requisitos` | [`01-analisis-requisitos/`](./documentos-v2/01-analisis-requisitos/) | [Spec Analista](./documentos-v2/00-gestion-proyecto/specs-por-rol/02_SPEC_NAYIA_ANALISTA.md) |
+| **Ángel Barahona** | Diseñador | `design/arquitectura-ui` | [`02-arquitectura-diseno/`](./documentos-v2/02-arquitectura-diseno/), `codigo-v2/public/css/`, `assets/` | [Spec Diseñador](./documentos-v2/00-gestion-proyecto/specs-por-rol/03_SPEC_ANGEL_DISENADOR.md) |
+| **Mateo Yaguari** | Programador Backend | `feat/backend-v2` | `codigo-v2/src/`, `prisma/`, `tests/unit/`, [`03-herramientas/`](./documentos-v2/03-herramientas-tecnologias/) | [Spec Backend](./documentos-v2/00-gestion-proyecto/specs-por-rol/04_SPEC_MATEO_BACKEND.md) |
+| **Lenin Jerez** | Programador Frontend | `feat/frontend-v2` | `codigo-v2/public/js/`, `index.html`, `app.js`, [`03-herramientas/`](./documentos-v2/03-herramientas-tecnologias/) | [Spec Frontend](./documentos-v2/00-gestion-proyecto/specs-por-rol/05_SPEC_LENIN_FRONTEND.md) |
+| **María Alquinga** | Tester (QA) | `qa/pruebas-v2` | [`04-pruebas-calidad/`](./documentos-v2/04-pruebas-calidad/), `tests/quality/`, `tests/e2e/` | [Spec Tester QA](./documentos-v2/00-gestion-proyecto/specs-por-rol/06_SPEC_MARIA_TESTER.md) |
 
 ### Reglas de contribución
 1. **No realizar commits directos a `main`.** Todos los cambios se integran mediante **Pull Request hacia `develop`**, y de `develop` a `main` tras validación de QA y del Gestor del Proyecto.
