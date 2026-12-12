@@ -3539,7 +3539,7 @@
             </div>
 
             <div class="kp-selected-plant-strip mb-2" id="cropPlantPreview">
-              ${renderCompactPlant(selectedPlant)}
+              ${renderCompactPlant(plantaSeleccionada)}
             </div>
 
             <div class="kp-plant-picker mb-2">
