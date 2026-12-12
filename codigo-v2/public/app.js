@@ -1,3 +1,5 @@
+import { createApiClient } from './js/modules/api.js';
+
 (() => {
   'use strict';
 
@@ -268,25 +270,15 @@
 
   const app = $('#app');
 
-  async function realizarPeticion(url, opts = {}) {
-    const isForm = opts.body instanceof FormData;
-    const r = await fetch(url, {
-      credentials: 'same-origin',
-      ...opts,
-      headers: isForm ? opts.headers : { 'Content-Type': 'application/json', ...opts.headers }
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      if (r.status === 401 && state.user) {
+  const { request, post } = createApiClient({
+    onUnauthorized: () => {
+      if (state.user) {
         state.user = null;
-        setTimeout(() => navigate('inicio'), 80);
+        closeModal();
+        go('inicio');
       }
-      throw new Error(data.error || `Error ${r.status}`);
     }
-    return data;
-  }
-  const request = realizarPeticion;
-  const post = (url, data, method = 'POST') => realizarPeticion(url, { method, body: JSON.stringify(data) });
+  });
 
   function mostrarNotificacion(message, ok = true) {
     const id = 't' + Date.now() + Math.floor(Math.random() * 100);
