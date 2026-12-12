@@ -4779,6 +4779,9 @@
     const id = el.dataset.id;
 
     switch (type) {
+      case 'retry-load':
+        window.location.reload();
+        break;
       case 'toggle-menu':
         $('#sidebar')?.classList.toggle('open');
         $('#mobileBackdrop')?.classList.toggle('active');
@@ -5421,7 +5424,7 @@
           <div class="brand-mark">${icon('exclamation-circle')}</div>
           <strong>No se pudo cargar Kawsapacha</strong>
           <p>${e(err.message)}</p>
-          <button class="btn-forest" onclick="location.reload()">Reintentar</button>
+          <button type="button" class="btn-forest" data-action="retry-load">Reintentar</button>
         </main>`;
     }
   })();
