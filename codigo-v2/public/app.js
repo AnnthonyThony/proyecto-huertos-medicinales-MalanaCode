@@ -2634,10 +2634,10 @@ import {
         break;
       }
       case 'open-talents':
-        talentsModal();
+        await talentsModal();
         break;
       case 'open-talents-review':
-        talentsReviewModal();
+        await talentsReviewModal();
         break;
       case 'delete-talent':
         await deleteTalent(id);
@@ -2649,7 +2649,7 @@ import {
         openTalentRejection(id);
         break;
       case 'claim-challenge': {
-        await claimChallenge(id);
+        await claimChallenge(id, el);
         break;
       }
       case 'new-challenge':

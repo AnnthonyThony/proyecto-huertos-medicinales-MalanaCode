@@ -1,9 +1,35 @@
 import { state, LEVELS, COMMUNITY_TYPE_LABELS, TALENT_CATEGORIES, TALENT_STATUS_LABELS } from './state.js';
 
+export function calculateLevelProgress({ points, level } = {}) {
+  if (typeof points !== 'number' || !Number.isFinite(points) || points < 0 || !Object.hasOwn(LEVELS, level)) {
+    return null;
+  }
+  const expectedLevel = points >= 300 ? 'MAESTRO' : points >= 100 ? 'OFICIAL' : 'APRENDIZ';
+  if (level !== expectedLevel) return null;
+
+  if (level === 'MAESTRO') {
+    return { percent: 100, remaining: 0, nextLevel: null };
+  }
+  const start = level === 'OFICIAL' ? 100 : 0;
+  const next = level === 'OFICIAL' ? 300 : 100;
+  return {
+    percent: Math.max(0, Math.min(99.9, Math.round(((points - start) / (next - start)) * 1000) / 10)),
+    remaining: next - points,
+    nextLevel: level === 'OFICIAL' ? LEVELS.MAESTRO : LEVELS.OFICIAL
+  };
+}
+
+export function calculateChallengeProgress({ progress, targetCount } = {}) {
+  if (typeof targetCount !== 'number' || !Number.isFinite(targetCount) || targetCount <= 0 ||
+      typeof progress !== 'number' || !Number.isFinite(progress) || progress < 0) return null;
+  return Math.max(0, Math.min(100, Math.round((progress / targetCount) * 100)));
+}
+
 export function createGamificationModule({
   $, e, cap, icon, fmt, initial, empty, pageHead, field, select, form,
   showModal, closeModal, reviewModal, render, toast, request, post
 }) {
+  const claimsInFlight = new Set();
   function rankingRows(items, maxScoreOverride = null) {
     if (!items.length) {
       return empty('trophy', 'El ranking comenzará pronto', 'Los huertos aparecen aquí cuando están activos y tienen cultivos registrados con evidencias aprobadas.');
@@ -86,31 +112,35 @@ export function createGamificationModule({
 
       <div class="row g-3 mt-2">
         ${challenges.length ? challenges.map(c => {
-          const pct = Math.min(100, Math.round((c.progress / c.targetCount) * 100));
+          const pct = calculateChallengeProgress(c);
+          const progressText = pct === null ? 'Progreso no disponible' : `${pct}%`;
+          const current = typeof c.progress === 'number' && Number.isFinite(c.progress) && c.progress >= 0 ? c.progress : '—';
+          const target = typeof c.targetCount === 'number' && Number.isFinite(c.targetCount) ? c.targetCount : '—';
           return `
             <div class="col-md-6 col-lg-4">
-              <div class="card h-100 p-3 kp-challenge-card border rounded-3 shadow-sm d-flex flex-column justify-content-between">
+              <div class="card h-100 p-3 kp-challenge-card kp-mission-card border rounded-3 shadow-sm d-flex flex-column justify-content-between">
                 <div>
                   <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-forest">${e(c.category)}</span>
+                    <span class="badge text-bg-success">${e(c.category)}</span>
                     <span class="badge bg-success-subtle text-success fw-bold">+${fmt(c.pointsReward)} pts</span>
                   </div>
                   <h3 class="card-title mb-1" style="font-size:16px">${e(c.title)}</h3>
                   <p class="small text-muted mb-3">${e(c.description)}</p>
                 </div>
                 <div>
-                  <div class="d-flex justify-content-between align-items-center small mb-1">
-                    <span>Progreso: <strong>${c.progress} / ${c.targetCount}</strong></span>
-                    <span class="fw-bold">${pct}%</span>
+                  <div class="d-flex justify-content-between align-items-center small mb-1 text-dark">
+                    <span>Progreso: <strong>${e(String(current))} / ${e(String(target))}</strong></span>
+                    <span class="fw-bold">${progressText}</span>
                   </div>
-                  <div class="progress mb-3" style="height:8px">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: ${pct}%" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"></div>
-                  </div>
+                  ${pct === null ? '' : `<div class="progress mb-3" style="height:8px">
+                    <div class="progress-bar bg-success" role="progressbar" aria-label="Progreso del reto ${e(c.title)}" style="width: ${pct}%" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>`}
                   ${c.rewardClaimed ? `
                     <div class="p-2 text-center rounded bg-success-subtle text-success small fw-medium">
                       ${icon('check-circle-fill')} Recompensa acreditada
                     </div>
                   ` : c.completed ? `
+                    <p class="small text-dark fw-semibold mb-2">Completado, pendiente de reclamar</p>
                     <button type="button" class="btn btn-success btn-sm w-100 fw-bold" data-action="claim-challenge" data-id="${e(c.id)}">
                       ${icon('gift')} Reclamar ${fmt(c.pointsReward)} puntos
                     </button>
@@ -261,10 +291,18 @@ export function createGamificationModule({
   }
 
   function renderLevelProgress(d) {
-    return `<div class="progress" style="height:9px;background:var(--surface-soft)">
-              <div class="progress-bar" role="progressbar" aria-label="Progreso de nivel" aria-valuenow="${Math.min(d.points, 300)}" aria-valuemin="0" aria-valuemax="300" style="width:${Math.min(100, d.points < 100 ? d.points : d.points < 300 ? ((d.points - 100) / 2) : 100)}%;background:#548566"></div>
+    const progress = calculateLevelProgress(d);
+    if (!progress) {
+      return `<p class="tiny-note mt-2 mb-3">Progreso de nivel no disponible. Los puntos y el nivel serán verificados con el servidor.</p>`;
+    }
+    const levelName = LEVELS[d.level];
+    const destination = progress.nextLevel || levelName;
+    return `<p class="tiny-note mb-2">Puntos acumulados: ${fmt(d.points)} pts</p>
+            <div class="progress kp-xp-bar" style="height:9px;background:var(--surface-soft)">
+              <div class="progress-bar bg-success" role="progressbar" aria-label="Progreso de ${levelName} hacia ${destination}" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100" style="width:${progress.percent}%"></div>
             </div>
-            <p class="tiny-note mt-2 mb-3">Aprendiz: 0–99 pts · Oficial: 100–299 pts · Maestro: 300+ pts.</p>`;
+            <p class="tiny-note mt-2 mb-1">${String(progress.percent).replace('.', ',')}% del nivel ${levelName}.</p>
+            <p class="tiny-note mb-3">${progress.nextLevel ? `Faltan ${fmt(progress.remaining)} pts para ${progress.nextLevel}.` : 'Nivel máximo alcanzado.'}</p>`;
   }
 
   function updateRankSearch(value) {
@@ -282,36 +320,63 @@ export function createGamificationModule({
   async function deleteTalent(id) {
     await request(`/api/talentos/${encodeURIComponent(id)}`, { method: 'DELETE' });
     toast('Talento eliminado.');
-    talentsModal();
+    await talentsModal();
   }
 
   async function certifyTalent(id) {
     await post(`/api/talentos/${encodeURIComponent(id)}/validar`, { status: 'VALIDADO' }, 'PATCH');
     toast('Saber certificado exitosamente (+25 pts).');
-    talentsReviewModal();
+    await talentsReviewModal();
   }
 
   function openTalentRejection(id) {
     reviewModal(id, 'reject-talent');
   }
 
-  async function claimChallenge(id) {
-    const out = await post(`/api/retos/${encodeURIComponent(id)}/reclamar`);
-    toast(`¡Reto completado! +${out.pointsAwarded} pts acreditados.`);
-    await render();
+  async function claimChallenge(id, button) {
+    if (claimsInFlight.has(id)) return;
+    claimsInFlight.add(id);
+    if (button) button.disabled = true;
+    let claimed = false;
+    try {
+      const out = await post(`/api/retos/${encodeURIComponent(id)}/reclamar`);
+      claimed = true;
+      const awarded = out.pointsAwarded;
+      toast(typeof awarded === 'number' && Number.isFinite(awarded)
+        ? `¡Recompensa acreditada! +${awarded} pts.`
+        : '¡Recompensa acreditada!');
+
+      let refreshFailed = false;
+      try {
+        const me = await request('/api/me');
+        if (me.user) state.user = me.user;
+        else refreshFailed = true;
+      } catch {
+        refreshFailed = true;
+      }
+      try {
+        await render();
+      } catch {
+        refreshFailed = true;
+      }
+      if (refreshFailed) toast('La recompensa se acreditó, pero no se pudo actualizar toda la vista. Recarga la página para ver los datos actuales.', false);
+    } finally {
+      claimsInFlight.delete(id);
+      if (!claimed && button) button.disabled = false;
+    }
   }
 
   async function declareTalent(values) {
     await post('/api/talentos', values);
     toast('Saber tradicional registrado para certificación.');
-    talentsModal();
+    await talentsModal();
   }
 
   async function rejectTalent(values) {
     await post(`/api/talentos/${encodeURIComponent(values.id)}/validar`, { status: 'RECHAZADO', reviewNote: values.reason }, 'PATCH');
     toast('Talento marcado como no certificado.');
     closeModal();
-    talentsReviewModal();
+    await talentsReviewModal();
   }
 
   async function createChallenge(values) {
