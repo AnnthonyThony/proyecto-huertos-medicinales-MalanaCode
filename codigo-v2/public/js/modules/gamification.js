@@ -27,7 +27,7 @@ export function calculateChallengeProgress({ progress, targetCount } = {}) {
 
 export function createGamificationModule({
   $, e, cap, icon, fmt, initial, empty, pageHead, field, select, form,
-  showModal, closeModal, reviewModal, render, toast, request, post
+  showModal, closeModal, reviewModal, render, toast, request, post, playAchievement
 }) {
   const claimsInFlight = new Set();
   function rankingRows(items, maxScoreOverride = null) {
@@ -360,6 +360,7 @@ export function createGamificationModule({
         refreshFailed = true;
       }
       if (refreshFailed) toast('La recompensa se acreditó, pero no se pudo actualizar toda la vista. Recarga la página para ver los datos actuales.', false);
+      playAchievement('challenge-claimed');
     } finally {
       claimsInFlight.delete(id);
       if (!claimed && button) button.disabled = false;

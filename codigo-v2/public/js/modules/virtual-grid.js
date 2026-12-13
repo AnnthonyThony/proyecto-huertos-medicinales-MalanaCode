@@ -36,7 +36,7 @@ const STAGE_PROGRESS = Object.freeze({
 export function createVirtualGridModule({
   $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select,
   openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
-  activityCard, request, post
+  activityCard, request, post, playAchievement
 }) {
   let activeGardenId = null;
   let gardenTab = 'board';
@@ -897,6 +897,7 @@ export function createVirtualGridModule({
     closeModal();
     await render();
     toast('Cultivo asignado a la parcela.');
+    playAchievement('crop-seeded');
   }
 
   return { renderParcelCell, getFilteredGardenCells, renderGardenGridOrTable, gardenPage,

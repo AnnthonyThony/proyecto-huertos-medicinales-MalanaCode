@@ -146,6 +146,21 @@ import {
     else location.hash = next;
   }
 
+  const communityScreens = new Set(['resumen', 'huertos', 'huerto', 'retos', 'actividades', 'asamblea', 'bodega']);
+
+  function applyVisualPersonality(screen) {
+    document.body.classList.toggle('kp-mode-community', communityScreens.has(screen));
+    document.body.classList.toggle('kp-mode-msp', screen === 'administracion');
+  }
+
+  function playAchievement(event) {
+    try {
+      window.KawsapachaMotion?.playAchievement?.(event, state.screen);
+    } catch (error) {
+      console.warn('No se pudo mostrar la animación de confirmación.', error);
+    }
+  }
+
   function navigate(screen, id) {
     state.screen = screen;
     state.gardenId = screen === 'huerto' ? (id || null) : null;
@@ -1325,6 +1340,7 @@ import {
       resetScrollLocks();
       if (window.KawsapachaMotion) window.KawsapachaMotion.killTriggers();
       app.innerHTML = frame(content);
+      applyVisualPersonality(screen);
       const titleMap = {
         resumen: 'Resumen',
         comunidades: 'Comunidades',
@@ -1670,7 +1686,7 @@ import {
     updateRankSearch, updateRankTypeFilter, deleteTalent, certifyTalent,
     openTalentRejection, claimChallenge, declareTalent, rejectTalent, createChallenge } = createGamificationModule({
     $, e, cap, icon, fmt, initial, empty, pageHead, field, select, form,
-    showModal, closeModal, reviewModal, render, toast, request, post
+    showModal, closeModal, reviewModal, render, toast, request, post, playAchievement
   });
 
   const { forumPage, forumPostModal, forumPostDetailModal, setForumCategory,
@@ -1692,7 +1708,7 @@ import {
     setActivityTab, approveActivity, openActivityRejection, submitActivity,
     editActivity, rejectActivity, updateTaskVisibility } = createActivitiesModule({
     $, e, cap, icon, fmt, shortDate, status, kvGrid, pageHead, empty, select, form,
-    openWizardModal, closeModal, reviewModal, render, toast, request, post
+    openWizardModal, closeModal, reviewModal, render, toast, request, post, playAchievement
   });
 
   const { gardenPage, cropModal, cropDetailModal, refreshGardenGridMount,
@@ -1701,7 +1717,7 @@ import {
     deleteCrop, scrollGardenLog, submitCrop } = createVirtualGridModule({
     $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select,
     openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
-    activityCard, request, post
+    activityCard, request, post, playAchievement
   });
 
   function communityModal(id = null) {

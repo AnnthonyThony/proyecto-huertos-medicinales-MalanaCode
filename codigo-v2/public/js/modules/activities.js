@@ -25,7 +25,7 @@ export function validateActivityPhoto(files) {
 
 export function createActivitiesModule({
   $, e, cap, icon, fmt, shortDate, status, kvGrid, pageHead, empty, select, form,
-  openWizardModal, closeModal, reviewModal, render, toast, request, post
+  openWizardModal, closeModal, reviewModal, render, toast, request, post, playAchievement
 }) {
   let activePhotoCleanup = null;
 
@@ -354,6 +354,7 @@ export function createActivitiesModule({
     closeModal();
     await render();
     toast('Evidencia fotográfica enviada para validación.');
+    playAchievement(formData.get('task') === 'RIEGO' ? 'activity-watering' : 'activity-photo');
   }
 
   async function editActivity(values) {
