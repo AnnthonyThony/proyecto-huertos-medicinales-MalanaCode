@@ -6,6 +6,7 @@ import { createActivitiesModule } from './js/modules/activities.js';
 import { createGamificationModule } from './js/modules/gamification.js';
 import { createForumModule } from './js/modules/forum.js';
 import { createWarehouseModule } from './js/modules/warehouse.js';
+import { createSourcesModule } from './js/modules/sources.js';
 import {
   state,
   ROLES,
@@ -1392,6 +1393,8 @@ import {
   }
   const showModal = mostrarModal;
 
+  const { creditsModal } = createSourcesModule({ e, cap, showModal });
+
   function cerrarModal() {
     const el = $('#appModal');
     const inst = el ? bootstrap.Modal.getInstance(el) : null;
@@ -2431,29 +2434,6 @@ import {
       'Registrar observación',
       'sm',
       type === 'observe-garden' ? 'Observar huerto' : 'Rechazar evidencia'
-    );
-  }
-
-  async function creditsModal() {
-    if (!state.attributions) {
-      state.attributions = await fetch('/assets/ATTRIBUTION.json').then(r => r.json()).catch(() => ({}));
-    }
-    const items = Object.entries(state.attributions || {});
-    showModal(
-      'Créditos y licencias de imágenes',
-      `<p class="modal-intro">Las fotografías botánicas de especies reales provienen de Wikimedia Commons bajo licencias libres (CC0, CC BY, CC BY-SA). Las imágenes de terreno y paisaje marcadas como generadas son representaciones visuales del sistema y nunca se usan como evidencia agrícola de usuarios.</p>
-       <div class="list-group">
-         ${items.map(([k, v]) => `
-           <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
-             <div>
-               <strong>${e(cap(k))}</strong> · <small class="text-muted">${e(v.wikimediaTitle)}</small>
-               <div class="small">Autor: <strong>${e(v.artist)}</strong> · Licencia: <span class="badge bg-success-subtle text-success">${e(v.license)}</span></div>
-             </div>
-             ${v.sourceUrl ? `<a class="btn btn-sm btn-outline-secondary" href="${e(v.sourceUrl)}" target="_blank" rel="noopener">Fuente</a>` : ''}
-           </div>
-         `).join('')}
-       </div>`,
-      true
     );
   }
 
