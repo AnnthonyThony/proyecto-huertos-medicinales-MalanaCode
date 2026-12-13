@@ -1,16 +1,114 @@
 import { state, INVENTORY_CATEGORIES, INVENTORY_CATEGORIES_V1 } from './state.js';
 
 export function createWarehouseModule({
-  e, icon, fmt, shortDate, field, select, form, showModal, closeModal,
+  $, e, icon, fmt, shortDate, field, select, form, showModal, closeModal,
   render, toast, request, post
 }) {
   // --- BODEGA COMUNITARIA / EL RESGUARDO (V2) ---
+  let filteredCommunityId = null;
+  let warehouseCategory = 'TODAS';
+  let warehouseSearch = '';
+  let warehouseSelectionVersion = 0;
+  let warehouseLoadVersion = 0;
+  let dryingPlants = [];
+  let openingDryingBatch = false;
+
+  function syncWarehouseCommunity(cid) {
+    if (filteredCommunityId === cid) return;
+    filteredCommunityId = cid;
+    warehouseCategory = 'TODAS';
+    warehouseSearch = '';
+    dryingPlants = [];
+    warehouseSelectionVersion++;
+  }
+
+  function selectedWarehouseCommunity(cid = state.warehouseCommunityId) {
+    const selected = state.warehouseCommunityId;
+    const communities = [...(state.communities || []), ...(state.ownedCommunities || []), ...(state.sharedCommunities || [])];
+    if (!selected || cid !== selected || !communities.some(c => c.id === selected)) {
+      throw new Error('No hay una comunidad disponible para esta operación. Abre una bodega comunitaria e inténtalo nuevamente.');
+    }
+    return selected;
+  }
+
+  function requireWarehouseId(id, name) {
+    if (typeof id !== 'string' || !id.trim() || id === 'undefined' || id === 'null') {
+      throw new Error(`No se pudo identificar ${name}. Actualiza la bodega e inténtalo nuevamente.`);
+    }
+    return id;
+  }
+
+  function renderWarehouseItems() {
+    const items = state.warehouseItems || [];
+    const query = warehouseSearch.trim().toLocaleLowerCase('es');
+    const visible = items.filter(it =>
+      (warehouseCategory === 'TODAS' || it.category === warehouseCategory) &&
+      String(it.name || '').toLocaleLowerCase('es').includes(query)
+    );
+
+    return `
+      <p class="small mb-3" aria-live="polite">${visible.length} de ${items.length} insumos visibles</p>
+      <div class="row g-3">
+        ${visible.length ? visible.map(it => {
+          const isLow = it.quantity <= it.minQuantity;
+          return `
+            <div class="col-md-6 col-lg-4">
+              <div class="card p-3 border rounded-3 h-100 d-flex flex-column justify-content-between kp-inventory-card">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge text-bg-success">${e(INVENTORY_CATEGORIES[it.category] || it.category)}</span>
+                    ${isLow ? '<span class="badge bg-danger">Stock bajo</span>' : '<span class="badge bg-success">Abastecido</span>'}
+                  </div>
+                  <h3 class="card-title mb-1" style="font-size:16px">${e(it.name)}</h3>
+                  <div class="display-6 fw-bold text-forest mb-2" style="font-size:24px">${fmt(it.quantity)} <small class="text-muted fs-6">${e(it.unit)}</small></div>
+                  ${it.location ? `<div class="tiny-note text-muted mb-1">${icon('geo-alt')} Ubicación: ${e(it.location)}</div>` : ''}
+                  <div class="tiny-note text-muted">Mínimo de alerta: ${fmt(it.minQuantity)} ${e(it.unit)}</div>
+                  ${it.description ? `<p class="small text-muted mt-2 mb-0">${e(it.description)}</p>` : ''}
+                </div>
+                <div class="mt-3 pt-2 border-top text-end">
+                  <button type="button" class="btn btn-sm btn-outline-forest" data-action="open-item-movement" data-id="${e(it.id)}" data-name="${e(it.name)}" data-unit="${e(it.unit)}" data-qty="${it.quantity}">
+                    ${icon('arrow-left-right')} Registrar movimiento
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }).join('') : `<div class="col-12"><div class="p-5 text-center bg-paper border rounded-3">${items.length ? 'Ningún insumo coincide con los filtros.' : 'Aún no hay insumos registrados en esta comunidad.'}</div></div>`}
+      </div>`;
+  }
+
+  function refreshWarehouseItemsMount() {
+    const mount = $('#warehouseItemsMount');
+    if (mount) mount.innerHTML = renderWarehouseItems();
+  }
+
+  function updateWarehouseCategory(value) {
+    warehouseCategory = value === 'TODAS' || Object.hasOwn(INVENTORY_CATEGORIES, value) ? value : 'TODAS';
+    refreshWarehouseItemsMount();
+  }
+
+  function updateWarehouseSearch(value) {
+    warehouseSearch = value;
+    refreshWarehouseItemsMount();
+  }
+
+  function clearWarehouseFilters() {
+    warehouseCategory = 'TODAS';
+    warehouseSearch = '';
+    const category = $('#warehouseCategoryFilter');
+    const search = $('#warehouseItemSearchInput');
+    if (category) category.value = 'TODAS';
+    if (search) search.value = '';
+    refreshWarehouseItemsMount();
+  }
+
   function warehousePage() {
     const cid = state.warehouseCommunityId;
-    const comm = (state.communities || []).find(c => c.id === cid) || (state.ownedCommunities || []).find(c => c.id === cid);
-    const items = state.warehouseItems || [];
-    const movements = state.warehouseMovements || [];
-    const batches = state.warehouseBatches || [];
+    const comm = [...(state.communities || []), ...(state.ownedCommunities || []), ...(state.sharedCommunities || [])]
+      .find(c => c.id === cid);
+    syncWarehouseCommunity(comm?.id || null);
+    const items = comm ? state.warehouseItems || [] : [];
+    const movements = comm ? state.warehouseMovements || [] : [];
+    const batches = comm ? state.warehouseBatches || [] : [];
     const currentTab = state.warehouseTab || 'items';
 
     return `
@@ -20,11 +118,13 @@ export function createWarehouseModule({
           <h1>${icon('box-seam')} El Resguardo — Bodega Comunitaria</h1>
           <p class="mb-0">${e(comm?.name || 'Comunidad')} · Trazabilidad de herramientas, semillas, abonos y secado postcosecha.</p>
         </div>
-        <div class="d-flex gap-2">
+        ${comm ? `<div class="d-flex gap-2">
           <button type="button" class="btn btn-outline-forest btn-sm" data-action="new-drying-batch" data-cid="${e(cid)}">${icon('sun')} Nuevo lote de secado</button>
           <button type="button" class="btn btn-forest btn-sm" data-action="new-warehouse-item" data-cid="${e(cid)}">${icon('plus-lg')} Nuevo insumo</button>
-        </div>
+        </div>` : ''}
       </section>
+
+      ${comm ? '' : '<div class="kp-inline-notice">No hay una comunidad disponible. Abre una bodega comunitaria para consultar o registrar insumos y lotes de secado.</div>'}
 
       <!-- Pestañas de Bodega -->
       <ul class="nav nav-pills mt-3 mb-3 gap-2">
@@ -41,32 +141,21 @@ export function createWarehouseModule({
 
       ${currentTab === 'items' ? `
         <!-- Cuadrícula de Insumos -->
-        <div class="row g-3">
-          ${items.length ? items.map(it => {
-            const isLow = it.quantity <= it.minQuantity;
-            return `
-              <div class="col-md-6 col-lg-4">
-                <div class="card p-3 border rounded-3 h-100 d-flex flex-column justify-content-between kp-inventory-card">
-                  <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                      <span class="badge bg-forest">${e(INVENTORY_CATEGORIES[it.category] || it.category)}</span>
-                      ${isLow ? '<span class="badge bg-danger">Stock bajo</span>' : '<span class="badge bg-success">Abastecido</span>'}
-                    </div>
-                    <h3 class="card-title mb-1" style="font-size:16px">${e(it.name)}</h3>
-                    <div class="display-6 fw-bold text-forest mb-2" style="font-size:24px">${fmt(it.quantity)} <small class="text-muted fs-6">${e(it.unit)}</small></div>
-                    ${it.location ? `<div class="tiny-note text-muted mb-1">${icon('geo-alt')} Ubicación: ${e(it.location)}</div>` : ''}
-                    <div class="tiny-note text-muted">Mínimo de alerta: ${fmt(it.minQuantity)} ${e(it.unit)}</div>
-                    ${it.description ? `<p class="small text-muted mt-2 mb-0">${e(it.description)}</p>` : ''}
-                  </div>
-                  <div class="mt-3 pt-2 border-top text-end">
-                    <button type="button" class="btn btn-sm btn-outline-forest" data-action="open-item-movement" data-id="${e(it.id)}" data-name="${e(it.name)}" data-unit="${e(it.unit)}" data-qty="${it.quantity}">
-                      ${icon('arrow-left-right')} Registrar movimiento
-                    </button>
-                  </div>
-                </div>
-              </div>`;
-          }).join('') : '<div class="col-12"><div class="p-5 text-center text-muted bg-paper border rounded-3">Aún no hay insumos registrados en esta comunidad.</div></div>'}
+        ${comm ? `<div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+          <div>
+            <label class="field-label" for="warehouseCategoryFilter">Categoría</label>
+            <select id="warehouseCategoryFilter" class="form-select" aria-label="Filtrar insumos por categoría">
+              <option value="TODAS">Todas</option>
+              ${Object.entries(INVENTORY_CATEGORIES).map(([key, label]) => `<option value="${e(key)}" ${warehouseCategory === key ? 'selected' : ''}>${e(label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex-grow-1">
+            <label class="field-label" for="warehouseItemSearchInput">Buscar insumo</label>
+            <input type="search" id="warehouseItemSearchInput" class="form-control" value="${e(warehouseSearch)}" placeholder="Nombre del insumo">
+          </div>
+          <button type="button" class="btn btn-outline-forest" data-action="clear-warehouse-filters">Limpiar filtros</button>
         </div>
+        <div id="warehouseItemsMount">${renderWarehouseItems()}</div>` : ''}
       ` : currentTab === 'batches' ? `
         <!-- Lotes de Secado -->
         <div class="row g-3">
@@ -120,7 +209,7 @@ export function createWarehouseModule({
                   <td data-label="Fecha" class="text-nowrap">${shortDate(m.createdAt)}</td>
                   <td data-label="Insumo"><strong>${e(m.item.name)}</strong></td>
                   <td data-label="Tipo"><span class="badge ${m.type === 'ENTRADA' ? 'bg-success' : m.type === 'SALIDA' ? 'bg-warning text-dark' : 'bg-info text-dark'}">${e(m.type)}</span></td>
-                  <td data-label="Cantidad">${m.type === 'SALIDA' ? '-' : '+'}${fmt(m.quantity)} ${e(m.item.unit)}</td>
+                  <td data-label="Cantidad">${m.type === 'AJUSTE' ? 'Nuevo saldo: ' : m.type === 'SALIDA' ? '-' : '+'}${fmt(m.quantity)} ${e(m.item.unit)}</td>
                   <td data-label="Saldo final"><strong>${fmt(m.balanceAfter)} ${e(m.item.unit)}</strong></td>
                   <td data-label="Motivo"><small>${e(m.reason)}</small></td>
                   <td data-label="Responsable"><small>${e(m.responsibleUser.name)}</small></td>
@@ -135,6 +224,7 @@ export function createWarehouseModule({
 
   // --- MODALES V2: BODEGA ---
   function warehouseItemModal(cid) {
+    selectedWarehouseCommunity(cid);
     form(
       'warehouse-item',
       `<input type="hidden" name="communityId" value="${e(cid)}">
@@ -143,6 +233,7 @@ export function createWarehouseModule({
        </div>
        <div class="mb-3">
          ${select('Categoría de insumo', 'category', Object.entries(INVENTORY_CATEGORIES_V1))}
+          <p class="kp-inline-notice mt-2 mb-0">Los implementos existentes pueden consultarse en el inventario. Su registro estará disponible cuando el servidor admita esta categoría.</p>
        </div>
        <div class="row g-2 mb-3">
          <div class="col-6">
@@ -169,7 +260,8 @@ export function createWarehouseModule({
   }
 
   function warehouseMovementModal(itemId, itemName, unit, currentQty) {
-    const cid = state.warehouseCommunityId;
+    const cid = selectedWarehouseCommunity();
+    requireWarehouseId(itemId, 'el insumo');
     form(
       'warehouse-movement',
       `<input type="hidden" name="communityId" value="${e(cid)}">
@@ -180,6 +272,7 @@ export function createWarehouseModule({
        </div>
        <div class="mb-3">
          ${select('Tipo de movimiento', 'type', [['ENTRADA', 'Entrada / Adquisición / Cosecha'], ['SALIDA', 'Salida / Uso en huerto / Distribución'], ['AJUSTE', 'Ajuste por conteo físico']], 'SALIDA')}
+          <p class="kp-inline-notice mt-2 mb-0">AJUSTE establece el saldo final según el conteo físico; no suma unidades al stock anterior.</p>
        </div>
        <div class="mb-3">
          ${field(`Cantidad a registrar (${e(unit)})`, 'quantity', 'number', 'min="0.01" step="0.01" required')}
@@ -193,12 +286,52 @@ export function createWarehouseModule({
     );
   }
 
-  function dryingBatchModal(cid) {
-    form(
-      'drying-batch',
-      `<input type="hidden" name="communityId" value="${e(cid)}">
+  function ensureDryingCommunity(cid, version) {
+    if (version !== warehouseSelectionVersion || state.warehouseCommunityId !== cid) {
+      throw new Error('La comunidad seleccionada cambió durante la carga. Abre nuevamente el registro de secado.');
+    }
+    selectedWarehouseCommunity(cid);
+  }
+
+  async function loadDryingPlants(cid, version) {
+    const plantsById = new Map();
+    let totalPages = 1;
+    for (let page = 1; page <= totalPages; page++) {
+      ensureDryingCommunity(cid, version);
+      const data = await request(`/api/plantas?limit=200&page=${page}`);
+      ensureDryingCommunity(cid, version);
+      if (!data || !Array.isArray(data.plants) || !Number.isInteger(data.total) ||
+          !Number.isInteger(data.page) || data.page !== page ||
+          !Number.isInteger(data.pages) || data.pages < 1 || data.pages > 1000) {
+        throw new Error('No se pudo leer la lista de especies botánicas. Inténtalo nuevamente.');
+      }
+      if (page === 1) totalPages = data.pages;
+      data.plants.forEach(plant => {
+        if (plant?.id) plantsById.set(plant.id, plant);
+      });
+    }
+    return [...plantsById.values()];
+  }
+
+  async function dryingBatchModal(cid) {
+    if (openingDryingBatch) return;
+    const selectedCid = selectedWarehouseCommunity(cid);
+    const version = warehouseSelectionVersion;
+    openingDryingBatch = true;
+    try {
+      const plants = await loadDryingPlants(selectedCid, version);
+      ensureDryingCommunity(selectedCid, version);
+      dryingPlants = plants;
+      if (!plants.length) {
+        toast('No hay especies botánicas disponibles para registrar un lote de secado.', false);
+        return;
+      }
+
+      form(
+        'drying-batch',
+        `<input type="hidden" name="communityId" value="${e(selectedCid)}">
        <div class="mb-3">
-         ${select('Especie botánica recolectada', 'plantId', state.plants.map(p => [p.id, `${p.commonName} (${p.scientific})`]))}
+         ${select('Especie botánica recolectada', 'plantId', plants.map(p => [p.id, `${p.commonName} (${p.scientific})`]))}
        </div>
        <div class="row g-2 mb-3">
          <div class="col-6">
@@ -215,13 +348,18 @@ export function createWarehouseModule({
          <label class="field-label" for="f_dry_notes">Notas del lote</label>
          <textarea id="f_dry_notes" name="notes" class="form-control" rows="2" maxlength="400" placeholder="Ej.: Recolección matutina sin rocío, sumidades seleccionadas..."></textarea>
        </div>`,
-      'Crear lote de secado',
-      'md',
-      'Registro de secado postcosecha'
-    );
+        'Crear lote de secado',
+        'md',
+        'Registro de secado postcosecha'
+      );
+    } finally {
+      openingDryingBatch = false;
+    }
   }
 
   function finishDryingBatchModal(id) {
+    selectedWarehouseCommunity();
+    requireWarehouseId(id, 'el lote de secado');
     form(
       'finish-drying',
       `<input type="hidden" name="id" value="${e(id)}">
@@ -239,6 +377,8 @@ export function createWarehouseModule({
   }
 
   async function traceabilityLabelModal(batchId, cid) {
+    selectedWarehouseCommunity(cid);
+    requireWarehouseId(batchId, 'el lote de secado');
     const data = await request(`/api/comunidades/${encodeURIComponent(cid)}/bodega/secados/${encodeURIComponent(batchId)}/etiqueta`);
     const l = data.label;
 
@@ -306,19 +446,26 @@ export function createWarehouseModule({
   }
 
   async function loadWarehouseData(id) {
+    const loadVersion = ++warehouseLoadVersion;
     const commRes = await request('/api/comunidades');
+    if (loadVersion !== warehouseLoadVersion || state.screen !== 'bodega') return;
     state.communities = commRes.communities || [];
     state.ownedCommunities = commRes.owned || [];
     state.sharedCommunities = commRes.shared || [];
     const allComms = [...state.ownedCommunities, ...state.sharedCommunities, ...state.communities];
-    const targetCid = id || allComms[0]?.id;
+    const selected = id
+      ? allComms.find(c => c.id === id)
+      : allComms.find(c => c.id === state.warehouseCommunityId) || allComms[0];
+    const targetCid = selected?.id || null;
     state.warehouseCommunityId = targetCid;
+    syncWarehouseCommunity(targetCid);
     if (targetCid) {
       const [itemsRes, movsRes, secadosRes] = await Promise.all([
         request(`/api/comunidades/${encodeURIComponent(targetCid)}/bodega/items`),
         request(`/api/comunidades/${encodeURIComponent(targetCid)}/bodega/movimientos`),
         request(`/api/comunidades/${encodeURIComponent(targetCid)}/bodega/secados`)
       ]);
+      if (loadVersion !== warehouseLoadVersion || state.warehouseCommunityId !== targetCid || state.screen !== 'bodega') return;
       state.warehouseItems = itemsRes.items || [];
       state.warehouseMovements = movsRes.movements || [];
       state.warehouseBatches = secadosRes.batches || [];
@@ -335,28 +482,40 @@ export function createWarehouseModule({
   }
 
   async function createWarehouseItem(v) {
-    await post(`/api/comunidades/${encodeURIComponent(v.communityId)}/bodega/items`, v);
+    const cid = selectedWarehouseCommunity(v.communityId);
+    if (!Object.hasOwn(INVENTORY_CATEGORIES_V1, v.category)) {
+      throw new Error('El registro de implementos aún no está disponible. Selecciona una categoría admitida por el servidor.');
+    }
+    await post(`/api/comunidades/${encodeURIComponent(cid)}/bodega/items`, v);
     closeModal();
     toast('Insumo guardado en El Resguardo.');
     await render();
   }
 
   async function createWarehouseMovement(v) {
-    await post(`/api/comunidades/${encodeURIComponent(v.communityId)}/bodega/items/${encodeURIComponent(v.itemId)}/movimiento`, v);
+    const cid = selectedWarehouseCommunity(v.communityId);
+    const itemId = requireWarehouseId(v.itemId, 'el insumo');
+    await post(`/api/comunidades/${encodeURIComponent(cid)}/bodega/items/${encodeURIComponent(itemId)}/movimiento`, v);
     closeModal();
     toast('Movimiento registrado en inventario.');
     await render();
   }
 
   async function createDryingBatch(v) {
-    await post(`/api/comunidades/${encodeURIComponent(v.communityId)}/bodega/secados`, v);
+    const cid = selectedWarehouseCommunity(v.communityId);
+    if (!dryingPlants.some(plant => plant.id === v.plantId)) {
+      throw new Error('Selecciona una especie botánica de la lista cargada para este lote.');
+    }
+    await post(`/api/comunidades/${encodeURIComponent(cid)}/bodega/secados`, v);
     closeModal();
     toast('Lote de secado postcosecha registrado.');
     await render();
   }
 
   async function finishDryingBatch(v) {
-    await post(`/api/comunidades/${encodeURIComponent(state.warehouseCommunityId)}/bodega/secados/${encodeURIComponent(v.id)}`, {
+    const cid = selectedWarehouseCommunity();
+    const batchId = requireWarehouseId(v.id, 'el lote de secado');
+    await post(`/api/comunidades/${encodeURIComponent(cid)}/bodega/secados/${encodeURIComponent(batchId)}`, {
       status: 'FINALIZADO',
       dryWeightGrams: v.dryWeightGrams,
       notes: v.notes
@@ -368,6 +527,7 @@ export function createWarehouseModule({
 
   return { warehousePage, warehouseItemModal, warehouseMovementModal,
     dryingBatchModal, finishDryingBatchModal, traceabilityLabelModal,
-    loadWarehouseData, switchWarehouseTab, createWarehouseItem,
+    loadWarehouseData, switchWarehouseTab, updateWarehouseCategory,
+    updateWarehouseSearch, clearWarehouseFilters, createWarehouseItem,
     createWarehouseMovement, createDryingBatch, finishDryingBatch };
 }

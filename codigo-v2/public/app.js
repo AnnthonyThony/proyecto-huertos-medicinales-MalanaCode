@@ -1681,9 +1681,10 @@ import {
 
   const { warehousePage, warehouseItemModal, warehouseMovementModal,
     dryingBatchModal, finishDryingBatchModal, traceabilityLabelModal,
-    loadWarehouseData, switchWarehouseTab, createWarehouseItem,
+    loadWarehouseData, switchWarehouseTab, updateWarehouseCategory,
+    updateWarehouseSearch, clearWarehouseFilters, createWarehouseItem,
     createWarehouseMovement, createDryingBatch, finishDryingBatch } = createWarehouseModule({
-    e, icon, fmt, shortDate, field, select, form, showModal, closeModal,
+    $, e, icon, fmt, shortDate, field, select, form, showModal, closeModal,
     render, toast, request, post
   });
 
@@ -2675,6 +2676,9 @@ import {
       case 'switch-warehouse-tab':
         await switchWarehouseTab(el.dataset.tab);
         break;
+      case 'clear-warehouse-filters':
+        clearWarehouseFilters();
+        break;
       case 'new-warehouse-item':
         warehouseItemModal(el.dataset.cid || state.warehouseCommunityId);
         break;
@@ -2682,13 +2686,13 @@ import {
         warehouseMovementModal(id, el.dataset.name, el.dataset.unit, Number(el.dataset.qty));
         break;
       case 'new-drying-batch':
-        dryingBatchModal(el.dataset.cid || state.warehouseCommunityId);
+        await dryingBatchModal(el.dataset.cid || state.warehouseCommunityId);
         break;
       case 'finish-drying-batch':
         finishDryingBatchModal(id);
         break;
       case 'view-trace-label':
-        traceabilityLabelModal(id, el.dataset.cid || state.warehouseCommunityId);
+        await traceabilityLabelModal(id, el.dataset.cid || state.warehouseCommunityId);
         break;
       case 'print-label':
         window.print();
@@ -2893,6 +2897,9 @@ import {
     if (ev.target.id === 'activeCropsSearchInput') {
       updateActiveCropsSearch(ev.target.value);
     }
+    if (ev.target.id === 'warehouseItemSearchInput') {
+      updateWarehouseSearch(ev.target.value);
+    }
     if (ev.target.matches('.wave-input')) {
       const message = ev.target.parentElement.querySelector('.field-message');
       if (message) message.textContent = ev.target.validity.valid ? '' : ev.target.validationMessage;
@@ -2907,6 +2914,9 @@ import {
   }, true);
 
   document.addEventListener('change', ev => {
+    if (ev.target.id === 'warehouseCategoryFilter') {
+      updateWarehouseCategory(ev.target.value);
+    }
     if (ev.target.dataset.gridFilter) {
       updateGridFilter(ev.target.dataset.gridFilter, ev.target.value);
     }
