@@ -1,9 +1,34 @@
 import { state, TASK_LABELS } from './state.js';
 
+const ACTIVITY_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png'];
+const ACTIVITY_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+export function validateActivityPhoto(files) {
+  if (!files?.length || (files.length === 1 && !files[0]?.name)) {
+    return 'Adjunta una fotografía real de la labor agrícola antes de enviar la evidencia.';
+  }
+  if (files.length !== 1) {
+    return 'Adjunta exactamente una fotografía de la labor agrícola.';
+  }
+  const photo = files[0];
+  if (!photo.size) {
+    return 'La fotografía seleccionada está vacía. Selecciona otra imagen.';
+  }
+  if (!ACTIVITY_PHOTO_MIME_TYPES.includes(photo.type)) {
+    return 'Selecciona una fotografía en formato JPG o PNG.';
+  }
+  if (photo.size > ACTIVITY_PHOTO_MAX_BYTES) {
+    return 'La fotografía supera el tamaño máximo permitido de 5 MB. Reduce su tamaño o selecciona otra imagen JPG o PNG.';
+  }
+  return null;
+}
+
 export function createActivitiesModule({
   $, e, cap, icon, fmt, shortDate, status, kvGrid, pageHead, empty, select, form,
   openWizardModal, closeModal, reviewModal, render, toast, request, post
 }) {
+  let activePhotoCleanup = null;
+
   function activitiesPage() {
     const isAdmin = state.user?.role === 'ADMINISTRADOR';
     const canValidateAny = a => (isAdmin || (a.crop.garden.community.ownerId === state.user?.id && a.volunteerId !== state.user?.id)) && a.status === 'PENDIENTE';
@@ -127,6 +152,7 @@ export function createActivitiesModule({
   }
 
   function activityModal(cropId, defaultTask = null) {
+    activePhotoCleanup?.();
     const c = state.gardenDetail?.garden.crops.find(x => x.id === cropId);
     const gardenIrrigation = state.gardenDetail?.garden.irrigation || 'GOTEO';
     const initTask = defaultTask || 'RIEGO';
@@ -204,7 +230,7 @@ export function createActivitiesModule({
           html: `
             <div class="mb-3">
               <label class="field-label" for="activityPhoto">Fotografía real de evidencia (JPG/PNG, máx. 5 MB)</label>
-              <input class="form-control" id="activityPhoto" name="photo" type="file" accept="image/png,image/jpeg" capture="environment" required>
+              <input class="form-control" id="activityPhoto" name="photo" type="file" accept="${ACTIVITY_PHOTO_MIME_TYPES.join(',')}" capture="environment" required>
               <div id="activityPhotoPreview" class="mt-2 d-none text-center p-2 bg-light border rounded-3">
                 <img src="" alt="Vista previa de evidencia" class="modal-photo-preview border rounded-3" style="max-height: 190px; object-fit: contain;">
               </div>
@@ -229,18 +255,52 @@ export function createActivitiesModule({
         const wrap = formEl.querySelector('#activityPhotoPreview');
         const img = wrap?.querySelector('img');
         if (inp && wrap && img) {
-          inp.addEventListener('change', () => {
-            const f = inp.files?.[0];
-            if (!f) {
-              wrap.classList.add('d-none');
+          let previewUrl = null;
+          let observer = null;
+          let cleaned = false;
+
+          const clearPreview = () => {
+            wrap.classList.add('d-none');
+            img.removeAttribute('src');
+            if (previewUrl) {
+              window.URL?.revokeObjectURL?.(previewUrl);
+              previewUrl = null;
+            }
+          };
+
+          const onPhotoChange = () => {
+            clearPreview();
+            const error = validateActivityPhoto(inp.files);
+            if (error) {
+              inp.value = '';
+              toast(error, false);
               return;
             }
-            const url = window.URL?.createObjectURL(f);
-            if (url) {
-              img.src = url;
+            previewUrl = window.URL?.createObjectURL?.(inp.files[0]);
+            if (previewUrl) {
+              img.src = previewUrl;
               wrap.classList.remove('d-none');
             }
+          };
+
+          const cleanup = () => {
+            if (cleaned) return;
+            cleaned = true;
+            clearPreview();
+            inp.removeEventListener('change', onPhotoChange);
+            modalEl.removeEventListener('hidden.bs.modal', cleanup);
+            observer?.disconnect();
+            if (activePhotoCleanup === cleanup) activePhotoCleanup = null;
+          };
+
+          inp.addEventListener('change', onPhotoChange);
+          modalEl.addEventListener('hidden.bs.modal', cleanup);
+          // Bootstrap reutiliza el modal y puede sustituir su contenido sin cerrarlo.
+          observer = new MutationObserver(() => {
+            if (!modalEl.contains(formEl)) cleanup();
           });
+          observer.observe(modalEl, { childList: true, subtree: true });
+          activePhotoCleanup = cleanup;
         }
       }
     });
@@ -280,6 +340,8 @@ export function createActivitiesModule({
   }
 
   async function submitActivity(formData, values) {
+    const photoError = validateActivityPhoto(formData.getAll('photo'));
+    if (photoError) throw new Error(photoError);
     if (formData.get('task') !== 'COSECHA') {
       formData.delete('harvestPart');
       formData.delete('harvestQuantity');
