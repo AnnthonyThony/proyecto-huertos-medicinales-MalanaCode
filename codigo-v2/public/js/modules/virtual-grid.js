@@ -1,11 +1,33 @@
 import { state, STAGE_LABELS, TASK_LABELS, IRRIGATION_LABELS, ARCH_LABELS, ARCH_IMAGES } from './state.js';
 import { plantThumb } from './catalog.js';
 
+const STAGE_PROGRESS = Object.freeze({
+  PREPARACION: 25,
+  SIEMBRA: 50,
+  CRECIMIENTO: 75,
+  COSECHA: 100
+});
+
 export function createVirtualGridModule({
   $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select,
   openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
   activityCard, request, post
 }) {
+  function renderGrowthIndicator(stage, compact = false) {
+    if (!Object.hasOwn(STAGE_PROGRESS, stage)) {
+      return '<div class="w-100"><span class="kp-growth-pill badge text-bg-secondary text-wrap">Avance no disponible</span></div>';
+    }
+    const percent = STAGE_PROGRESS[stage];
+    const label = STAGE_LABELS[stage];
+    return `
+      <div class="w-100">
+        <span class="kp-growth-pill badge text-bg-success text-wrap" style="max-width:100%">${compact ? `${percent}%` : `${e(label)} · ${percent}%`}</span>
+        <div class="kp-growth-bar progress mt-1" role="progressbar" aria-label="Avance del cultivo: ${e(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" style="height:0.4rem">
+          <div class="progress-bar bg-success" style="width:${percent}%"></div>
+        </div>
+      </div>`;
+  }
+
   function renderParcelCell(cell, crop, canManageCrops) {
     if (!crop) {
       return `
@@ -35,9 +57,10 @@ export function createVirtualGridModule({
         <div class="parcel-signage">
           <h3>${e(crop.plant.commonName)}</h3>
           <div class="parcel-signage-meta">
-            <span>${e(cap(crop.stage))}</span>
+            <span>${e(Object.hasOwn(STAGE_PROGRESS, crop.stage) ? cap(crop.stage) : 'Etapa no disponible')}</span>
             <span>${icon('droplet-half')} ${watering ? shortDate(watering.createdAt) : 'Sin riego'}</span>
           </div>
+          ${renderGrowthIndicator(crop.stage, true)}
         </div>
       </button>`;
   }
@@ -111,7 +134,7 @@ export function createVirtualGridModule({
                       </div>
                     </td>
                     <td><span class="tag ${c.plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${c.plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca'}</span></td>
-                    <td><span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || cap(c.stage))}</span></td>
+                    <td><span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || 'Etapa no disponible')}</span>${renderGrowthIndicator(c.stage, true)}</td>
                     <td><small class="d-block text-forest fw-medium">${e(cap(c.technique))}</small><small class="text-muted">${shortDate(c.createdAt)}</small></td>
                     <td><small class="d-block ${watering ? 'text-forest' : 'text-muted'}">${watering ? shortDate(watering.createdAt) : 'Sin registro'}</small><small class="text-muted">${watering?.irrigationType ? (IRRIGATION_LABELS[watering.irrigationType] || watering.irrigationType) : ''}</small></td>
                     <td class="text-end"><button type="button" class="btn btn-sm btn-outline-forest py-1 px-2" data-action="crop-detail" data-id="${e(c.id)}">Gestionar</button></td>
@@ -145,9 +168,10 @@ export function createVirtualGridModule({
                   <span class="badge bg-forest font-monospace">Casilla ${e(item.cell)}</span>
                   <div class="d-flex gap-1">
                     <span class="tag ${c.plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${c.plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca'}</span>
-                    <span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || cap(c.stage))}</span>
+                    <span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || 'Etapa no disponible')}</span>
                   </div>
                 </div>
+                <div class="mb-2">${renderGrowthIndicator(c.stage, true)}</div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                   ${c.plant.imageUrl ? `<img src="${e(c.plant.imageUrl)}" alt="${e(c.plant.commonName)}" class="rounded-circle" style="width:36px;height:36px;object-fit:cover">` : icon('flower2', 'fs-3 text-success')}
                   <div>
@@ -321,9 +345,10 @@ export function createVirtualGridModule({
             <div class="garden-legend-bar mt-3">
               <span><span class="tag tag-hot">Borde rojo</span> Planta cálida</span>
               <span><span class="tag tag-cold">Borde verde</span> Planta fresca/fría</span>
-              <span><strong>Preparación:</strong> Solo tierra</span>
-              <span><strong>Siembra:</strong> Brote</span>
-              <span><strong>Crecimiento / Cosecha:</strong> Planta escalada sobre tierra fija</span>
+              <span><strong>Preparación:</strong> ${STAGE_PROGRESS.PREPARACION}% · Solo tierra</span>
+              <span><strong>Siembra:</strong> ${STAGE_PROGRESS.SIEMBRA}% · Brote</span>
+              <span><strong>Crecimiento:</strong> ${STAGE_PROGRESS.CRECIMIENTO}% · Planta en desarrollo</span>
+              <span><strong>Cosecha:</strong> ${STAGE_PROGRESS.COSECHA}% · Planta lista para cosecha</span>
             </div>
           </div>
 
@@ -577,12 +602,13 @@ export function createVirtualGridModule({
            <div class="d-flex gap-2 flex-wrap mb-2">
              <span class="tag tag-neutral fw-bold">Casilla ${e(c.cell)}</span>
              <span class="tag ${c.plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${c.plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca / fría'}</span>
-             <span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || cap(c.stage))}</span>
+             <span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || 'Etapa no disponible')}</span>
            </div>
            <h3 class="card-title mb-1">${e(c.plant.commonName)}</h3>
            <p class="small fst-italic text-muted mb-0">${e(c.plant.scientific)}${c.plant.family ? ` · Familia ${e(c.plant.family)}` : ''}</p>
          </div>
        </div>
+       <div class="mt-2">${renderGrowthIndicator(c.stage)}</div>
 
        <!-- 2. INFORMACIÓN DE LA PARCELA -->
        <div class="kp-detail-section mt-3">
