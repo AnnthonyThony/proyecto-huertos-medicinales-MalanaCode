@@ -1,5 +1,30 @@
-import { state, STAGE_LABELS, TASK_LABELS, IRRIGATION_LABELS, ARCH_LABELS, ARCH_IMAGES } from './state.js';
+import { state, STAGE_LABELS, TASK_LABELS, IRRIGATION_LABELS, ARCH_LABELS, ARCH_IMAGES, FENCE_TYPES } from './state.js';
 import { plantThumb } from './catalog.js';
+
+const FENCE_LABELS = Object.freeze({
+  CERCA_VIVA: 'Cerca viva',
+  MADERA: 'Madera',
+  MALLA: 'Malla',
+  PIEDRA: 'Piedra',
+  NINGUNA: 'Sin cerramiento'
+});
+
+export function describeGardenFence(value) {
+  const isHistorical = value === 'SI' || value === 'NO';
+  let visualType = null;
+  if (value === 'SI') visualType = 'MADERA';
+  else if (value === 'NO') visualType = 'NINGUNA';
+  else if (FENCE_TYPES.includes(value)) visualType = value;
+
+  const label = value === 'SI' ? 'Con cerramiento (registro anterior)'
+    : visualType ? FENCE_LABELS[visualType] : 'Cerramiento no disponible';
+  const classes = [];
+  if (visualType) classes.push(`fence-${visualType}`);
+  if (isHistorical) classes.push(`fence-${value}`);
+  if (visualType && visualType !== 'NINGUNA') classes.push('has-fence');
+
+  return { label, classes: classes.join(' ') };
+}
 
 const STAGE_PROGRESS = Object.freeze({
   PREPARACION: 25,
@@ -205,12 +230,13 @@ export function createVirtualGridModule({
     const rowLetters = Array.from({ length: garden.rows }, (_, i) => String.fromCharCode(65 + i));
     const colNumbers = Array.from({ length: garden.cols }, (_, i) => i + 1);
     const byCell = new Map(items.map(x => [x.cell, x]));
+    const fence = describeGardenFence(garden.fence);
 
     return `
-      <div class="garden-plot-shell arch-${e(garden.architecture)} ${garden.fence === 'SI' ? 'has-fence' : ''} mt-3">
+      <div class="garden-plot-shell arch-${e(garden.architecture)} ${fence.classes} mt-3">
         <div class="garden-plot-banner">
           <div>
-            <strong>${e(ARCH_LABELS[garden.architecture] || cap(garden.architecture))}</strong> · Suelo ${e(cap(garden.soil))} · Cerramiento: ${garden.fence === 'SI' ? 'Sí' : 'No'}
+            <strong>${e(ARCH_LABELS[garden.architecture] || cap(garden.architecture))}</strong> · Suelo ${e(cap(garden.soil))} · Cerramiento: ${e(fence.label)}
           </div>
           <div class="garden-drip-bar">
             ${icon('droplet-fill')} Riego: ${e(cap(garden.irrigation))} · Abono: ${e(cap(garden.fertilizer))}
@@ -317,6 +343,7 @@ export function createVirtualGridModule({
     const data = state.gardenDetail;
     if (!data) return empty('exclamation-circle', 'Huerto no disponible', 'No se ha podido abrir la ficha de este huerto.');
     const { garden: g, canManageCrops, canRegisterActivity, canEditGarden, canViewStats, isOwner } = data;
+    const fence = describeGardenFence(g.fence);
     syncGardenView(g.id);
     const isAdmin = state.user?.role === 'ADMINISTRADOR';
     const allItems = getFilteredGardenCells(g);
@@ -485,7 +512,7 @@ export function createVirtualGridModule({
               ['Área', fmt(g.area) + ' m²'],
               ['Coordenadas', `${fmt(g.latitude)}, ${fmt(g.longitude)}`],
               ['Orientación', cap(g.orientation)],
-              ['Cerramiento', g.fence === 'SI' ? 'Sí' : 'No'],
+              ['Cerramiento', fence.label],
               ['Tipo de suelo', cap(g.soil)],
               ['Riego', cap(g.irrigation)],
               ['Abono', cap(g.fertilizer)]
@@ -680,6 +707,7 @@ export function createVirtualGridModule({
     const c = state.gardenDetail.garden.crops.find(x => x.id === id);
     if (!c) return;
     const g = state.gardenDetail.garden;
+    const fence = describeGardenFence(g.fence);
     const { canRegisterActivity, canUploadEvidence, canManageCrops, isOwner } = state.gardenDetail;
     const isAdmin = state.user?.role === 'ADMINISTRADOR';
     const canLog = isAdmin || isOwner || (canRegisterActivity && canUploadEvidence);
@@ -725,7 +753,7 @@ export function createVirtualGridModule({
            ['Huerto medicinal', g.name],
            ['Ubicación comunitaria', `${g.parish}, ${g.province}`],
            ['Suelo y arquitectura', `Suelo ${cap(g.soil)} · ${ARCH_LABELS[g.architecture] || cap(g.architecture)}`],
-           ['Orientación y cerramiento', `Orientación ${cap(g.orientation)} · Cerca: ${g.fence === 'SI' ? 'Sí' : 'No'}`]
+           ['Orientación y cerramiento', `Orientación ${cap(g.orientation)} · Cerramiento: ${fence.label}`]
          ])}
        </div>
 
