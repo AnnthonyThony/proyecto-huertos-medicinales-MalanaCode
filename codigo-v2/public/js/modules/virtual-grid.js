@@ -13,6 +13,17 @@ export function createVirtualGridModule({
   openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
   activityCard, request, post
 }) {
+  let activeGardenId = null;
+  let gardenTab = 'board';
+  let activeCropsQuery = '';
+
+  function syncGardenView(gardenId) {
+    if (activeGardenId === gardenId) return;
+    activeGardenId = gardenId;
+    gardenTab = 'board';
+    activeCropsQuery = '';
+  }
+
   function renderGrowthIndicator(stage, compact = false) {
     if (!Object.hasOwn(STAGE_PROGRESS, stage)) {
       return '<div class="w-100"><span class="kp-growth-pill badge text-bg-secondary text-wrap">Avance no disponible</span></div>';
@@ -223,10 +234,90 @@ export function createVirtualGridModule({
       </div>`;
   }
 
+  function renderActiveCropsCatalog() {
+    const crops = (state.gardenDetail?.garden?.crops || [])
+      .filter(crop => crop.active !== false)
+      .slice()
+      .sort((a, b) => String(a.cell || '').replace('-', '').localeCompare(
+        String(b.cell || '').replace('-', ''), 'es', { numeric: true, sensitivity: 'base' }
+      ));
+    const query = activeCropsQuery.trim().toLocaleLowerCase('es');
+    const visibleCrops = crops.filter(crop => [crop.plant?.commonName, crop.plant?.scientific, crop.cell]
+      .some(value => String(value || '').toLocaleLowerCase('es').includes(query)));
+
+    return `
+      <p class="small text-muted mb-3" aria-live="polite">${visibleCrops.length} de ${crops.length} cultivos activos visibles</p>
+      ${!crops.length
+        ? '<div class="garden-log-empty">Aún no hay cultivos activos en este huerto.</div>'
+        : !visibleCrops.length
+          ? '<div class="garden-log-empty">Ningún cultivo coincide con la búsqueda.</div>'
+          : `<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+            ${visibleCrops.map(crop => {
+              const plant = crop.plant;
+              const thumb = plantThumb(plant);
+              const cycleMonths = plant?.cycleMonths;
+              return `
+                <div class="col">
+                  <article class="panel h-100 d-flex flex-column border rounded-3 p-3" data-crop-id="${e(crop.id)}" data-cell="${e(crop.cell)}">
+                    <div class="d-flex gap-3 align-items-start mb-2">
+                      ${thumb
+                        ? `<img src="${e(thumb)}" data-fallback-src="/assets/plants/planta-fallback.svg" loading="lazy" alt="${e(plant.commonName)}" class="rounded" style="width:76px;height:76px;object-fit:cover">`
+                        : `<span class="fs-2 text-success" aria-hidden="true">${icon('flower2')}</span>`}
+                      <div class="min-w-0">
+                        <span class="badge text-bg-success font-monospace">Casilla ${e(crop.cell)}</span>
+                        <h3 class="card-title mt-2 mb-1">${e(plant.commonName)}</h3>
+                        <p class="small fst-italic text-muted mb-0">${e(plant.scientific)}</p>
+                      </div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap mb-2">
+                      <span class="tag tag-approved">${e(STAGE_LABELS[crop.stage] || 'Etapa no disponible')}</span>
+                      <span class="tag ${plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca / fría'}</span>
+                      ${Number.isInteger(cycleMonths) && cycleMonths > 0 ? `<span class="kp-cycle-badge badge text-bg-light">Ciclo estimado: ${e(cycleMonths)} ${cycleMonths === 1 ? 'mes' : 'meses'}</span>` : ''}
+                    </div>
+                    ${renderGrowthIndicator(crop.stage)}
+                    <div class="small text-muted mt-2">
+                      ${crop.createdAt ? `<div>Registrado: ${e(shortDate(crop.createdAt))}</div>` : ''}
+                      ${crop.technique ? `<div>Técnica: ${e(cap(crop.technique))}</div>` : ''}
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-forest mt-auto align-self-start" data-action="crop-detail" data-id="${e(crop.id)}">Consultar cultivo</button>
+                  </article>
+                </div>`;
+            }).join('')}
+          </div>`}`;
+  }
+
+  function setGardenTab(tab) {
+    if (!['board', 'catalog', 'history'].includes(tab) || !state.gardenDetail) return;
+    syncGardenView(state.gardenDetail.garden.id);
+    gardenTab = tab;
+    for (const name of ['board', 'catalog', 'history']) {
+      const panel = $(`#garden-panel-${name}`);
+      const button = $(`#garden-tab-${name}`);
+      if (panel) {
+        panel.hidden = name !== tab;
+        panel.classList.toggle('d-none', name !== tab);
+      }
+      if (button) {
+        button.setAttribute('aria-pressed', name === tab ? 'true' : 'false');
+        button.classList.toggle('btn-success', name === tab);
+        button.classList.toggle('btn-outline-success', name !== tab);
+      }
+    }
+  }
+
+  function updateActiveCropsSearch(value) {
+    if (!state.gardenDetail) return;
+    syncGardenView(state.gardenDetail.garden.id);
+    activeCropsQuery = value;
+    const mount = $('#activeCropsCatalogMount');
+    if (mount) mount.innerHTML = renderActiveCropsCatalog();
+  }
+
   function gardenPage() {
     const data = state.gardenDetail;
     if (!data) return empty('exclamation-circle', 'Huerto no disponible', 'No se ha podido abrir la ficha de este huerto.');
     const { garden: g, canManageCrops, canRegisterActivity, canEditGarden, canViewStats, isOwner } = data;
+    syncGardenView(g.id);
     const isAdmin = state.user?.role === 'ADMINISTRADOR';
     const allItems = getFilteredGardenCells(g);
     const visibleCount = allItems.filter(x => x.visible).length;
@@ -299,6 +390,12 @@ export function createVirtualGridModule({
       <div class="garden-section">
         <div>
           <div class="panel">
+            <nav class="kp-garden-tabs d-flex gap-2 flex-wrap mb-3" aria-label="Vistas del huerto">
+              <button type="button" id="garden-tab-board" class="btn ${gardenTab === 'board' ? 'btn-success' : 'btn-outline-success'}" data-action="garden-tab" data-garden-tab="board" aria-controls="garden-panel-board" aria-pressed="${gardenTab === 'board'}">Tablero 2D (Espejo Digital)</button>
+              <button type="button" id="garden-tab-catalog" class="btn ${gardenTab === 'catalog' ? 'btn-success' : 'btn-outline-success'}" data-action="garden-tab" data-garden-tab="catalog" aria-controls="garden-panel-catalog" aria-pressed="${gardenTab === 'catalog'}">Mis Plantas Activas del Huerto</button>
+              <button type="button" id="garden-tab-history" class="btn ${gardenTab === 'history' ? 'btn-success' : 'btn-outline-success'}" data-action="garden-tab" data-garden-tab="history" aria-controls="garden-panel-history" aria-pressed="${gardenTab === 'history'}">Historial de Ciclos Cosechados</button>
+            </nav>
+            <section id="garden-panel-board" role="region" aria-labelledby="garden-tab-board" ${gardenTab !== 'board' ? 'hidden class="d-none"' : ''}>
             <div class="section-heading mt-0 mb-3">
               <div>
                 <h2>Mapa de parcelas (${g.rows} × ${g.cols})</h2>
@@ -350,6 +447,17 @@ export function createVirtualGridModule({
               <span><strong>Crecimiento:</strong> ${STAGE_PROGRESS.CRECIMIENTO}% · Planta en desarrollo</span>
               <span><strong>Cosecha:</strong> ${STAGE_PROGRESS.COSECHA}% · Planta lista para cosecha</span>
             </div>
+            </section>
+            <section id="garden-panel-catalog" role="region" aria-labelledby="garden-tab-catalog" ${gardenTab !== 'catalog' ? 'hidden class="d-none"' : ''}>
+              <h2 class="card-title mb-2">Mis Plantas Activas del Huerto</h2>
+              <label class="field-label" for="activeCropsSearchInput">Buscar cultivo por planta o casilla</label>
+              <input type="search" id="activeCropsSearchInput" class="form-control mb-3" value="${e(activeCropsQuery)}" placeholder="Nombre común, científico o casilla">
+              <div id="activeCropsCatalogMount">${renderActiveCropsCatalog()}</div>
+            </section>
+            <section id="garden-panel-history" role="region" aria-labelledby="garden-tab-history" ${gardenTab !== 'history' ? 'hidden class="d-none"' : ''}>
+              <h2 class="card-title mb-2">Historial de Ciclos Cosechados</h2>
+              <p class="kp-inline-notice mb-0">La consulta del historial de ciclos está pendiente de integración con el servidor. Los cultivos en etapa de cosecha aún pertenecen al huerto activo.</p>
+            </section>
           </div>
 
           ${statsHtml}
@@ -765,5 +873,6 @@ export function createVirtualGridModule({
 
   return { renderParcelCell, getFilteredGardenCells, renderGardenGridOrTable, gardenPage,
     cropModal, cropDetailModal, refreshGardenGridMount, setGridView, resetGridFilters,
-    updateGridSearch, updateGridFilter, deleteCrop, scrollGardenLog, submitCrop };
+    updateGridSearch, updateGridFilter, renderActiveCropsCatalog, setGardenTab,
+    updateActiveCropsSearch, deleteCrop, scrollGardenLog, submitCrop };
 }

@@ -1696,6 +1696,7 @@ import {
 
   const { gardenPage, cropModal, cropDetailModal, refreshGardenGridMount,
     setGridView, resetGridFilters, updateGridSearch, updateGridFilter,
+    setGardenTab, updateActiveCropsSearch,
     deleteCrop, scrollGardenLog, submitCrop } = createVirtualGridModule({
     $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select,
     openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
@@ -2571,6 +2572,9 @@ import {
       case 'grid-view':
         setGridView(el.dataset.view);
         break;
+      case 'garden-tab':
+        setGardenTab(el.dataset.gardenTab);
+        break;
       case 'reset-grid-filters':
         resetGridFilters();
         break;
@@ -2885,6 +2889,9 @@ import {
     }
     if (ev.target.id === 'gridSearchInput') {
       updateGridSearch(ev.target.value);
+    }
+    if (ev.target.id === 'activeCropsSearchInput') {
+      updateActiveCropsSearch(ev.target.value);
     }
     if (ev.target.matches('.wave-input')) {
       const message = ev.target.parentElement.querySelector('.field-message');
