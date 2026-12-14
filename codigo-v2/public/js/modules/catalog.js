@@ -11,8 +11,38 @@ export function plantThumb(p) {
 
 export function createCatalogModule({
   e, cap, icon, pageHead, empty, kvGrid, field, select,
-  showModal, openWizardModal, closeModal, render, toast, post, $
+  showModal, openWizardModal, closeModal, render, toast, request, post, $
 }) {
+  const catalog = { plants: [], total: 0, pages: 1, status: 'idle', error: '' };
+  let catalogRequestId = 0;
+  let catalogController = null;
+  let searchTimer = null;
+
+  const onCatalogRoute = () => (globalThis.location?.hash.replace(/^#/, '').split('/')[0] || state.screen) === 'plantas';
+  const inCatalog = () => state.screen === 'plantas' && onCatalogRoute();
+  const normalizedSearch = () => (state.search || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const hasFilters = () => Boolean(normalizedSearch()) || state.filter !== 'TODAS' ||
+    state.soilFilter !== 'TODAS' || state.cycleFilter !== 'TODAS' || state.verifiedFilter !== 'TODAS';
+  const validCycleMonths = p => Number.isInteger(p.cycleMonths) && p.cycleMonths > 0;
+  const statusText = { PENDIENTE: 'Estado de ficha: pendiente', APROBADA: 'Estado de ficha: aprobada', RECHAZADA: 'Estado de ficha: rechazada' };
+
+  function altitudeText(p) {
+    if (p.minAltitude != null && p.maxAltitude != null) return `${p.minAltitude} – ${p.maxAltitude} m s. n. m.`;
+    if (p.minAltitude != null) return `Desde ${p.minAltitude} m s. n. m.`;
+    if (p.maxAltitude != null) return `Hasta ${p.maxAltitude} m s. n. m.`;
+    return 'Altitud no registrada';
+  }
+
+  function safeSourceUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+      const url = new URL(value, globalThis.location?.origin || 'http://localhost');
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
   function plantCard(p) {
     const thumb = plantThumb(p);
     const imgHtml = thumb
@@ -29,15 +59,17 @@ export function createCatalogModule({
           <div class="latin">${e(p.scientific)}${p.family ? ` · ${e(p.family)}` : ''}</div>
           <div class="plant-meta-row">
             <span>${icon('arrow-repeat')} Ciclo ${e(cap(p.cycle))}</span>
-            ${p.minAltitude != null || p.maxAltitude != null ? `<span>${icon('geo-alt')} ${p.minAltitude ?? 0}–${p.maxAltitude ?? '?'} m</span>` : ''}
+            ${validCycleMonths(p) ? `<span>${e(p.cycleMonths)} ${p.cycleMonths === 1 ? 'mes' : 'meses'}</span>` : ''}
+            <span>${icon('geo-alt')} ${e(altitudeText(p))}</span>
           </div>
-          <p class="card-copy">${e(p.uses || 'Información medicinal pendiente de validación.')}</p>
+          <p class="card-copy">${e(p.uses || 'Información pendiente de registro.')}</p>
           <div class="plant-soils">${icon('layers')} ${e(p.soils?.map(s => cap(s.soil)).join(' · ') || 'Suelo por determinar')}</div>
           <div class="card-footer-line flex-wrap">
-            <span class="tag ${p.verified ? 'tag-approved' : 'tag-demo'}">${p.verified ? 'Validada' : 'Pendiente de validación'}</span>
+            <span class="tag ${p.verified ? 'tag-approved' : 'tag-demo'}">${p.verified ? 'Validación editorial registrada' : 'Sin validación editorial'}</span>
+            ${Object.hasOwn(statusText, p.status) ? `<span class="tag tag-neutral">${statusText[p.status]}</span>` : ''}
             <div class="d-flex gap-2">
-              <button type="button" class="detail-btn" data-action="plant-detail" data-id="${e(p.id)}">Ver ficha ${icon('eye')}</button>
-              ${state.user?.role === 'ADMINISTRADOR' ? `<button type="button" class="detail-btn" data-action="edit-plant" data-id="${e(p.id)}">Editar ${icon('pencil-square')}</button>` : ''}
+              <button type="button" class="detail-btn" data-action="plant-detail" data-id="${e(p.id)}" aria-label="Ver ficha de ${e(p.commonName)}">Ver ficha ${icon('eye')}</button>
+              ${state.user?.role === 'ADMINISTRADOR' ? `<button type="button" class="detail-btn" data-action="edit-plant" data-id="${e(p.id)}" aria-label="Editar ficha de ${e(p.commonName)}">Editar ${icon('pencil-square')}</button>` : ''}
             </div>
           </div>
         </div>
@@ -45,49 +77,102 @@ export function createCatalogModule({
   }
 
   function filteredSortedPlants() {
-    const q = (state.search || '').trim().toLowerCase();
-    let items = state.plants.filter(p =>
-      (state.filter === 'TODAS' || p.thermal === state.filter) &&
-      (state.soilFilter === 'TODAS' || p.soils?.some(s => s.soil === state.soilFilter)) &&
-      (state.cycleFilter === 'TODAS' || p.cycle === state.cycleFilter) &&
-      (state.verifiedFilter === 'TODAS' || (state.verifiedFilter === 'VERIFIED' ? p.verified : !p.verified)) &&
-      (!q || p.commonName.toLowerCase().includes(q) || p.scientific.toLowerCase().includes(q) || (p.family || '').toLowerCase().includes(q) || (p.uses || '').toLowerCase().includes(q))
-    );
-    items = [...items].sort((a, b) => {
-      if (state.plantSort === 'name_desc') return b.commonName.localeCompare(a.commonName, 'es');
-      if (state.plantSort === 'thermal') return a.thermal.localeCompare(b.thermal) || a.commonName.localeCompare(b.commonName, 'es');
-      if (state.plantSort === 'cycle') return a.cycle.localeCompare(b.cycle) || a.commonName.localeCompare(b.commonName, 'es');
-      return a.commonName.localeCompare(b.commonName, 'es');
-    });
-    return items;
+    // El servidor ya filtró, ordenó y paginó esta colección.
+    return catalog.plants;
+  }
+
+  function catalogUrl() {
+    const params = new URLSearchParams({ page: String(state.plantPage), limit: '12', sort: state.plantSort });
+    if (normalizedSearch()) params.set('q', normalizedSearch());
+    if (state.filter !== 'TODAS') params.set('thermal', state.filter);
+    if (state.soilFilter !== 'TODAS') params.set('soil', state.soilFilter);
+    if (state.cycleFilter !== 'TODAS') params.set('cycle', state.cycleFilter);
+    if (state.verifiedFilter === 'VERIFIED') params.set('verified', 'true');
+    if (state.verifiedFilter === 'PENDING') params.set('verified', 'false');
+    return `/api/plantas?${params.toString()}`;
+  }
+
+  function stopCatalogRequest() {
+    catalogRequestId++;
+    catalogController?.abort();
+    catalogController = null;
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = null;
+  }
+
+  function leaveCatalog() {
+    stopCatalogRequest();
+  }
+
+  function updateCatalogResults() {
+    if (!inCatalog()) return;
+    const target = $('#plantResults');
+    if (target) target.innerHTML = plantResults();
+  }
+
+  async function loadCatalog() {
+    const requestId = ++catalogRequestId;
+    catalogController?.abort();
+    catalogController = new AbortController();
+    catalog.status = 'loading';
+    catalog.error = '';
+    updateCatalogResults();
+    try {
+      const data = await request(catalogUrl(), { signal: catalogController.signal });
+      if (requestId !== catalogRequestId || !inCatalog()) return null;
+      const pages = Math.max(1, Number(data.pages) || 1);
+      if (state.plantPage > pages) {
+        state.plantPage = pages;
+        return loadCatalog();
+      }
+      catalog.plants = Array.isArray(data.plants) ? data.plants : [];
+      catalog.total = Math.max(0, Number(data.total) || 0);
+      catalog.pages = pages;
+      state.plantPage = Number(data.page) || state.plantPage;
+      catalog.status = 'ready';
+      updateCatalogResults();
+      return true;
+    } catch (error) {
+      if (requestId !== catalogRequestId || !inCatalog()) return null;
+      catalog.status = 'error';
+      catalog.error = error.message;
+      updateCatalogResults();
+      return false;
+    } finally {
+      if (requestId === catalogRequestId) catalogController = null;
+    }
+  }
+
+  async function retryCatalog() {
+    return loadCatalog();
   }
 
   function plantResults() {
-    const items = filteredSortedPlants();
-    const hasFilter = Boolean((state.search || '').trim()) || state.filter !== 'TODAS' || state.soilFilter !== 'TODAS' || state.cycleFilter !== 'TODAS' || state.verifiedFilter !== 'TODAS';
-    const perPage = 12;
-    const totalPages = Math.max(1, Math.ceil(items.length / perPage));
-    if (state.plantPage > totalPages) state.plantPage = totalPages;
-    const slice = items.slice((state.plantPage - 1) * perPage, state.plantPage * perPage);
-    if (!slice.length) {
-      return empty(
+    if (catalog.status === 'loading' || catalog.status === 'idle') {
+      return '<p class="text-center text-muted p-4" role="status" aria-live="polite">Cargando especies...</p>';
+    }
+    if (catalog.status === 'error') {
+      return `<div class="p-4 bg-paper border rounded-3" role="alert"><p>${e(catalog.error)}</p><button type="button" class="btn btn-sm btn-outline-forest" data-action="retry-catalog">Reintentar</button></div>`;
+    }
+    if (!catalog.plants.length) {
+      return `<div role="status" aria-live="polite">${empty(
         'search',
-        'No se encontraron plantas',
-        'Prueba cambiando los filtros de búsqueda, suelo, ciclo o cualidad térmica.',
-        hasFilter ? `<button type="button" class="btn-outline-forest btn-sm" data-action="clear-plant-filters">${icon('arrow-counterclockwise')} Limpiar filtros</button>` : ''
-      );
+        hasFilters() ? 'No se encontraron plantas' : 'Catálogo sin especies registradas',
+        hasFilters() ? 'Prueba cambiando los filtros de búsqueda, suelo, ciclo o cualidad térmica.' : 'Todavía no hay especies disponibles en el catálogo.',
+        hasFilters() ? `<button type="button" class="btn-outline-forest btn-sm" data-action="clear-plant-filters">${icon('arrow-counterclockwise')} Limpiar filtros</button>` : ''
+      )}</div>`;
     }
     return `
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <span class="tag tag-neutral">${items.length} especie${items.length === 1 ? '' : 's'} ${hasFilter ? 'coincidente' + (items.length === 1 ? '' : 's') : 'registrada' + (items.length === 1 ? '' : 's')}</span>
-        ${hasFilter ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="clear-plant-filters">${icon('x-circle')} Limpiar filtros</button>` : ''}
+        <span class="tag tag-neutral" role="status" aria-live="polite">${catalog.total} especie${catalog.total === 1 ? '' : 's'} ${hasFilters() ? 'coincidente' + (catalog.total === 1 ? '' : 's') : 'registrada' + (catalog.total === 1 ? '' : 's')}</span>
+        ${hasFilters() ? `<button type="button" class="btn btn-sm btn-outline-forest" data-action="clear-plant-filters">${icon('x-circle')} Limpiar filtros</button>` : ''}
       </div>
-      <div class="grid-3">${slice.map(plantCard).join('')}</div>
-      ${totalPages > 1 ? `
+      <div class="grid-3">${filteredSortedPlants().map(plantCard).join('')}</div>
+      ${catalog.pages > 1 ? `
         <nav class="d-flex justify-content-center align-items-center gap-2 mt-4" aria-label="Paginación del catálogo">
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-action="plant-page" data-page="${state.plantPage - 1}" ${state.plantPage <= 1 ? 'disabled' : ''}>Anterior</button>
-          <span class="small text-muted">Página ${state.plantPage} de ${totalPages} (${items.length} especies)</span>
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-action="plant-page" data-page="${state.plantPage + 1}" ${state.plantPage >= totalPages ? 'disabled' : ''}>Siguiente</button>
+          <button type="button" class="btn btn-sm btn-outline-forest" data-action="plant-page" data-page="${state.plantPage - 1}" ${state.plantPage <= 1 ? 'disabled' : ''}>Anterior</button>
+          <span class="small text-muted">Página ${state.plantPage} de ${catalog.pages} (${catalog.total} especies)</span>
+          <button type="button" class="btn btn-sm btn-outline-forest" data-action="plant-page" data-page="${state.plantPage + 1}" ${state.plantPage >= catalog.pages ? 'disabled' : ''}>Siguiente</button>
         </nav>
       ` : ''}`;
   }
@@ -95,7 +180,7 @@ export function createCatalogModule({
   function catalogPage() {
     const isAdmin = state.user?.role === 'ADMINISTRADOR';
     const header = state.user
-      ? pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas con fotografías reales verificadas, pisos altitudinales y compatibilidad de suelos.', isAdmin ? `<button type="button" class="btn-forest" data-action="new-plant">${icon('plus-lg')} Agregar planta</button>` : '')
+      ? pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas con fotografías, pisos altitudinales y compatibilidad de suelos.', isAdmin ? `<button type="button" class="btn-forest" data-action="new-plant">${icon('plus-lg')} Agregar planta</button>` : '')
       : `<section class="public-content public-section">${pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas de referencia botánica y cultural. Los datos clínicos no validados se muestran claramente como pendientes.')}`;
 
     return `
@@ -103,7 +188,7 @@ export function createCatalogModule({
       <div class="catalog-tools">
         <div class="search-box">
           ${icon('search')}
-          <input id="searchPlants" placeholder="Buscar por nombre común, científico, familia o uso..." aria-label="Buscar planta" value="${e(state.search || '')}">
+          <input id="searchPlants" type="search" maxlength="80" placeholder="Buscar por nombre común, científico, familia o uso..." aria-label="Buscar planta" value="${e(state.search || '')}">
         </div>
         <select class="form-select" id="thermalFilter" aria-label="Filtrar por cualidad térmica" style="width:auto">
           <option value="TODAS">Todas las cualidades</option>
@@ -122,7 +207,7 @@ export function createCatalogModule({
         <select class="form-select" id="verifiedCatalogFilter" aria-label="Filtrar por validación" style="width:auto">
           <option value="TODAS">Toda validación</option>
           <option value="VERIFIED" ${state.verifiedFilter === 'VERIFIED' ? 'selected' : ''}>Validadas</option>
-          <option value="PENDING" ${state.verifiedFilter === 'PENDING' ? 'selected' : ''}>Pendientes de validación</option>
+          <option value="PENDING" ${state.verifiedFilter === 'PENDING' ? 'selected' : ''}>Sin validación editorial</option>
         </select>
         <select class="form-select" id="sortPlants" aria-label="Ordenar plantas" style="width:auto">
           <option value="name_asc" ${state.plantSort === 'name_asc' ? 'selected' : ''}>Nombre A–Z</option>
@@ -135,28 +220,44 @@ export function createCatalogModule({
       ${!state.user ? '</section>' : ''}`;
   }
 
+  function findPlant(id) {
+    const currentPagePlant = catalog.plants.find(x => x.id === id);
+    const sharedPlant = state.plants.find(x => x.id === id);
+    return state.screen === 'plantas' ? (currentPagePlant || sharedPlant) : (sharedPlant || currentPagePlant);
+  }
+
   function plantDetailModal(id) {
-    const p = state.plants.find(x => x.id === id);
+    const p = findPlant(id);
     if (!p) return;
     const isAdmin = state.user?.role === 'ADMINISTRADOR';
+    const detailImage = p.imageUrl || plantThumb(p);
+    const sourceUrl = safeSourceUrl(p.imageSource);
+    const photoCredit = (p.imageAttribution || p.imageLicense || p.imageSource) ? `
+      <div class="kp-credit-bar">
+        ${p.imageAttribution ? `<span><strong>Autor de la fotografía:</strong> ${e(p.imageAttribution)}</span>` : ''}
+        ${p.imageLicense ? `<span> · Licencia: ${e(p.imageLicense)}</span>` : ''}
+        ${p.imageSource ? `<span> · Fuente fotográfica: ${sourceUrl ? `<a href="${e(sourceUrl)}" target="_blank" rel="noopener noreferrer">${e(p.imageSource)}</a>` : e(p.imageSource)}</span>` : ''}
+      </div>` : '';
     const soilTags = p.soils?.length
       ? p.soils.map(s => `<span class="tag tag-neutral">${e(cap(s.soil))}</span>`).join('')
       : '<span class="tiny-note">Pendiente de definición agronómica.</span>';
     const footerActions = `
       <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>
-      ${isAdmin ? `<button type="button" class="btn btn-sm btn-success px-3" data-action="edit-plant" data-id="${e(p.id)}">${icon('pencil')} Editar ficha</button>` : ''}`;
+      ${isAdmin ? `<button type="button" class="btn btn-sm btn-success px-3" data-action="edit-plant" data-id="${e(p.id)}" aria-label="Editar ficha de ${e(p.commonName)}">${icon('pencil')} Editar ficha</button>` : ''}`;
 
     showModal(
       p.commonName,
       `<div class="plant-detail-hero ${p.thermal === 'CALIENTE' ? 'hot' : ''}">
          <div class="plant-detail-img-wrap">
-           ${p.imageUrl ? `<img src="${e(p.imageUrl)}" alt="${e(p.commonName)}">` : icon('flower2', 'fs-1')}
+           ${detailImage ? `<img src="${e(detailImage)}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="${e(p.commonName)}">` : icon('flower2', 'fs-1')}
          </div>
          <div>
            <div class="d-flex gap-2 flex-wrap mb-2">
              <span class="tag ${p.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${p.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca / fría'}</span>
              <span class="tag tag-neutral">Ciclo ${e(cap(p.cycle))}</span>
-             <span class="tag ${p.verified ? 'tag-approved' : 'tag-demo'}">${p.verified ? 'Validada' : 'Pendiente de validación'}</span>
+             ${validCycleMonths(p) ? `<span class="tag tag-neutral">${e(p.cycleMonths)} ${p.cycleMonths === 1 ? 'mes' : 'meses'}</span>` : ''}
+             <span class="tag ${p.verified ? 'tag-approved' : 'tag-demo'}">${p.verified ? 'Validación editorial registrada' : 'Sin validación editorial'}</span>
+             ${Object.hasOwn(statusText, p.status) ? `<span class="tag tag-neutral">${statusText[p.status]}</span>` : ''}
            </div>
            <h3 class="card-title mb-1">${e(p.commonName)}</h3>
            <p class="fst-italic text-muted mb-0">${e(p.scientific)}${p.family ? ` · Familia ${e(p.family)}` : ''}</p>
@@ -168,8 +269,8 @@ export function createCatalogModule({
          ${kvGrid([
            ['Cualidad térmica', p.thermal === 'CALIENTE' ? 'Planta cálida' : 'Planta fresca / fría'],
            ['Ciclo de desarrollo', cap(p.cycle)],
-           ['Piso altitudinal', `${p.minAltitude ?? 0} – ${p.maxAltitude ?? '?'} m s. n. m.`],
-           ['Estado editorial', p.verified ? 'Información botánica validada' : 'En revisión científica']
+           ['Piso altitudinal', altitudeText(p)],
+           ['Estado editorial', p.verified ? 'Validación editorial registrada' : 'Sin validación editorial registrada']
          ])}
        </div>
 
@@ -180,7 +281,7 @@ export function createCatalogModule({
 
        <div class="kp-detail-section mt-3">
          <h3 class="kp-detail-heading">Usos y precauciones</h3>
-         ${!p.verified ? '<p class="tiny-note mb-2">Los usos terapéuticos y dosis aún se encuentran en proceso de validación etnobotánica.</p>' : ''}
+         <p class="tiny-note mb-2">Los usos tradicionales aquí descritos no constituyen indicación clínica ni dosis recomendada.</p>
          <div class="kp-two-col-info">
            <div class="kp-info-box">
              <small>Usos tradicionales</small>
@@ -188,39 +289,35 @@ export function createCatalogModule({
            </div>
            <div class="kp-info-box">
              <small>Precauciones y contraindicaciones</small>
-             <p class="mb-0">${e(p.cautions || 'Consultar con especialista o maestro antes de uso terapéutico.')}</p>
+             <p class="mb-0">${e(p.cautions || 'Información pendiente de registro.')}</p>
            </div>
          </div>
        </div>
 
        <div class="kp-detail-section mt-3">
-         <h3 class="kp-detail-heading">${icon('basket')} Recolección y cosecha (Norma MSP 2017)</h3>
+         <h3 class="kp-detail-heading">${icon('basket')} Recolección y cosecha</h3>
          ${kvGrid([
-           ['Parte recolectada', p.harvestPart || 'Hojas y sumidades'],
-           ['Momento y etapa', p.harvestStage || 'Floración plena, en horas de la mañana'],
-           ['Condiciones climáticas', p.harvestConditions || 'Día seco, sin rocío ni lluvia'],
-           ['Técnica de recolección', p.harvestTechnique || 'Corte limpio sin desgarrar la planta'],
-           ['Conservación postcosecha', p.harvestConservation || 'Secado a la sombra en lugar ventilado'],
-           ['Precauciones de corte', p.harvestCautions || 'No recolectar en horas de alta radiación solar']
+           ['Parte recolectada', p.harvestPart || 'Información pendiente de registro'],
+           ['Momento y etapa', p.harvestStage || 'Información pendiente de registro'],
+           ['Condiciones climáticas', p.harvestConditions || 'Información pendiente de registro'],
+           ['Técnica de recolección', p.harvestTechnique || 'Información pendiente de registro'],
+           ['Conservación postcosecha', p.harvestConservation || 'Información pendiente de registro'],
+           ['Precauciones de corte', p.harvestCautions || 'Información pendiente de registro']
          ])}
        </div>
 
-       ${(p.botanicalNotes || p.imageAttribution || p.imageLicense) ? `
+       ${(p.botanicalNotes || photoCredit) ? `
          <div class="kp-detail-section mt-3">
            <h3 class="kp-detail-heading">Información complementaria</h3>
            ${p.botanicalNotes ? `<p class="small mb-2">${e(p.botanicalNotes)}</p>` : ''}
-           ${(p.imageAttribution || p.imageLicense) ? `
-             <div class="kp-credit-bar">
-               <strong>Crédito fotográfico:</strong> ${e(p.imageAttribution || 'Archivo Kawsapacha')} · Licencia: ${e(p.imageLicense || 'Uso educativo')}
-               ${p.imageSource ? ` · <a href="${e(p.imageSource)}" target="_blank" rel="noopener">Fuente original</a>` : ''}
-             </div>` : ''}
+           ${photoCredit}
          </div>` : ''}`,
       { size: 'lg', subtitle: p.family ? `Familia ${p.family}` : 'Ficha botánica', footerHtml: footerActions }
     );
   }
 
   function plantModal(id) {
-    const p = state.plants.find(x => x.id === id);
+    const p = findPlant(id);
     const editing = Boolean(p);
     const initImg = p?.imageUrl || '';
     const initThumb = p?.imageThumbUrl || initImg;
@@ -259,7 +356,7 @@ export function createCatalogModule({
         {
           stepId: 'uses-harvest',
           title: 'Usos tradicionales y cosecha',
-          subtitle: 'Propiedades y Norma Técnica MSP 2017',
+          subtitle: 'Usos registrados y datos de cosecha',
           html: `
             <div class="form-grid mb-2">
               <div>
@@ -272,7 +369,7 @@ export function createCatalogModule({
               </div>
             </div>
             <div class="form-grid mb-2">
-              ${field('Parte recolectada (MSP 2017)', 'harvestPart', 'text', `placeholder="Ej.: Lígulas y cabezuelas florales abiertas" value="${e(p?.harvestPart || '')}"`)}
+              ${field('Parte recolectada', 'harvestPart', 'text', `placeholder="Ej.: Lígulas y cabezuelas florales abiertas" value="${e(p?.harvestPart || '')}"`)}
               ${field('Etapa / momento propicio', 'harvestStage', 'text', `placeholder="Ej.: Floración abierta temprana" value="${e(p?.harvestStage || '')}"`)}
             </div>
             <div>
@@ -319,7 +416,7 @@ export function createCatalogModule({
             </div>
             <div class="mt-2">
               <label class="form-check-label">
-                <input type="checkbox" class="form-check-input me-1" name="verified" ${p?.verified ? 'checked' : ''}> Marcar ficha como validada oficialmente
+                <input type="checkbox" class="form-check-input me-1" name="verified" ${p?.verified ? 'checked' : ''}> Marcar contenido editorial de la ficha como validado
               </label>
             </div>`
         }
@@ -463,7 +560,7 @@ export function createCatalogModule({
     });
   }
 
-  function clearPlantFilters() {
+  async function clearPlantFilters() {
     state.search = '';
     state.filter = 'TODAS';
     state.soilFilter = 'TODAS';
@@ -477,48 +574,69 @@ export function createCatalogModule({
     if ($('#cycleCatalogFilter')) $('#cycleCatalogFilter').value = 'TODAS';
     if ($('#verifiedCatalogFilter')) $('#verifiedCatalogFilter').value = 'TODAS';
     if ($('#sortPlants')) $('#sortPlants').value = 'name_asc';
-    if ($('#plantResults')) $('#plantResults').innerHTML = plantResults();
+    stopCatalogRequest();
+    await loadCatalog();
   }
 
-  function setPlantPage(page) {
-    state.plantPage = Number(page) || 1;
-    $('#plantResults').innerHTML = plantResults();
+  async function setPlantPage(page) {
+    const targetPage = Number(page);
+    if (!Number.isInteger(targetPage) || targetPage < 1 || targetPage > catalog.pages || targetPage === state.plantPage) return;
+    state.plantPage = targetPage;
+    await loadCatalog();
   }
 
   function updatePlantSearch(value) {
-    state.search = value;
+    state.search = String(value || '').slice(0, 80);
     state.plantPage = 1;
-    const target = $('#plantResults');
-    if (target) target.innerHTML = plantResults();
+    stopCatalogRequest();
+    catalog.status = 'loading';
+    updateCatalogResults();
+    searchTimer = setTimeout(() => {
+      searchTimer = null;
+      if (inCatalog()) loadCatalog();
+    }, 300);
   }
 
-  function updatePlantFilters(filterElement) {
+  async function updatePlantFilters(filterElement) {
+    const previous = {
+      thermalFilter: state.filter,
+      soilCatalogFilter: state.soilFilter,
+      cycleCatalogFilter: state.cycleFilter,
+      verifiedCatalogFilter: state.verifiedFilter,
+      sortPlants: state.plantSort
+    }[filterElement.id];
+    if (previous === filterElement.value) return;
     if (filterElement.id === 'thermalFilter') state.filter = filterElement.value;
     if (filterElement.id === 'soilCatalogFilter') state.soilFilter = filterElement.value;
     if (filterElement.id === 'cycleCatalogFilter') state.cycleFilter = filterElement.value;
     if (filterElement.id === 'verifiedCatalogFilter') state.verifiedFilter = filterElement.value;
     if (filterElement.id === 'sortPlants') state.plantSort = filterElement.value;
     state.plantPage = 1;
-    const target = $('#plantResults');
-    if (target) target.innerHTML = plantResults();
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = null;
+    await loadCatalog();
   }
 
   async function submitPlant(formData, values) {
     const payload = { ...values, soils: formData.getAll('soils'), verified: formData.has('verified') };
-    if (values.id) {
-      await post(`/api/plantas/${encodeURIComponent(values.id)}`, payload, 'PUT');
-      closeModal();
-      await render();
-      toast('Ficha botánica actualizada.');
-    } else {
-      await post('/api/plantas', payload);
-      closeModal();
-      await render();
-      toast('Planta registrada en el catálogo.');
+    const editing = Boolean(values.id);
+    await post(editing ? `/api/plantas/${encodeURIComponent(values.id)}` : '/api/plantas', payload, editing ? 'PUT' : 'POST');
+    closeModal();
+    toast(editing ? 'Ficha botánica actualizada.' : 'Planta registrada en el catálogo.');
+    try {
+      if (inCatalog()) {
+        if (!editing) state.plantPage = 1;
+        const refreshed = await loadCatalog();
+        if (refreshed === false) toast('La ficha se guardó, pero no se pudo actualizar el catálogo. Pulsa Reintentar.', false);
+      } else {
+        await render();
+      }
+    } catch {
+      toast('La ficha se guardó, pero no se pudo actualizar la vista. Vuelve a cargarla.', false);
     }
   }
 
-  return { plantResults, catalogPage, plantDetailModal, plantModal,
+  return { plantResults, catalogPage, loadCatalog, leaveCatalog, retryCatalog, plantDetailModal, plantModal,
     clearPlantFilters, setPlantPage, updatePlantSearch, updatePlantFilters, submitPlant,
     filteredSortedPlants, plantCard };
 }

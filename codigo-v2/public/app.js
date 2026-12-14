@@ -1229,6 +1229,7 @@ import {
     state.gardenId = screen === 'huerto' ? id : null;
     state.warehouseCommunityId = screen === 'bodega' ? (id || state.warehouseCommunityId) : null;
     if (screen !== 'asamblea') leaveForum();
+    if (screen !== 'plantas') leaveCatalog();
 
     if (!state.user && ['comunidades', 'huertos', 'actividades', 'resumen', 'administracion', 'retos', 'bodega'].includes(screen)) {
       location.hash = '#inicio';
@@ -1247,8 +1248,12 @@ import {
       state.pendingInvitations = invData.invitations || [];
     }
 
-    if (['inicio', 'plantas', 'huerto', 'huertos'].includes(screen)) {
+    if (['inicio', 'huerto', 'huertos'].includes(screen)) {
       state.plants = (await request('/api/plantas?limit=200')).plants;
+    }
+    if (screen === 'plantas') {
+      const catalogLoad = await loadCatalog();
+      if (catalogLoad === null || state.screen !== 'plantas') return;
     }
     if (screen === 'inicio') {
       state.rank = (await request('/api/ranking')).ranking;
@@ -1642,10 +1647,10 @@ import {
   }
   const openWizardModal = abrirAsistentePorPasos;
 
-  const { plantResults, catalogPage, plantDetailModal, plantModal,
+  const { catalogPage, loadCatalog, leaveCatalog, retryCatalog, plantDetailModal, plantModal,
     clearPlantFilters, setPlantPage, updatePlantSearch, updatePlantFilters, submitPlant } = createCatalogModule({
     e, cap, icon, pageHead, empty, kvGrid, field, select,
-    showModal, openWizardModal, closeModal, render, toast, post, $
+    showModal, openWizardModal, closeModal, render, toast, request, post, $
   });
 
   function confirmActionModal({ title, message, confirmLabel = 'Confirmar', onConfirm }) {
@@ -2526,7 +2531,7 @@ import {
         photoLightboxModal(el.dataset.src, el.dataset.title, el.dataset.caption);
         break;
       case 'clear-plant-filters':
-        clearPlantFilters();
+        await clearPlantFilters();
         break;
       case 'invite-member':
         inviteModal(id);
@@ -2611,7 +2616,10 @@ import {
         plantDetailModal(id);
         break;
       case 'plant-page':
-        setPlantPage(el.dataset.page);
+        await setPlantPage(el.dataset.page);
+        break;
+      case 'retry-catalog':
+        await retryCatalog();
         break;
       case 'new-activity':
         activityModal(id, el.dataset.defaultTask);
