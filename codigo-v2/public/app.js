@@ -1228,6 +1228,7 @@ import {
     state.screen = screen;
     state.gardenId = screen === 'huerto' ? id : null;
     state.warehouseCommunityId = screen === 'bodega' ? (id || state.warehouseCommunityId) : null;
+    if (screen !== 'asamblea') leaveForum();
 
     if (!state.user && ['comunidades', 'huertos', 'actividades', 'resumen', 'administracion', 'retos', 'bodega'].includes(screen)) {
       location.hash = '#inicio';
@@ -1307,12 +1308,8 @@ import {
       state.challenges = r.challenges || [];
     }
     if (screen === 'asamblea') {
-      const [cats, p] = await Promise.all([
-        request('/api/foro/categorias'),
-        request('/api/foro/publicaciones')
-      ]);
-      state.forumCategories = cats.categories || [];
-      state.forumPosts = p.posts || [];
+      const forumLoad = await loadForum();
+      if (forumLoad === null || state.screen !== 'asamblea') return;
     }
     if (screen === 'bodega') {
       await loadWarehouseData(id);
@@ -1384,6 +1381,7 @@ import {
 
   const appModalEl = $('#appModal');
   if (appModalEl) {
+    appModalEl.addEventListener('hide.bs.modal', () => invalidateForumDetail());
     appModalEl.addEventListener('hidden.bs.modal', resetScrollLocks);
   }
 
@@ -1689,10 +1687,12 @@ import {
     showModal, closeModal, reviewModal, render, toast, request, post, playAchievement
   });
 
-  const { forumPage, forumPostModal, forumPostDetailModal, setForumCategory,
+  const { forumPage, loadForum, leaveForum, invalidateForumDetail, forumPostModal,
+    forumPostDetailModal, setForumCategory, setForumSearch, clearForumFilters,
+    retryForumLoad,
     deleteForumPost, deleteForumComment, createForumPost, createForumComment } = createForumModule({
     e, icon, initial, shortDate, field, select, form, showModal, closeModal,
-    render, toast, request, post
+    toast, request, post
   });
 
   const { warehousePage, warehouseItemModal, warehouseMovementModal,
@@ -2674,11 +2674,17 @@ import {
       case 'filter-forum-cat':
         await setForumCategory(el.dataset.cat);
         break;
+      case 'clear-forum-filters':
+        await clearForumFilters();
+        break;
+      case 'retry-forum-load':
+        await retryForumLoad();
+        break;
       case 'new-forum-post':
         forumPostModal();
         break;
       case 'view-forum-post':
-        forumPostDetailModal(id);
+        await forumPostDetailModal(id);
         break;
       case 'delete-forum-post':
         await deleteForumPost(id);
@@ -2863,10 +2869,13 @@ import {
     }
   });
 
+  const pendingForms = new WeakSet();
   document.addEventListener('submit', async ev => {
     const f = ev.target.closest('[data-form]');
     if (!f) return;
     ev.preventDefault();
+    if (pendingForms.has(f)) return;
+    pendingForms.add(f);
     const btn = f.querySelector('button[type=submit]') || (f.id ? document.querySelector(`button[type=submit][form="${CSS.escape(f.id)}"]`) : null);
     if (btn) {
       btn.disabled = true;
@@ -2879,6 +2888,7 @@ import {
       console.error(err);
       toast(err.message, false);
     } finally {
+      pendingForms.delete(f);
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = btn.dataset.original;
@@ -2896,6 +2906,9 @@ import {
   }, true);
 
   document.addEventListener('input', ev => {
+    if (ev.target.id === 'forumSearchInput') {
+      setForumSearch(ev.target.value);
+    }
     if (ev.target.id === 'searchPlants') {
       updatePlantSearch(ev.target.value);
     }
