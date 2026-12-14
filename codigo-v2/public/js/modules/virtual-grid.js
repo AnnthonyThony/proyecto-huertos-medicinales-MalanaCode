@@ -325,8 +325,8 @@ export function createVirtualGridModule({
       }
       if (button) {
         button.setAttribute('aria-pressed', name === tab ? 'true' : 'false');
-        button.classList.toggle('btn-success', name === tab);
-        button.classList.toggle('btn-outline-success', name !== tab);
+        button.classList.toggle('btn-forest', name === tab);
+        button.classList.toggle('btn-outline-forest', name !== tab);
       }
     }
   }
@@ -418,9 +418,9 @@ export function createVirtualGridModule({
         <div>
           <div class="panel">
             <nav class="kp-garden-tabs d-flex gap-2 flex-wrap mb-3" aria-label="Vistas del huerto">
-              <button type="button" id="garden-tab-board" class="btn ${gardenTab === 'board' ? 'btn-success' : 'btn-outline-success'}" data-action="garden-tab" data-garden-tab="board" aria-controls="garden-panel-board" aria-pressed="${gardenTab === 'board'}">Tablero 2D (Espejo Digital)</button>
-              <button type="button" id="garden-tab-catalog" class="btn ${gardenTab === 'catalog' ? 'btn-success' : 'btn-outline-success'}" data-action="garden-tab" data-garden-tab="catalog" aria-controls="garden-panel-catalog" aria-pressed="${gardenTab === 'catalog'}">Mis Plantas Activas del Huerto</button>
-              <button type="button" id="garden-tab-history" class="btn ${gardenTab === 'history' ? 'btn-success' : 'btn-outline-success'}" data-action="garden-tab" data-garden-tab="history" aria-controls="garden-panel-history" aria-pressed="${gardenTab === 'history'}">Historial de Ciclos Cosechados</button>
+              <button type="button" id="garden-tab-board" class="btn fw-semibold ${gardenTab === 'board' ? 'btn-forest' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="board" aria-controls="garden-panel-board" aria-pressed="${gardenTab === 'board'}">Tablero 2D (Espejo Digital)</button>
+              <button type="button" id="garden-tab-catalog" class="btn fw-semibold ${gardenTab === 'catalog' ? 'btn-forest' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="catalog" aria-controls="garden-panel-catalog" aria-pressed="${gardenTab === 'catalog'}">Mis Plantas Activas del Huerto</button>
+              <button type="button" id="garden-tab-history" class="btn fw-semibold ${gardenTab === 'history' ? 'btn-forest' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="history" aria-controls="garden-panel-history" aria-pressed="${gardenTab === 'history'}">Historial de Ciclos Cosechados</button>
             </nav>
             <section id="garden-panel-board" role="region" aria-labelledby="garden-tab-board" ${gardenTab !== 'board' ? 'hidden class="d-none"' : ''}>
             <div class="section-heading mt-0 mb-3">

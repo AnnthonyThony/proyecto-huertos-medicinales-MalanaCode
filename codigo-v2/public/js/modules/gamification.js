@@ -22,7 +22,7 @@ export function calculateLevelProgress({ points, level } = {}) {
 export function calculateChallengeProgress({ progress, targetCount } = {}) {
   if (typeof targetCount !== 'number' || !Number.isFinite(targetCount) || targetCount <= 0 ||
       typeof progress !== 'number' || !Number.isFinite(progress) || progress < 0) return null;
-  return Math.max(0, Math.min(100, Math.round((progress / targetCount) * 100)));
+  return Math.max(0, Math.min(progress < targetCount ? 99 : 100, Math.round((progress / targetCount) * 100)));
 }
 
 export function createGamificationModule({

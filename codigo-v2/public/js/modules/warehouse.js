@@ -12,6 +12,8 @@ export function createWarehouseModule({
   let warehouseLoadVersion = 0;
   let dryingPlants = [];
   let openingDryingBatch = false;
+  let labelRequestVersion = 0;
+  let finishingBatch = null;
 
   function syncWarehouseCommunity(cid) {
     if (filteredCommunityId === cid) return;
@@ -358,8 +360,9 @@ export function createWarehouseModule({
   }
 
   function finishDryingBatchModal(id) {
-    selectedWarehouseCommunity();
+    const cid = selectedWarehouseCommunity();
     requireWarehouseId(id, 'el lote de secado');
+    finishingBatch = { id, cid };
     form(
       'finish-drying',
       `<input type="hidden" name="id" value="${e(id)}">
@@ -379,7 +382,13 @@ export function createWarehouseModule({
   async function traceabilityLabelModal(batchId, cid) {
     selectedWarehouseCommunity(cid);
     requireWarehouseId(batchId, 'el lote de secado');
+    const selectionVersion = warehouseSelectionVersion;
+    const loadVersion = warehouseLoadVersion;
+    const requestVersion = ++labelRequestVersion;
     const data = await request(`/api/comunidades/${encodeURIComponent(cid)}/bodega/secados/${encodeURIComponent(batchId)}/etiqueta`);
+    if (state.screen !== 'bodega' || state.warehouseCommunityId !== cid ||
+        selectionVersion !== warehouseSelectionVersion || loadVersion !== warehouseLoadVersion ||
+        requestVersion !== labelRequestVersion) return;
     const l = data.label;
 
     const html = `
@@ -513,13 +522,16 @@ export function createWarehouseModule({
   }
 
   async function finishDryingBatch(v) {
-    const cid = selectedWarehouseCommunity();
     const batchId = requireWarehouseId(v.id, 'el lote de secado');
-    await post(`/api/comunidades/${encodeURIComponent(cid)}/bodega/secados/${encodeURIComponent(batchId)}`, {
+    if (!finishingBatch || finishingBatch.id !== batchId) {
+      throw new Error('El lote de secado seleccionado cambió. Abre nuevamente el formulario de finalización.');
+    }
+    await post(`/api/comunidades/${encodeURIComponent(finishingBatch.cid)}/bodega/secados/${encodeURIComponent(batchId)}`, {
       status: 'FINALIZADO',
       dryWeightGrams: v.dryWeightGrams,
       notes: v.notes
     }, 'PATCH');
+    finishingBatch = null;
     closeModal();
     toast('Secado finalizado con éxito.');
     await render();
