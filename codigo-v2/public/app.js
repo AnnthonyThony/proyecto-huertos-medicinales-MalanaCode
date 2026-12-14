@@ -1710,7 +1710,8 @@ import {
   });
 
   const { activitiesPage, activityCard, activityModal, editActivityModal,
-    setActivityTab, approveActivity, openActivityRejection, submitActivity,
+    setActivityTab, updateActivitySearch, updateActivityTaskFilter,
+    approveActivity, openActivityRejection, submitActivity,
     editActivity, rejectActivity, updateTaskVisibility } = createActivitiesModule({
     $, e, cap, icon, fmt, shortDate, status, kvGrid, pageHead, empty, select, form,
     openWizardModal, closeModal, reviewModal, render, toast, request, post, playAchievement
@@ -2804,6 +2805,7 @@ import {
     }
     if (key === 'edit-activity') {
       await editActivity(v);
+      return;
     }
     if (key === 'plant') {
       await submitPlant(fd, v);
@@ -2815,6 +2817,7 @@ import {
     }
     if (key === 'reject-activity') {
       await rejectActivity(v);
+      return;
     }
     if (key === 'declare-talent') {
       await declareTalent(v);
@@ -2920,6 +2923,9 @@ import {
     if (ev.target.id === 'searchPlants') {
       updatePlantSearch(ev.target.value);
     }
+    if (ev.target.id === 'activitySearchInput') {
+      updateActivitySearch(ev.target.value);
+    }
     if (ev.target.id === 'searchGardens') {
       state.gardenSearch = ev.target.value;
       const target = $('#gardensResults');
@@ -2951,6 +2957,9 @@ import {
   }, true);
 
   document.addEventListener('change', ev => {
+    if (ev.target.id === 'activityTaskFilter') {
+      updateActivityTaskFilter(ev.target.value);
+    }
     if (ev.target.id === 'warehouseCategoryFilter') {
       updateWarehouseCategory(ev.target.value);
     }

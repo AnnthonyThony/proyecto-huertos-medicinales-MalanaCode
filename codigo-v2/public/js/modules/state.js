@@ -73,7 +73,11 @@ export const TASK_LABELS = {
   SIEMBRA: 'Siembra',
   RIEGO: 'Riego',
   CUIDADO: 'Cuidado y manejo',
-  COSECHA: 'Cosecha'
+  BANO_PLANTAS: 'Baño de plantas',
+  COSECHA: 'Cosecha',
+  LIMPIEZA: 'Limpieza',
+  SECADO: 'Secado',
+  EMPAQUETADO: 'Empaquetado'
 };
 export const COMMUNITY_TYPE_LABELS = {
   INDIVIDUAL: 'Individual',

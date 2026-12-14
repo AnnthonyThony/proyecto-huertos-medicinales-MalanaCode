@@ -1,7 +1,9 @@
-import { state, TASK_LABELS } from './state.js';
+import { state, TASKS, TASK_LABELS } from './state.js';
 
 const ACTIVITY_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png'];
 const ACTIVITY_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+const V2_ONLY_TASKS = new Set(['BANO_PLANTAS', 'LIMPIEZA', 'SECADO', 'EMPAQUETADO']);
+const WRITABLE_TASKS = TASKS.filter(task => !V2_ONLY_TASKS.has(task));
 
 export function validateActivityPhoto(files) {
   if (!files?.length || (files.length === 1 && !files[0]?.name)) {
@@ -28,19 +30,60 @@ export function createActivitiesModule({
   openWizardModal, closeModal, reviewModal, render, toast, request, post, playAchievement
 }) {
   let activePhotoCleanup = null;
+  let activitySearch = '';
+  let activityTaskFilter = 'TODAS';
+  const pendingReviews = new Set();
+
+  function canReviewActivity(a) {
+    const userId = state.user?.id;
+    const isAdmin = state.user?.role === 'ADMINISTRADOR';
+    const isOwner = Boolean(userId && a.crop?.garden?.community?.ownerId === userId);
+    return a.status === 'PENDIENTE' && (isAdmin || (isOwner && a.volunteerId !== userId));
+  }
+
+  function validHoursWorked(value) {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0.25 && value <= 12;
+  }
+
+  function visibleActivities() {
+    const query = activitySearch.replace(/\s+/g, ' ').trim().toLocaleLowerCase('es');
+    return (state.activities || []).filter(a => {
+      const inTab = state.activityTab === 'TODAS' ||
+        (state.activityTab === 'POR_VALIDAR' ? canReviewActivity(a) : a.status === state.activityTab);
+      const inTask = activityTaskFilter === 'TODAS' || a.task === activityTaskFilter;
+      const inSearch = !query || [a.crop?.plant?.commonName, a.volunteer?.name, a.note]
+        .some(value => String(value || '').toLocaleLowerCase('es').includes(query));
+      return inTab && inTask && inSearch;
+    });
+  }
+
+  function activityResultsHtml() {
+    const list = visibleActivities();
+    const isValidationView = state.activityTab === 'POR_VALIDAR';
+    return `
+      <p class="small text-muted mb-3" role="status" aria-live="polite">${list.length} ${list.length === 1 ? 'actividad encontrada' : 'actividades encontradas'} en esta vista.</p>
+      ${list.length
+        ? (isValidationView
+          ? `<div class="kp-validation-list">${list.map(a => activityCard(a, true)).join('')}</div>`
+          : `<div class="kp-timeline">${list.map(a => activityCard(a, false)).join('')}</div>`)
+        : (activitySearch.trim() || activityTaskFilter !== 'TODAS'
+          ? '<p class="p-4 bg-paper border rounded-3 text-muted">No hay actividades que coincidan con esta búsqueda y labor.</p>'
+          : empty('journal-richtext', 'Sin registros en esta vista', 'Abre un huerto, selecciona un cultivo y registra una labor agrícola con fotografía.', `<button type="button" class="btn-forest" data-nav="huertos">Ir a mis huertos ${icon('arrow-right')}</button>`))}`;
+  }
+
+  function updateActivityView() {
+    const results = $('#activityResults');
+    if (results) results.innerHTML = activityResultsHtml();
+    $('#activityTabs')?.querySelectorAll('[data-action="activity-tab"]').forEach(button => {
+      const active = button.dataset.tab === state.activityTab;
+      button.classList.toggle('btn-success', active);
+      button.classList.toggle('btn-outline-forest', !active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
 
   function activitiesPage() {
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-    const canValidateAny = a => (isAdmin || (a.crop.garden.community.ownerId === state.user?.id && a.volunteerId !== state.user?.id)) && a.status === 'PENDIENTE';
-    const pendingToReview = state.activities.filter(canValidateAny);
-
-    let list = state.activities;
-    if (state.activityTab === 'POR_VALIDAR') list = pendingToReview;
-    else if (state.activityTab === 'PENDIENTE') list = state.activities.filter(a => a.status === 'PENDIENTE');
-    else if (state.activityTab === 'APROBADA') list = state.activities.filter(a => a.status === 'APROBADA');
-    else if (state.activityTab === 'RECHAZADA') list = state.activities.filter(a => a.status === 'RECHAZADA');
-
-    const isValidationView = state.activityTab === 'POR_VALIDAR';
+    const pendingToReview = (state.activities || []).filter(canReviewActivity);
 
     return `
       ${pageHead('El ciclo', 'Bitácora agrícola y validaciones', 'Línea temporal de labores reales en campo con respaldo fotográfico y bandeja de revisión.')}
@@ -52,36 +95,37 @@ export function createActivitiesModule({
         </div>
         ${icon('moon-stars', 'fs-1 opacity-50')}
       </div>
-      <div class="d-flex flex-wrap gap-2 mb-4">
+      <div id="activityTabs" class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Estado de actividades">
         ${[
           ['TODAS', `Todas (${state.activities.length})`],
           ['POR_VALIDAR', `Bandeja de validación (${pendingToReview.length})`],
           ['PENDIENTE', 'Pendientes'],
           ['APROBADA', 'Aprobadas'],
           ['RECHAZADA', 'Rechazadas']
-        ].map(([k, lbl]) => `<button type="button" class="btn btn-sm ${state.activityTab === k ? 'btn-success' : 'btn-outline-secondary'}" data-action="activity-tab" data-tab="${k}">${e(lbl)}</button>`).join('')}
+        ].map(([k, lbl]) => `<button type="button" class="btn btn-sm ${state.activityTab === k ? 'btn-success' : 'btn-outline-forest'}" data-action="activity-tab" data-tab="${k}" aria-pressed="${state.activityTab === k}">${e(lbl)}</button>`).join('')}
       </div>
-      ${list.length
-        ? (isValidationView
-          ? `<div class="kp-validation-list">${list.map(a => activityCard(a, true)).join('')}</div>`
-          : `<div class="kp-timeline">${list.map(a => activityCard(a, false)).join('')}</div>`)
-        : empty('journal-richtext', 'Sin registros en esta vista', 'Abre un huerto, selecciona un cultivo y registra una labor agrícola con fotografía.', `<button type="button" class="btn-forest" data-nav="huertos">Ir a mis huertos ${icon('arrow-right')}</button>`)}
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <input id="activitySearchInput" type="search" class="form-control" style="max-width:360px" value="${e(activitySearch)}" aria-label="Buscar por planta, responsable o descripción" placeholder="Buscar planta, responsable o descripción">
+        <select id="activityTaskFilter" class="form-select" style="max-width:240px" aria-label="Filtrar actividades por labor">
+          <option value="TODAS">Todas las labores</option>
+          ${TASKS.map(task => `<option value="${task}" ${activityTaskFilter === task ? 'selected' : ''}>${e(TASK_LABELS[task])}</option>`).join('')}
+        </select>
+      </div>
+      <div id="activityResults">${activityResultsHtml()}</div>
     `;
   }
 
   function activityCard(a, isValidationMode = false) {
-    const isGlobalAdmin = state.user?.role === 'ADMINISTRADOR';
-    const isCommunityOwner = state.user?.id === a.crop.garden.community.ownerId || state.user?.id === a.crop.garden.community.leaderId;
     const isSelf = a.volunteerId === state.user?.id;
-    const allowReview = (isGlobalAdmin || (isCommunityOwner && !isSelf)) && a.status === 'PENDIENTE';
-    const allowEdit = isSelf && a.status === 'PENDIENTE';
+    const allowReview = canReviewActivity(a);
+    const allowEdit = isSelf && a.status === 'PENDIENTE' && WRITABLE_TASKS.includes(a.task);
     const photoSrc = `/uploads/${e(a.imageName)}`;
     const taskTitle = `${TASK_LABELS[a.task] || cap(a.task)} · ${a.crop.plant.commonName}`;
 
     if (isValidationMode) {
       return `
         <article class="kp-validation-tray">
-          <button type="button" class="kp-validation-photo-btn" data-action="photo-zoom" data-src="${photoSrc}" data-title="${e(taskTitle)}" data-caption="${e(a.note)}" title="Ampliar fotografía">
+          <button type="button" class="kp-validation-photo-btn" data-action="photo-zoom" data-src="${photoSrc}" data-title="${e(taskTitle)}" data-caption="${e(a.note)}" title="Ampliar fotografía" aria-label="Ampliar fotografía de ${e(taskTitle)}">
             <img src="${photoSrc}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="Evidencia de ${e(taskTitle)}" loading="lazy">
             <span>${icon('zoom-in')} Ampliar</span>
           </button>
@@ -102,7 +146,8 @@ export function createActivitiesModule({
               ['Responsable', a.volunteer.name],
               ['Huerto', a.crop.garden.name],
               ['Comunidad', a.crop.garden.community?.name || 'Comunidad'],
-              ['Fase lunar', cap(a.phase)]
+              ['Fase lunar', cap(a.phase)],
+              ...(validHoursWorked(a.hoursWorked) ? [['Horas trabajadas', `${fmt(a.hoursWorked)} h`]] : [])
             ])}
           </div>
           <div class="kp-validation-actions">
@@ -119,7 +164,7 @@ export function createActivitiesModule({
       <article class="kp-timeline-item">
         <span class="kp-timeline-dot ${dotClass}" aria-hidden="true"></span>
         <div class="kp-timeline-card">
-          <button type="button" class="kp-timeline-thumb" data-action="photo-zoom" data-src="${photoSrc}" data-title="${e(taskTitle)}" data-caption="${e(a.note)}" title="Ampliar fotografía">
+          <button type="button" class="kp-timeline-thumb" data-action="photo-zoom" data-src="${photoSrc}" data-title="${e(taskTitle)}" data-caption="${e(a.note)}" title="Ampliar fotografía" aria-label="Ampliar fotografía de ${e(taskTitle)}">
             <img src="${photoSrc}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="Evidencia de ${e(a.task)}" loading="lazy">
           </button>
           <div class="activity-content">
@@ -135,6 +180,7 @@ export function createActivitiesModule({
               <span>${icon('person')} ${e(a.volunteer.name)}</span>
               <span>${icon('calendar3')} ${shortDate(a.createdAt)}</span>
               <span>${icon('grid')} ${e(a.crop.garden.name)}</span>
+              ${validHoursWorked(a.hoursWorked) ? `<span>${icon('clock')} ${fmt(a.hoursWorked)} h trabajadas</span>` : ''}
             </div>
             ${a.reviewNote ? `<p class="mt-2 mb-0 small text-danger"><strong>Observación:</strong> ${e(a.reviewNote)}</p>` : ''}
           </div>
@@ -155,7 +201,7 @@ export function createActivitiesModule({
     activePhotoCleanup?.();
     const c = state.gardenDetail?.garden.crops.find(x => x.id === cropId);
     const gardenIrrigation = state.gardenDetail?.garden.irrigation || 'GOTEO';
-    const initTask = defaultTask || 'RIEGO';
+    const initTask = WRITABLE_TASKS.includes(defaultTask) ? defaultTask : 'RIEGO';
 
     openWizardModal({
       key: 'activity',
@@ -175,7 +221,7 @@ export function createActivitiesModule({
               <span>${icon('geo-alt')} Casilla <strong>${e(c?.cell || '')}</strong></span>
             </div>
             <div class="d-grid gap-3">
-              ${select('Labor agrícola', 'task', ['PREPARACION', 'SIEMBRA', 'RIEGO', 'CUIDADO', 'COSECHA'], initTask)}
+              ${select('Labor agrícola', 'task', WRITABLE_TASKS, initTask)}
 
               <div id="irrigationWrap" style="${initTask === 'RIEGO' ? '' : 'display:none'}">
                 ${select('Tipo de riego aplicado', 'irrigationType', [
@@ -307,12 +353,16 @@ export function createActivitiesModule({
   }
 
   function editActivityModal(id, task, note) {
+    if (!WRITABLE_TASKS.includes(task)) {
+      toast('Esta labor todavía no se puede editar desde el formulario actual.', false);
+      return;
+    }
     form(
       'edit-activity',
       `<input type="hidden" name="id" value="${e(id)}">
        <p class="modal-intro mb-3">Corrige los datos de tu actividad pendiente antes de ser revisada.</p>
        <div class="d-grid gap-3">
-         ${select('Labor agrícola', 'task', ['PREPARACION', 'SIEMBRA', 'RIEGO', 'CUIDADO', 'COSECHA'], task)}
+         ${select('Labor agrícola', 'task', WRITABLE_TASKS, task)}
          <div>
            <label class="field-label" for="editActivityNote">Descripción de la labor</label>
            <textarea id="editActivityNote" class="form-control" name="note" rows="3" required maxlength="600">${e(note)}</textarea>
@@ -324,24 +374,58 @@ export function createActivitiesModule({
     );
   }
 
-  async function setActivityTab(tab) {
+  function setActivityTab(tab) {
+    if (!['TODAS', 'POR_VALIDAR', 'PENDIENTE', 'APROBADA', 'RECHAZADA'].includes(tab)) return;
     state.activityTab = tab;
-    await render();
+    updateActivityView();
+  }
+
+  function updateActivitySearch(value) {
+    activitySearch = String(value || '');
+    updateActivityView();
+  }
+
+  function updateActivityTaskFilter(task) {
+    if (task !== 'TODAS' && !TASKS.includes(task)) return;
+    activityTaskFilter = task;
+    updateActivityView();
+  }
+
+  async function refreshAfterActivityWrite() {
+    try {
+      await render();
+    } catch {
+      toast('La operación se registró, pero no se pudo actualizar la vista. Vuelve a cargarla.', false);
+    }
+  }
+
+  async function reviewActivity(id, payload, successMessage, closeOnSuccess = false) {
+    if (pendingReviews.has(id)) return false;
+    pendingReviews.add(id);
+    try {
+      await post(`/api/actividades/${encodeURIComponent(id)}/validar-maestro`, payload, 'PATCH');
+      if (closeOnSuccess) closeModal();
+      toast(successMessage);
+      await refreshAfterActivityWrite();
+      return true;
+    } finally {
+      pendingReviews.delete(id);
+    }
   }
 
   async function approveActivity(id) {
-    await post(`/api/actividades/${encodeURIComponent(id)}/validar-maestro`, { status: 'APROBADA' }, 'PATCH');
-    toast('Evidencia aprobada y puntos acreditados.');
-    await render();
+    return reviewActivity(id, { status: 'APROBADA' }, 'Evidencia aprobada.');
   }
 
   function openActivityRejection(id) {
+    if (pendingReviews.has(id)) return;
     reviewModal(id, 'reject-activity');
   }
 
   async function submitActivity(formData, values) {
     const photoError = validateActivityPhoto(formData.getAll('photo'));
     if (photoError) throw new Error(photoError);
+    if (!WRITABLE_TASKS.includes(formData.get('task'))) throw new Error('Selecciona una de las labores agrícolas disponibles.');
     if (formData.get('task') !== 'COSECHA') {
       formData.delete('harvestPart');
       formData.delete('harvestQuantity');
@@ -352,19 +436,21 @@ export function createActivitiesModule({
     }
     await request(`/api/cultivos/${encodeURIComponent(values.cropId)}/actividades`, { method: 'POST', body: formData });
     closeModal();
-    await render();
     toast('Evidencia fotográfica enviada para validación.');
     playAchievement(formData.get('task') === 'RIEGO' ? 'activity-watering' : 'activity-photo');
+    await refreshAfterActivityWrite();
   }
 
   async function editActivity(values) {
+    if (!WRITABLE_TASKS.includes(values.task)) throw new Error('Selecciona una de las labores agrícolas disponibles.');
     await post(`/api/actividades/${encodeURIComponent(values.id)}`, { task: values.task, note: values.note }, 'PATCH');
+    closeModal();
     toast('Actividad pendiente actualizada.');
+    await refreshAfterActivityWrite();
   }
 
   async function rejectActivity(values) {
-    await post(`/api/actividades/${encodeURIComponent(values.id)}/validar-maestro`, { status: 'RECHAZADA', reviewNote: values.reason }, 'PATCH');
-    toast('Evidencia rechazada con observación técnica.');
+    return reviewActivity(values.id, { status: 'RECHAZADA', reviewNote: values.reason }, 'Evidencia rechazada con observación técnica.', true);
   }
 
   function updateTaskVisibility(task) {
@@ -373,6 +459,7 @@ export function createActivitiesModule({
   }
 
   return { activitiesPage, activityCard, activityModal, editActivityModal,
-    setActivityTab, approveActivity, openActivityRejection, submitActivity,
+    setActivityTab, updateActivitySearch, updateActivityTaskFilter, approveActivity,
+    openActivityRejection, submitActivity,
     editActivity, rejectActivity, updateTaskVisibility };
 }
