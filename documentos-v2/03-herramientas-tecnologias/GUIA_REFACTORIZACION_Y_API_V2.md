@@ -23,4 +23,6 @@ Tras levantar PostgreSQL, iniciar `npm start` y comprobar `GET /api/health`; las
 
 ## Trazabilidad de calidad
 
+Auditoria de cierre: `prisma validate`, `prisma migrate status`, `npm run check` y `npm test` se ejecutaron contra PostgreSQL local. Las suites oficiales de integracion se ejecutaron sin modificar sus archivos; sus incompatibilidades se registran en el informe de entrega y no justifican relajar el Contrato Compartido V2.
+
 Los cambios soportan adecuación funcional (HU-009, HU-010, HU-013, HU-017 y HU-018), fiabilidad mediante transacciones e índices, seguridad mediante autorización/auditoría y mantenibilidad mediante reglas de dominio y manejo de errores reutilizable. No constituyen certificación ISO/IEC 25010:2023.

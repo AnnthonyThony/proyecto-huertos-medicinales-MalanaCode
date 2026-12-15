@@ -2,6 +2,8 @@
 
 ## Backend y datos
 
+La modularizacion final se ensambla desde `src/server.js` y separa `config`, `middlewares`, `routes`, `controllers` y `services`; `api.routes.js` conserva solo compatibilidad legacy durante la transicion. La migracion `00000000000000_baseline_v1` permite actualizar instalaciones V1 sin perder datos antes de aplicar `20261215000000_backend_v2_contract`.
+
 Kawsapacha V2 usa Node.js 20+ (objetivo Node.js 22), Express 4, PostgreSQL 16 y Prisma 6. El acceso a datos se ejecuta mediante migraciones SQL aditivas y el cliente Prisma generado desde `codigo-v2/prisma/schema.prisma`.
 
 La migración `20261215000000_backend_v2_contract` incorpora consentimientos de registro, propuestas de plantas, rotación histórica de cultivos, actividades con horas, moderación del foro e índices para una sola casilla activa. No elimina registros históricos.
