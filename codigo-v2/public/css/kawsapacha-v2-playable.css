@@ -1,0 +1,1306 @@
+/*
+  Kawsapacha V2 - Capa visual modular (Angel Barahona / Disenador)
+  Rama: design/arquitectura-ui
+  Archivo: codigo-v2/public/css/kawsapacha-v2-playable.css
+
+  OBJETIVO:
+  - Complementar kawsapacha-v2.css SIN modificarlo (evitar conflictos con Lenin).
+  - Implementar la doble personalidad visual (MSP formal / Comunidad jugable).
+  - Mejorar visibilidad del ciclo de crecimiento 2D, cercas, mapa Ecuador y mini-catalogo.
+  - Cumplir ISO/IEC 25010:2023 (capacidad de interaccion, inclusividad, accesibilidad).
+
+  REGLAS DE CONTRATO (00_CONTRATO_COMPARTIDO_V2.md, Seccion 4):
+  - Usar EXACTAMENTE los nombres de clases definidos por el equipo.
+  - No usar recursos externos (CSP estricta). Assets solo locales en /public/assets/.
+  - No tocar index.html ni JS; Lenin enlazara este archivo.
+
+  NOTA: Paso 2A aplicado (base de tema + doble personalidad visual + gamificacion).
+  Pendiente: cercas, ciclo de crecimiento, mapa, mini-catalogo, responsive fino (Pasos 2B-2E).
+*/
+
+/* =========================================================
+   0) BASE / TOKENS DE TEMA (CLARO-OSCURO)
+   - Compatibilidad: :root / [data-theme="light"] y [data-theme="dark"]
+   - Contraste objetivo: WCAG AA >= 4.5:1
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  /* Tokens base V2 (complementan los existentes de kawsapacha-v2.css) */
+  --kp-v2-surface: #ffffff;
+  --kp-v2-surface-soft: #f4f8f2;
+  --kp-v2-ink: #163a2f;
+  --kp-v2-ink-muted: #4f675d;
+  --kp-v2-line: rgba(22, 58, 47, 0.16);
+
+  /* Modo MSP (formal / institucional) */
+  --kp-msp-bg: #f3f6f4;
+  --kp-msp-surface: #ffffff;
+  --kp-msp-surface-alt: #edf2ee;
+  --kp-msp-ink: #15382d;
+  --kp-msp-ink-muted: #4d635a;
+  --kp-msp-accent: #1f5a45;
+  --kp-msp-accent-strong: #163f31;
+  --kp-msp-border: rgba(21, 56, 45, 0.18);
+  --kp-msp-shadow: 0 8px 20px rgba(16, 43, 34, 0.06);
+
+  /* Modo Comunidad (jugable / botanico vivo) */
+  --kp-com-bg: #f6fbf1;
+  --kp-com-surface: #ffffff;
+  --kp-com-surface-alt: #edf8e6;
+  --kp-com-ink: #1f4a2d;
+  --kp-com-ink-muted: #4e6a57;
+  --kp-com-green: #2f8a4e;
+  --kp-com-green-dark: #1f6a3a;
+  --kp-com-sun: #f2b24a;
+  --kp-com-earth: #b86a3c;
+  --kp-com-terracotta: #d96c4f;
+  --kp-com-emerald: #1ea37a;
+  --kp-com-border: rgba(47, 138, 78, 0.22);
+  --kp-com-shadow: 0 10px 24px rgba(43, 96, 52, 0.12);
+
+  /* Gamificacion */
+  --kp-xp-track: rgba(31, 106, 58, 0.14);
+  --kp-xp-fill-a: #7ed957;
+  --kp-xp-fill-b: #2f9e57;
+  --kp-badge-bg: #fff8df;
+  --kp-badge-ink: #7a4b00;
+  --kp-mission-bg: #ffffff;
+  --kp-mission-line: rgba(47, 138, 78, 0.2);
+
+  /* Foco accesible */
+  --kp-focus: #0f766e;
+  --kp-focus-offset: 3px;
+}
+
+html[data-theme="dark"],
+[data-theme="dark"] {
+  --kp-v2-surface: #172621;
+  --kp-v2-surface-soft: #1d312a;
+  --kp-v2-ink: #e7f1ea;
+  --kp-v2-ink-muted: #bfd0c6;
+  --kp-v2-line: rgba(231, 241, 234, 0.16);
+
+  /* Modo MSP (formal / institucional) en oscuro */
+  --kp-msp-bg: #121c19;
+  --kp-msp-surface: #182623;
+  --kp-msp-surface-alt: #1e2f2a;
+  --kp-msp-ink: #e6efea;
+  --kp-msp-ink-muted: #b9cbc1;
+  --kp-msp-accent: #7fc7a5;
+  --kp-msp-accent-strong: #a6ddc3;
+  --kp-msp-border: rgba(191, 219, 204, 0.2);
+  --kp-msp-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+
+  /* Modo Comunidad (jugable) en oscuro */
+  --kp-com-bg: #14221a;
+  --kp-com-surface: #1a2d23;
+  --kp-com-surface-alt: #21382b;
+  --kp-com-ink: #ecf7ef;
+  --kp-com-ink-muted: #c6dace;
+  --kp-com-green: #7bd38f;
+  --kp-com-green-dark: #a4e7b2;
+  --kp-com-sun: #f6c66a;
+  --kp-com-earth: #e0a57c;
+  --kp-com-terracotta: #f08a74;
+  --kp-com-emerald: #6adbb8;
+  --kp-com-border: rgba(123, 211, 143, 0.28);
+  --kp-com-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+
+  /* Gamificacion */
+  --kp-xp-track: rgba(123, 211, 143, 0.2);
+  --kp-xp-fill-a: #9be86a;
+  --kp-xp-fill-b: #46c77a;
+  --kp-badge-bg: #3a3118;
+  --kp-badge-ink: #ffe39a;
+  --kp-mission-bg: #1a2d23;
+  --kp-mission-line: rgba(123, 211, 143, 0.28);
+
+  --kp-focus: #7dd3c7;
+}
+
+/* =========================================================
+   1) DOBLE PERSONALIDAD VISUAL
+   - body.kp-mode-msp: panel Admin MSP formal/sobrio
+   - body.kp-mode-community: comunidad/voluntarios jugable (botanico vivo)
+   ========================================================= */
+
+/* ---------- 1A. Modo MSP (formal, institucional, sobrio) ---------- */
+body.kp-mode-msp {
+  background-color: var(--kp-msp-bg);
+  color: var(--kp-msp-ink);
+}
+
+body.kp-mode-msp .site-header {
+  background: linear-gradient(180deg, #173d31 0%, #123328 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+body.kp-mode-msp .section-heading h2,
+body.kp-mode-msp .kicker,
+body.kp-mode-msp .dash-box h3,
+body.kp-mode-msp .story-card h3 {
+  color: var(--kp-msp-ink);
+}
+
+body.kp-mode-msp .section-lead,
+body.kp-mode-msp p,
+body.kp-mode-msp .text-muted {
+  color: var(--kp-msp-ink-muted);
+}
+
+body.kp-mode-msp .card,
+body.kp-mode-msp .dash-box,
+body.kp-mode-msp .dash-garden-row,
+body.kp-mode-msp .garden-info-box,
+body.kp-mode-msp .stat-mini-box,
+body.kp-mode-msp .management-table-wrap,
+body.kp-mode-msp .login-card,
+body.kp-mode-msp .modal-content {
+  background: var(--kp-msp-surface);
+  border: 1px solid var(--kp-msp-border);
+  box-shadow: var(--kp-msp-shadow);
+}
+
+body.kp-mode-msp .btn-primary,
+body.kp-mode-msp .btn-success {
+  background-color: var(--kp-msp-accent);
+  border-color: var(--kp-msp-accent);
+  color: #ffffff;
+}
+
+body.kp-mode-msp .btn-primary:hover,
+body.kp-mode-msp .btn-success:hover,
+body.kp-mode-msp .btn-primary:focus-visible,
+body.kp-mode-msp .btn-success:focus-visible {
+  background-color: var(--kp-msp-accent-strong);
+  border-color: var(--kp-msp-accent-strong);
+  color: #ffffff;
+}
+
+body.kp-mode-msp .btn-outline-primary,
+body.kp-mode-msp .btn-outline-secondary {
+  color: var(--kp-msp-accent);
+  border-color: rgba(31, 90, 69, 0.45);
+  background: transparent;
+}
+
+body.kp-mode-msp .btn-outline-primary:hover,
+body.kp-mode-msp .btn-outline-secondary:hover {
+  background: var(--kp-msp-surface-alt);
+  color: var(--kp-msp-accent-strong);
+}
+
+body.kp-mode-msp .badge,
+body.kp-mode-msp .nav-pills .nav-link.active {
+  background-color: var(--kp-msp-accent);
+  color: #ffffff;
+}
+
+body.kp-mode-msp .table thead th {
+  background: var(--kp-msp-surface-alt);
+  color: var(--kp-msp-ink);
+  border-bottom: 2px solid var(--kp-msp-border);
+}
+
+body.kp-mode-msp .form-control,
+body.kp-mode-msp .form-select {
+  border-color: rgba(21, 56, 45, 0.28);
+  background-color: #ffffff;
+  color: #15382d;
+}
+
+/* ---------- 1B. Modo Comunidad (jugable, calido, botanico vivo) ---------- */
+body.kp-mode-community {
+  background-color: var(--kp-com-bg);
+  color: var(--kp-com-ink);
+}
+
+body.kp-mode-community .site-header {
+  background: linear-gradient(180deg, #24553e 0%, #1a4532 100%);
+  border-bottom: 2px solid rgba(242, 178, 74, 0.35);
+  box-shadow: 0 6px 18px rgba(29, 77, 52, 0.18);
+}
+
+body.kp-mode-community .section-heading h2,
+body.kp-mode-community .kicker {
+  color: var(--kp-com-green-dark);
+}
+
+body.kp-mode-community .section-lead,
+body.kp-mode-community p {
+  color: var(--kp-com-ink-muted);
+}
+
+body.kp-mode-community .card,
+body.kp-mode-community .dash-box,
+body.kp-mode-community .dash-garden-row,
+body.kp-mode-community .garden-info-box,
+body.kp-mode-community .stat-mini-box,
+body.kp-mode-community .community-card,
+body.kp-mode-community .journey-step,
+body.kp-mode-community .management-table-wrap {
+  background: linear-gradient(180deg, var(--kp-com-surface) 0%, #fbfff8 100%);
+  border: 1px solid var(--kp-com-border);
+  box-shadow: var(--kp-com-shadow);
+  border-radius: 16px;
+}
+
+body.kp-mode-community .btn-primary,
+body.kp-mode-community .btn-success {
+  background: linear-gradient(180deg, #3a9d5d 0%, #2f8a4e 100%);
+  border-color: #2f8a4e;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(47, 138, 78, 0.2);
+}
+
+body.kp-mode-community .btn-primary:hover,
+body.kp-mode-community .btn-success:hover,
+body.kp-mode-community .btn-primary:focus-visible,
+body.kp-mode-community .btn-success:focus-visible {
+  background: linear-gradient(180deg, #2f8a4e 0%, #257243 100%);
+  border-color: #257243;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+body.kp-mode-community .btn-outline-primary,
+body.kp-mode-community .btn-outline-success {
+  color: var(--kp-com-green-dark);
+  border-color: rgba(47, 138, 78, 0.5);
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+body.kp-mode-community .btn-outline-primary:hover,
+body.kp-mode-community .btn-outline-success:hover {
+  background-color: #eaf6e6;
+  color: #1a5a33;
+}
+
+body.kp-mode-community .badge,
+body.kp-mode-community .nav-pills .nav-link.active {
+  background: linear-gradient(180deg, #3a9d5d 0%, #2f8a4e 100%);
+  color: #ffffff;
+}
+
+/* Acentos calidos de juego (tierra/sol/terracota/esmeralda) */
+body.kp-mode-community .kicker::before,
+body.kp-mode-community .section-tag {
+  color: var(--kp-com-earth);
+}
+
+body.kp-mode-community .progress,
+body.kp-mode-community .level-progression-track {
+  background-color: rgba(47, 138, 78, 0.12);
+  border-radius: 999px;
+}
+
+body.kp-mode-community .progress-bar {
+  background: linear-gradient(90deg, #7ed957 0%, #2f9e57 55%, #1ea37a 100%);
+}
+
+/* =========================================================
+   1C) GAMIFICACION / JUGABILIDAD (contrato)
+   - .kp-xp-bar, .kp-badge-unlocked, .kp-mission-card, .kp-fx-pop
+   ========================================================= */
+.kp-xp-bar {
+  position: relative;
+  width: 100%;
+  min-height: 14px;
+  background: var(--kp-xp-track);
+  border: 1px solid rgba(47, 138, 78, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.kp-xp-bar > .kp-xp-fill,
+.kp-xp-bar .progress-bar,
+.kp-xp-bar > span {
+  display: block;
+  height: 100%;
+  min-height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--kp-xp-fill-a) 0%, var(--kp-xp-fill-b) 100%);
+  transition: width 0.4s ease;
+}
+
+.kp-xp-bar[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #173d31;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .kp-xp-bar[data-label]::after,
+html[data-theme="dark"] .kp-xp-bar[data-label]::after {
+  color: #ecf7ef;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.kp-badge-unlocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  background: linear-gradient(180deg, var(--kp-badge-bg) 0%, #fff2bf 100%);
+  color: var(--kp-badge-ink);
+  border: 1px solid rgba(242, 178, 74, 0.7);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  box-shadow: 0 6px 14px rgba(242, 178, 74, 0.2);
+}
+
+.kp-badge-unlocked::before {
+  content: "★";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #f2b24a;
+  color: #5a3300;
+  font-size: 0.8rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.kp-mission-card {
+  background: var(--kp-mission-bg);
+  border: 1px solid var(--kp-mission-line);
+  border-left: 6px solid var(--kp-com-green);
+  border-radius: 14px;
+  padding: 1rem 1rem 0.9rem;
+  box-shadow: 0 8px 18px rgba(47, 138, 78, 0.1);
+}
+
+.kp-mission-card .kp-mission-title,
+.kp-mission-card h4,
+.kp-mission-card h5 {
+  color: var(--kp-com-green-dark);
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.kp-mission-card .kp-mission-meta,
+.kp-mission-card small {
+  color: var(--kp-com-ink-muted);
+}
+
+.kp-mission-card.is-completed,
+.kp-mission-card[data-status="completed"] {
+  border-left-color: var(--kp-com-emerald);
+  background: linear-gradient(180deg, #f3fcf8 0%, #ffffff 100%);
+}
+
+/* Micro-animacion de logro (ganar puntos / sembrar / completar) */
+.kp-fx-pop {
+  animation: kp-fx-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform, box-shadow;
+}
+
+@keyframes kp-fx-pop {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 rgba(242, 178, 74, 0);
+  }
+  45% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 8px rgba(242, 178, 74, 0.18);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(242, 178, 74, 0);
+  }
+}
+
+/* Refuerzo de legibilidad de estado (compatible con Bootstrap badges) */
+body.kp-mode-community .text-bg-success { background-color: #2f8a4e !important; color: #fff !important; }
+body.kp-mode-community .text-bg-warning { background-color: #e6a93a !important; color: #3e2a00 !important; }
+body.kp-mode-community .text-bg-danger  { background-color: #d95f4c !important; color: #fff !important; }
+body.kp-mode-msp .text-bg-success { background-color: #2f6a55 !important; color: #fff !important; }
+body.kp-mode-msp .text-bg-warning { background-color: #c89a3b !important; color: #2f2400 !important; }
+body.kp-mode-msp .text-bg-danger  { background-color: #c4584a !important; color: #fff !important; }
+
+/* =========================================================
+   2) TIPOS DE CERCA EN TABLERO 2D (sobre .garden-plot-shell)
+   - Compatibilidad historica: .fence-SI -> madera, .fence-NO -> ninguna
+   - Objetivo: distinguir claramente el cerramiento del huerto (retro V1/audio).
+   ========================================================= */
+
+/* Base comun para variantes de cerca (solo cuando existe clase fence-*) */
+.garden-plot-shell.fence-CERCA_VIVA,
+.garden-plot-shell.fence-MADERA,
+.garden-plot-shell.fence-MALLA,
+.garden-plot-shell.fence-PIEDRA,
+.garden-plot-shell.fence-NINGUNA,
+.garden-plot-shell.fence-SI,
+.garden-plot-shell.fence-NO {
+  position: relative;
+  border-radius: 14px;
+  border-width: 4px;
+  border-style: solid;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Etiqueta superior visible del tipo de cerca */
+.garden-plot-shell.fence-CERCA_VIVA::before,
+.garden-plot-shell.fence-MADERA::before,
+.garden-plot-shell.fence-MALLA::before,
+.garden-plot-shell.fence-PIEDRA::before,
+.garden-plot-shell.fence-NINGUNA::before,
+.garden-plot-shell.fence-SI::before,
+.garden-plot-shell.fence-NO::before {
+  content: attr(data-fence-label);
+  position: absolute;
+  top: -12px;
+  left: 14px;
+  z-index: 3;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--kp-fence-label-ink, #1f3d2f);
+  background: var(--kp-fence-label-bg, #ffffff);
+  border: 1px solid var(--kp-fence-color, #6b8a7a);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+/* Fallback de texto cuando no exista data-fence-label */
+.garden-plot-shell.fence-CERCA_VIVA:not([data-fence-label])::before { content: "Cerca viva"; }
+.garden-plot-shell.fence-MADERA:not([data-fence-label])::before,
+.garden-plot-shell.fence-SI:not([data-fence-label])::before { content: "Cerca de madera"; }
+.garden-plot-shell.fence-MALLA:not([data-fence-label])::before { content: "Cerca de malla"; }
+.garden-plot-shell.fence-PIEDRA:not([data-fence-label])::before { content: "Cerca de piedra"; }
+.garden-plot-shell.fence-NINGUNA:not([data-fence-label])::before,
+.garden-plot-shell.fence-NO:not([data-fence-label])::before { content: "Sin cerca"; }
+
+/* CERCA VIVA: seto organico verde frondoso */
+.garden-plot-shell.fence-CERCA_VIVA {
+  --kp-fence-color: #3f9a57;
+  --kp-fence-label-bg: #ecf8ee;
+  --kp-fence-label-ink: #1f5f35;
+  border-color: #3f9a57;
+  box-shadow:
+    0 0 0 3px rgba(63, 154, 87, 0.16),
+    0 10px 22px rgba(31, 95, 53, 0.1);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(63, 154, 87, 0.16) 0 10px,
+      rgba(126, 217, 87, 0.12) 10px 20px
+    );
+}
+
+/* MADERA (y compatibilidad historica SI): listones rusticos */
+.garden-plot-shell.fence-MADERA,
+.garden-plot-shell.fence-SI {
+  --kp-fence-color: #8a5a3a;
+  --kp-fence-label-bg: #f8efe7;
+  --kp-fence-label-ink: #6a3f25;
+  border-color: #8a5a3a;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 244, 230, 0.35),
+    0 8px 18px rgba(90, 56, 34, 0.12);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(138, 90, 58, 0.1) 0 8px,
+      rgba(138, 90, 58, 0.03) 8px 16px
+    );
+}
+
+/* MALLA: patron metalico protector */
+.garden-plot-shell.fence-MALLA {
+  --kp-fence-color: #7a8793;
+  --kp-fence-label-bg: #f2f5f7;
+  --kp-fence-label-ink: #4a5966;
+  border-color: #7a8793;
+  box-shadow:
+    0 0 0 2px rgba(122, 135, 147, 0.12),
+    0 8px 18px rgba(60, 72, 84, 0.1);
+  background-image:
+    linear-gradient(135deg, rgba(122, 135, 147, 0.16) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(122, 135, 147, 0.16) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(122, 135, 147, 0.16) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(122, 135, 147, 0.16) 25%, rgba(255,255,255,0) 25%);
+  background-position: 10px 0, 10px 0, 0 0, 0 0;
+  background-size: 10px 10px;
+  background-repeat: repeat;
+}
+
+/* PIEDRA: borde tipo pircado andino */
+.garden-plot-shell.fence-PIEDRA {
+  --kp-fence-color: #7b746a;
+  --kp-fence-label-bg: #f4f2ee;
+  --kp-fence-label-ink: #57524a;
+  border-color: #7b746a;
+  border-style: ridge;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+    0 8px 18px rgba(70, 66, 60, 0.12);
+  background-image:
+    linear-gradient(180deg, rgba(123, 116, 106, 0.1), rgba(123, 116, 106, 0.02)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(123, 116, 106, 0.12) 0 18px,
+      rgba(255, 255, 255, 0.02) 18px 28px
+    );
+}
+
+/* NINGUNA (y compatibilidad historica NO): borde abierto/punteado */
+.garden-plot-shell.fence-NINGUNA,
+.garden-plot-shell.fence-NO {
+  --kp-fence-color: #8a9a90;
+  --kp-fence-label-bg: #f6f8f6;
+  --kp-fence-label-ink: #55645c;
+  border-color: #8a9a90;
+  border-style: dashed;
+  box-shadow: none;
+  background-image: none;
+}
+
+/* Ajustes de cerca en modo oscuro (legibilidad y contraste) */
+html[data-theme="dark"] .garden-plot-shell.fence-CERCA_VIVA,
+[data-theme="dark"] .garden-plot-shell.fence-CERCA_VIVA {
+  --kp-fence-label-bg: #1f3a2c;
+  --kp-fence-label-ink: #d9f2e2;
+  box-shadow: 0 0 0 3px rgba(123, 211, 143, 0.18), 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .garden-plot-shell.fence-MADERA,
+[data-theme="dark"] .garden-plot-shell.fence-MADERA,
+html[data-theme="dark"] .garden-plot-shell.fence-SI,
+[data-theme="dark"] .garden-plot-shell.fence-SI {
+  --kp-fence-label-bg: #3a2b22;
+  --kp-fence-label-ink: #f1dfcf;
+}
+
+html[data-theme="dark"] .garden-plot-shell.fence-MALLA,
+[data-theme="dark"] .garden-plot-shell.fence-MALLA {
+  --kp-fence-label-bg: #2a333a;
+  --kp-fence-label-ink: #e1e8ee;
+}
+
+html[data-theme="dark"] .garden-plot-shell.fence-PIEDRA,
+[data-theme="dark"] .garden-plot-shell.fence-PIEDRA {
+  --kp-fence-label-bg: #34322f;
+  --kp-fence-label-ink: #ece7df;
+}
+
+html[data-theme="dark"] .garden-plot-shell.fence-NINGUNA,
+[data-theme="dark"] .garden-plot-shell.fence-NINGUNA,
+html[data-theme="dark"] .garden-plot-shell.fence-NO,
+[data-theme="dark"] .garden-plot-shell.fence-NO {
+  --kp-fence-label-bg: #26302b;
+  --kp-fence-label-ink: #d8e3dc;
+}
+
+/* =========================================================
+   3) CICLO DE CRECIMIENTO VISIBLE EN CADA CASILLA 2D
+   - .stage-PREPARACION (25%)
+   - .stage-SIEMBRA (50%)
+   - .stage-CRECIMIENTO (75%)
+   - .stage-COSECHA (100%)
+   - Indicadores visibles sin abrir modal: .kp-growth-bar + .kp-growth-pill
+   ========================================================= */
+
+/* Base comun de etapas (se aplica a la casilla/celda con clase de etapa) */
+.stage-PREPARACION,
+.stage-SIEMBRA,
+.stage-CRECIMIENTO,
+.stage-COSECHA {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--kp-stage-border, rgba(31, 74, 45, 0.2));
+  background-color: var(--kp-stage-bg, #f7faf5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  overflow: visible;
+}
+
+/* Variables por etapa (progreso fenologico + paleta) */
+.stage-PREPARACION {
+  --kp-stage-pct: 25%;
+  --kp-stage-color: #a86a2a;      /* tierra/ambar */
+  --kp-stage-color-strong: #7a4a16;
+  --kp-stage-bg: #fbf4ea;
+  --kp-stage-bg-soft: #f3e3c9;
+  --kp-stage-border: rgba(168, 106, 42, 0.38);
+  --kp-stage-pill-bg: #f6e2bf;
+  --kp-stage-pill-ink: #6a3f0f;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(243, 227, 201, 0.25)),
+    repeating-linear-gradient(
+      135deg,
+      rgba(168, 106, 42, 0.08) 0 8px,
+      rgba(168, 106, 42, 0.02) 8px 16px
+    );
+}
+
+.stage-SIEMBRA {
+  --kp-stage-pct: 50%;
+  --kp-stage-color: #5fae5b;      /* verde claro (brote) */
+  --kp-stage-color-strong: #3f8f45;
+  --kp-stage-bg: #f1f9ee;
+  --kp-stage-bg-soft: #dff0d8;
+  --kp-stage-border: rgba(95, 174, 91, 0.4);
+  --kp-stage-pill-bg: #e3f5dd;
+  --kp-stage-pill-ink: #2f6e35;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(223, 240, 216, 0.3)),
+    radial-gradient(circle at 85% 18%, rgba(126, 217, 87, 0.18) 0 18%, transparent 19%);
+}
+
+.stage-CRECIMIENTO {
+  --kp-stage-pct: 75%;
+  --kp-stage-color: #1ea37a;      /* esmeralda */
+  --kp-stage-color-strong: #167a5c;
+  --kp-stage-bg: #eefaf4;
+  --kp-stage-bg-soft: #d8f1e6;
+  --kp-stage-border: rgba(30, 163, 122, 0.42);
+  --kp-stage-pill-bg: #dff6ec;
+  --kp-stage-pill-ink: #12614a;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(216, 241, 230, 0.35));
+  /* Aro termico rojo/verde (expansion/planta activa) */
+  box-shadow:
+    0 0 0 2px rgba(30, 163, 122, 0.22),
+    0 0 0 5px rgba(217, 95, 76, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.stage-COSECHA {
+  --kp-stage-pct: 100%;
+  --kp-stage-color: #d39a2a;      /* dorado maduro */
+  --kp-stage-color-strong: #a86f00;
+  --kp-stage-bg: #fffaf0;
+  --kp-stage-bg-soft: #f8edc9;
+  --kp-stage-border: rgba(211, 154, 42, 0.5);
+  --kp-stage-pill-bg: #fff0bf;
+  --kp-stage-pill-ink: #7a4a00;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(248, 237, 201, 0.35)),
+    radial-gradient(circle at 80% 15%, rgba(255, 221, 120, 0.28) 0 20%, transparent 21%);
+  /* Brillo dorado sutil (lista para cosechar/rotar) */
+  box-shadow:
+    0 0 0 2px rgba(211, 154, 42, 0.2),
+    0 8px 18px rgba(211, 154, 42, 0.18),
+    inset 0 0 0 1px rgba(255, 245, 204, 0.7);
+}
+
+/* Barra de progreso fenologico visible en la casilla (sin abrir modal) */
+.kp-growth-bar {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: rgba(23, 61, 49, 0.1);
+  border: 1px solid rgba(23, 61, 49, 0.14);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Relleno por defecto (fallback) usando variable de etapa */
+.kp-growth-bar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--kp-growth-pct, var(--kp-stage-pct, 0%));
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--kp-stage-color, #5fae5b) 0%, var(--kp-stage-color-strong, #3f8f45) 100%);
+  transition: width 0.3s ease;
+}
+
+/* Soporte si el frontend incluye un elemento de relleno interno */
+.kp-growth-bar .kp-growth-fill,
+.kp-growth-bar > span {
+  display: block;
+  height: 100%;
+  width: var(--kp-growth-pct, var(--kp-stage-pct, 0%));
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--kp-stage-color, #5fae5b) 0%, var(--kp-stage-color-strong, #3f8f45) 100%);
+}
+
+/* Mapeo explicito por etapa (garantiza 25/50/75/100) */
+.stage-PREPARACION .kp-growth-bar::before,
+.stage-PREPARACION .kp-growth-bar .kp-growth-fill,
+.stage-PREPARACION .kp-growth-bar > span { width: 25%; }
+.stage-SIEMBRA .kp-growth-bar::before,
+.stage-SIEMBRA .kp-growth-bar .kp-growth-fill,
+.stage-SIEMBRA .kp-growth-bar > span { width: 50%; }
+.stage-CRECIMIENTO .kp-growth-bar::before,
+.stage-CRECIMIENTO .kp-growth-bar .kp-growth-fill,
+.stage-CRECIMIENTO .kp-growth-bar > span { width: 75%; }
+.stage-COSECHA .kp-growth-bar::before,
+.stage-COSECHA .kp-growth-bar .kp-growth-fill,
+.stage-COSECHA .kp-growth-bar > span { width: 100%; }
+
+/* Pill de etapa visible en casilla */
+.kp-growth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--kp-stage-pill-ink, #1f4a2d);
+  background: var(--kp-stage-pill-bg, #edf5e8);
+  border: 1px solid var(--kp-stage-border, rgba(31, 74, 45, 0.2));
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* Fallback de etiqueta cuando el pill esta vacio (no pisa contenido real) */
+.kp-growth-pill:empty::before { content: attr(data-label); }
+.stage-PREPARACION .kp-growth-pill:empty:not([data-label])::before { content: "Preparacion 25%"; }
+.stage-SIEMBRA .kp-growth-pill:empty:not([data-label])::before { content: "Siembra 50%"; }
+.stage-CRECIMIENTO .kp-growth-pill:empty:not([data-label])::before { content: "Crecimiento 75%"; }
+.stage-COSECHA .kp-growth-pill:empty:not([data-label])::before { content: "Cosecha 100%"; }
+
+/* Ajuste de contraste en modo oscuro */
+html[data-theme="dark"] .stage-PREPARACION,
+[data-theme="dark"] .stage-PREPARACION {
+  --kp-stage-bg: #3a2d1f;
+  --kp-stage-bg-soft: #4a3724;
+  --kp-stage-pill-bg: #5a3d1f;
+  --kp-stage-pill-ink: #ffe6bf;
+  --kp-stage-border: rgba(242, 178, 74, 0.35);
+}
+
+html[data-theme="dark"] .stage-SIEMBRA,
+[data-theme="dark"] .stage-SIEMBRA {
+  --kp-stage-bg: #1f3526;
+  --kp-stage-bg-soft: #294634;
+  --kp-stage-pill-bg: #294d35;
+  --kp-stage-pill-ink: #dff7e6;
+  --kp-stage-border: rgba(123, 211, 143, 0.35);
+}
+
+html[data-theme="dark"] .stage-CRECIMIENTO,
+[data-theme="dark"] .stage-CRECIMIENTO {
+  --kp-stage-bg: #193830;
+  --kp-stage-bg-soft: #21483f;
+  --kp-stage-pill-bg: #1f5a4a;
+  --kp-stage-pill-ink: #d9fbf1;
+  --kp-stage-border: rgba(106, 219, 184, 0.35);
+}
+
+html[data-theme="dark"] .stage-COSECHA,
+[data-theme="dark"] .stage-COSECHA {
+  --kp-stage-bg: #3a3218;
+  --kp-stage-bg-soft: #4a3f1d;
+  --kp-stage-pill-bg: #5a4a17;
+  --kp-stage-pill-ink: #fff0b8;
+  --kp-stage-border: rgba(246, 198, 106, 0.42);
+}
+
+html[data-theme="dark"] .kp-growth-bar,
+[data-theme="dark"] .kp-growth-bar {
+  background: rgba(236, 247, 239, 0.12);
+  border-color: rgba(236, 247, 239, 0.18);
+}
+
+/* =========================================================
+   4) MAPA DEL ECUADOR CON HUERTOS
+   - Mapa claro, inclusivo y con pines de huertos activos.
+   - Soporta pin sobre imagen/canvas (posicionamiento absoluto por %) 
+   ========================================================= */
+.kp-ecuador-map-shell {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  background: linear-gradient(180deg, var(--kp-v2-surface) 0%, var(--kp-v2-surface-soft) 100%);
+  border: 1px solid var(--kp-v2-line);
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(22, 58, 47, 0.08);
+}
+
+.kp-map-canvas {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(47, 138, 78, 0.2);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(126, 217, 87, 0.12), transparent 35%),
+    radial-gradient(circle at 80% 75%, rgba(30, 163, 122, 0.1), transparent 35%),
+    linear-gradient(180deg, #eef7ea 0%, #dfeee0 100%);
+}
+
+/* Si el frontend renderiza una imagen/SVG del mapa dentro del canvas */
+.kp-map-canvas img,
+.kp-map-canvas svg,
+.kp-map-canvas canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Pin de huerto (posicionar con top/left en %) */
+.kp-map-pin {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2f8a4e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(47, 138, 78, 0.2), 0 4px 10px rgba(0, 0, 0, 0.2);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.kp-map-pin::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(47, 138, 78, 0.25);
+  opacity: 0;
+}
+
+/* Estados opcionales del pin (compatibles si el frontend los usa) */
+.kp-map-pin.is-active,
+.kp-map-pin[data-status="ACTIVO"] {
+  background: #22a05a;
+}
+
+.kp-map-pin.is-active::after,
+.kp-map-pin[data-status="ACTIVO"]::after {
+  opacity: 1;
+  animation: kp-map-pin-pulse 1.8s ease-out infinite;
+}
+
+.kp-map-pin.is-pending,
+.kp-map-pin[data-status="PENDIENTE"] { background: #d39a2a; }
+.kp-map-pin.is-observed,
+.kp-map-pin[data-status="OBSERVADO"] { background: #d95f4c; }
+
+.kp-map-pin:focus-visible {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+@keyframes kp-map-pin-pulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* Popup/tarjeta emergente del huerto en el mapa */
+.kp-map-popup {
+  position: absolute;
+  min-width: 220px;
+  max-width: 300px;
+  padding: 0.8rem 0.9rem;
+  background: var(--kp-v2-surface);
+  color: var(--kp-v2-ink);
+  border: 1px solid var(--kp-v2-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+  z-index: 5;
+}
+
+.kp-map-popup h4,
+.kp-map-popup .kp-map-popup-title {
+  margin: 0 0 0.35rem 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--kp-v2-ink);
+}
+
+.kp-map-popup p,
+.kp-map-popup small {
+  margin: 0;
+  color: var(--kp-v2-ink-muted);
+  font-size: 0.8rem;
+}
+
+/* Leyenda del mapa */
+.kp-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--kp-v2-line);
+  border-radius: 12px;
+  color: var(--kp-v2-ink);
+}
+
+.kp-map-legend .kp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--kp-v2-ink-muted);
+}
+
+.kp-map-legend .kp-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2f8a4e;
+  border: 1px solid rgba(0,0,0,0.1);
+  flex: 0 0 auto;
+}
+
+/* =========================================================
+   5) MINI-CATALOGO DINAMICO Y ROTACION DE CICLOS
+   - Separacion clara: catalogo general / plantas activas del huerto / historial
+   ========================================================= */
+.kp-garden-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.4rem;
+  margin-bottom: 1rem;
+  background: var(--kp-v2-surface-soft);
+  border: 1px solid var(--kp-v2-line);
+  border-radius: 12px;
+}
+
+.kp-garden-tabs .nav-link,
+.kp-garden-tabs button,
+.kp-garden-tabs a {
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--kp-v2-ink-muted);
+}
+
+.kp-garden-tabs .nav-link.active,
+.kp-garden-tabs button.active,
+.kp-garden-tabs a.active,
+.kp-garden-tabs [aria-selected="true"] {
+  background: #2f8a4e;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(47, 138, 78, 0.2);
+}
+
+/* Badge de ciclo (ej. "Ciclo: 3 meses") */
+.kp-cycle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: #eef8e9;
+  color: #2f6a3a;
+  border: 1px solid rgba(47, 138, 78, 0.25);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Boton para finalizar ciclo y rotar */
+.kp-rotate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid #c98a2f;
+  background: linear-gradient(180deg, #f2bf59 0%, #e3a93f 100%);
+  color: #4a2f00;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(201, 138, 47, 0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.kp-rotate-btn:hover {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+
+.kp-rotate-btn:active {
+  transform: translateY(0);
+}
+
+/* Tarjeta de historial de ciclos */
+.kp-history-card {
+  background: var(--kp-v2-surface);
+  border: 1px solid var(--kp-v2-line);
+  border-left: 5px solid #8c6a43;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 6px 16px rgba(22, 58, 47, 0.06);
+}
+
+.kp-history-card .kp-history-title {
+  margin: 0 0 0.25rem 0;
+  font-weight: 700;
+  color: var(--kp-v2-ink);
+}
+
+.kp-history-card .kp-history-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--kp-v2-ink-muted);
+}
+
+/* Ajustes modo oscuro para mapa y mini-catalogo */
+html[data-theme="dark"] .kp-ecuador-map-shell,
+[data-theme="dark"] .kp-ecuador-map-shell,
+html[data-theme="dark"] .kp-map-popup,
+[data-theme="dark"] .kp-map-popup,
+html[data-theme="dark"] .kp-legend,
+[data-theme="dark"] .kp-legend,
+html[data-theme="dark"] .kp-history-card,
+[data-theme="dark"] .kp-history-card {
+  background: #1a2d23;
+  border-color: rgba(236, 247, 239, 0.16);
+}
+
+html[data-theme="dark"] .kp-map-canvas,
+[data-theme="dark"] .kp-map-canvas {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(126, 217, 87, 0.1), transparent 35%),
+    radial-gradient(circle at 80% 75%, rgba(30, 163, 122, 0.08), transparent 35%),
+    linear-gradient(180deg, #22382d 0%, #1a2d24 100%);
+  border-color: rgba(123, 211, 143, 0.22);
+}
+
+html[data-theme="dark"] .kp-map-legend,
+[data-theme="dark"] .kp-map-legend,
+html[data-theme="dark"] .kp-garden-tabs,
+[data-theme="dark"] .kp-garden-tabs {
+  background: #1d312a;
+  border-color: rgba(236, 247, 239, 0.16);
+}
+
+html[data-theme="dark"] .kp-cycle-badge,
+[data-theme="dark"] .kp-cycle-badge {
+  background: #244235;
+  color: #d8f5e4;
+  border-color: rgba(123, 211, 143, 0.28);
+}
+
+html[data-theme="dark"] .kp-rotate-btn,
+[data-theme="dark"] .kp-rotate-btn {
+  color: #2e1d00;
+}
+
+/* =========================================================
+   6) ACCESIBILIDAD E INCLUSIVIDAD (ISO 25010)
+   - :focus-visible
+   - Targets tactiles >= 40px
+   - prefers-reduced-motion
+   ========================================================= */
+:focus-visible {
+  outline: 3px solid var(--kp-focus);
+  outline-offset: var(--kp-focus-offset);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Targets tactiles minimos (controles interactivos) */
+button,
+.btn,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+a.btn,
+.nav-link,
+.form-check-input,
+.dropdown-item,
+.kp-rotate-btn {
+  min-height: 40px;
+}
+
+.form-check-input {
+  min-width: 1.1rem;
+  min-height: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-fx-pop,
+  .kp-map-pin.is-active::after,
+  .kp-map-pin[data-status="ACTIVO"]::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .kp-xp-bar > .kp-xp-fill,
+  .kp-xp-bar .progress-bar,
+  .kp-xp-bar > span,
+  .kp-growth-bar::before,
+  .kp-growth-bar .kp-growth-fill,
+  .kp-growth-bar > span {
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   7) RESPONSIVE (4 BREAKPOINTS OBLIGATORIOS)
+   - 1920px (escritorio), 1366px (laptop), 768px (tableta), 390px (celular)
+   ========================================================= */
+@media (max-width: 1920px) {
+  /* Escritorio grande: mantener lectura comoda y evitar bloques demasiado estirados */
+  .kp-ecuador-map-shell {
+    padding: 1.1rem;
+  }
+
+  .kp-map-canvas {
+    min-height: 420px;
+  }
+
+  .kp-garden-tabs {
+    gap: 0.6rem;
+  }
+}
+
+@media (max-width: 1366px) {
+  /* Laptop: compactar espacios sin perder legibilidad */
+  .kp-ecuador-map-shell {
+    padding: 0.9rem;
+    gap: 0.85rem;
+  }
+
+  .kp-map-canvas {
+    min-height: 340px;
+  }
+
+  .kp-map-popup {
+    max-width: 260px;
+  }
+
+  .kp-mission-card,
+  .kp-history-card {
+    padding: 0.9rem;
+  }
+
+  .kp-garden-tabs {
+    padding: 0.35rem;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Tableta: apilar/ajustar controles y mantener tactiles comodos */
+  .kp-ecuador-map-shell {
+    padding: 0.75rem;
+    border-radius: 14px;
+  }
+
+  .kp-map-canvas {
+    min-height: 280px;
+    aspect-ratio: 4 / 4;
+  }
+
+  .kp-map-popup {
+    position: static;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+  }
+
+  .kp-map-legend {
+    gap: 0.5rem 0.8rem;
+    padding: 0.7rem 0.75rem;
+  }
+
+  .kp-garden-tabs {
+    gap: 0.4rem;
+  }
+
+  .kp-garden-tabs .nav-link,
+  .kp-garden-tabs button,
+  .kp-garden-tabs a {
+    flex: 1 1 140px;
+    text-align: center;
+  }
+
+  .kp-rotate-btn {
+    width: 100%;
+  }
+
+  .kp-mission-card {
+    padding: 0.9rem;
+  }
+
+  .kp-badge-unlocked {
+    font-size: 0.82rem;
+  }
+
+  .kp-growth-pill {
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-width: 390px) {
+  /* Celular: priorizar legibilidad, stacking y targets tactiles */
+  .kp-ecuador-map-shell {
+    padding: 0.6rem;
+    gap: 0.7rem;
+  }
+
+  .kp-map-canvas {
+    min-height: 220px;
+    border-radius: 10px;
+  }
+
+  .kp-map-legend {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .kp-garden-tabs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kp-garden-tabs .nav-link,
+  .kp-garden-tabs button,
+  .kp-garden-tabs a {
+    width: 100%;
+  }
+
+  .kp-cycle-badge {
+    white-space: normal;
+  }
+
+  .kp-history-card {
+    padding: 0.8rem;
+  }
+
+  .kp-mission-card {
+    border-left-width: 4px;
+    padding: 0.8rem;
+  }
+
+  .kp-xp-bar[data-label]::after {
+    font-size: 0.62rem;
+  }
+
+  .kp-map-popup {
+    padding: 0.7rem 0.75rem;
+  }
+}
