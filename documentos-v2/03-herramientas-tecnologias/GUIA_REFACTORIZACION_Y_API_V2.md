@@ -23,7 +23,7 @@ Tras levantar PostgreSQL, iniciar `npm start` y comprobar `GET /api/health`; las
 
 ## Trazabilidad de calidad
 
-`src/routes/api.routes.js` es ahora un agregador de compatibilidad; los modulos V2 tematicos contienen las implementaciones nuevas y `legacy.routes.js` aisla las rutas historicas durante la extraccion incremental.
+`src/routes/api.routes.js` es ahora un agregador de compatibilidad; los módulos temáticos contienen físicamente las implementaciones HTTP y `legacy.routes.js` ya no existe.
 
 Auditoria de cierre: `prisma validate`, `prisma migrate status`, `npm run check` y `npm test` se ejecutaron contra PostgreSQL local. Las suites oficiales de integracion se ejecutaron sin modificar sus archivos; sus incompatibilidades se registran en el informe de entrega y no justifican relajar el Contrato Compartido V2.
 

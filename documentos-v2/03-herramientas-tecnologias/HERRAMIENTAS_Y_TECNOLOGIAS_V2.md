@@ -13,3 +13,9 @@ La migración `20261215000000_backend_v2_contract` incorpora consentimientos de 
 La API mantiene JWT en cookie HttpOnly, bcryptjs, Helmet con CSP `script-src 'self'`, limitación de solicitudes de autenticación, control de roles/permisos, validación de archivos y bitácora `AuditLog`. El middleware centralizado devuelve errores JSON claros, incluidos conflictos de Prisma y archivos mayores a 5 MB.
 
 Las reglas puras de `src/domain.js` cubren tipos de cercas, inventario, fases lunares y bono por horas. Estas reglas se prueban con `node:test`.
+
+### Cierre de modularización (diciembre de 2026)
+
+Las implementaciones HTTP están físicamente en los routers temáticos `src/routes/{auth,communities,plants,gardens,crops,activities,gamification,forum,warehouse,admin,system}.routes.js`. `src/app.js` queda como bootstrap, configuración y composición; `src/routes/api.routes.js` es únicamente el agregador de compatibilidad. El antiguo `legacy.routes.js` fue eliminado.
+
+Validación local registrada: `prisma validate`, `prisma migrate status`, `npm run check`, `npm test` (14 pruebas) y `git diff --check` sin errores. PostgreSQL local respondió `GET /api/health` (200) y `GET /api/plantas` (200; 13 registros oficiales). La expectativa QA de 14 plantas no tiene respaldo en seeds, especificación ni documentación MSP incluida; se mantiene la fuente oficial de 13.

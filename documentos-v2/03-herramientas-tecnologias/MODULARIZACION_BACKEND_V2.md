@@ -21,3 +21,5 @@ El 15-12-2026 se ejecutaron `prisma validate`, `prisma migrate status`, `npm run
 En la verificacion posterior se comprobaron concurrencia de la misma casilla (201/409), doble aprobacion de actividad (200/409), autovalidacion (403), actividad con 12 horas (20.5 puntos), reportes y ocultamiento de foro (201/200/404 para usuario comun), implementos de bodega (201) y limite de archivo (413 con mensaje contractual). `test_audit_concurrency.mjs` paso con `BASE_URL=http://127.0.0.1:3310`.
 
 El seed V1 y el seed V2 contienen las mismas 13 especies; no existe en las fuentes del repositorio una decimocuarta especie obligatoria. La expectativa de 14 plantas pertenece al fixture de QA y no se agrego una especie sin respaldo MSP.
+
+El cierre deja `src/app.js` como bootstrap/configuración y los routers temáticos como ubicación física de los manejadores. `api.routes.js` conserva únicamente la compatibilidad de montaje y no hay archivo `legacy.routes.js`.
