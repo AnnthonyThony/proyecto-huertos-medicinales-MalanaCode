@@ -1,5 +1,5 @@
 const SOILS = ['ARCILLOSO', 'LIMOSO', 'ARENOSO', 'MARGOSO', 'GREDOSO', 'PANTANOSO'];
-const TASKS = ['PREPARACION', 'SIEMBRA', 'RIEGO', 'CUIDADO', 'COSECHA'];
+const TASKS = ['PREPARACION', 'SIEMBRA', 'RIEGO', 'CUIDADO', 'BANO_PLANTAS', 'COSECHA', 'LIMPIEZA', 'SECADO', 'EMPAQUETADO'];
 const MAX_GARDEN_ROWS = 20;
 const MAX_GARDEN_COLS = 20;
 const MAX_GARDEN_CELLS = 160;
@@ -33,8 +33,15 @@ const CHALLENGE_TARGET_TYPES = ['ACTIVITIES_APPROVED', 'CROPS_PLANTED', 'IRRIGAT
 
 const INVENTORY_CATEGORIES = {
   HERRAMIENTAS: 'Herramientas y Equipamiento',
+  IMPLEMENTOS: 'Implementos y Equipos Auxiliares',
   SEMILLAS: 'Semillas y Material Genético',
   ABONOS: 'Abonos y Biopreparados'
+};
+
+// SI/NO remain readable for historical V1 gardens.
+const FENCE_TYPES = {
+  CERCA_VIVA: 'Cerca viva', MADERA: 'Madera', MALLA: 'Malla',
+  PIEDRA: 'Piedra', NINGUNA: 'Sin cerca', SI: 'Madera', NO: 'Sin cerca'
 };
 
 const INVENTORY_MOVEMENT_TYPES = ['ENTRADA', 'SALIDA', 'AJUSTE'];
@@ -111,6 +118,8 @@ function faseLunar(fecha = new Date()) {
 function evaluarFaseLunar(labor, idFase, parteCosecha = '') {
   if (labor === 'PREPARACION') return idFase === 'YANA_KILLA';
   if (labor === 'SIEMBRA') return idFase === 'WINAK_KILLA' || idFase === 'PURA_KILLA';
+  if (labor === 'RIEGO' || labor === 'CUIDADO' || labor === 'BANO_PLANTAS') return idFase === 'WINAK_KILLA' || idFase === 'PURA_KILLA';
+  if (labor === 'LIMPIEZA' || labor === 'SECADO' || labor === 'EMPAQUETADO') return idFase === 'WANUK_KILLA';
   if (labor === 'COSECHA') {
     const parte = String(parteCosecha).toUpperCase();
     if (parte.includes('RAIZ') || parte.includes('RAÍZ') || parte.includes('TUBERCULO') || parte.includes('TUBÉRCULO') || parte.includes('SEMILLA') || parte === 'RAICES_SEMILLAS') {
@@ -119,6 +128,12 @@ function evaluarFaseLunar(labor, idFase, parteCosecha = '') {
     return idFase === 'WINAK_KILLA' || idFase === 'PURA_KILLA';
   }
   return false;
+}
+
+function calcularBonoHoras(hoursWorked) {
+  const horas = Number(hoursWorked);
+  if (!Number.isFinite(horas) || horas < 0.25 || horas > 12) return 0;
+  return Math.min(8, Math.floor(horas) * 2);
 }
 
 function nivelSegunPuntos(puntos) {
@@ -155,6 +170,7 @@ module.exports = {
   CHALLENGE_CATEGORIES,
   CHALLENGE_TARGET_TYPES,
   INVENTORY_CATEGORIES,
+  FENCE_TYPES,
   INVENTORY_MOVEMENT_TYPES,
   DRYING_STATUSES,
   MOON,
@@ -169,6 +185,8 @@ module.exports = {
   moonUpcoming: proximasFasesLunares,
   evaluarFaseLunar,
   evaluateLunar: evaluarFaseLunar,
+  calcularBonoHoras,
+  hoursBonus: calcularBonoHoras,
   nivelSegunPuntos,
   levelForPoints: nivelSegunPuntos,
   puntajeRanking,

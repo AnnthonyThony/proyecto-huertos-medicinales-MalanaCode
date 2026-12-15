@@ -11,6 +11,7 @@ const sharp = require('sharp');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { PrismaClient } = require('@prisma/client');
+const { errorHandler } = require('./middlewares/errorHandler');
 const {
   SOILS,
   TASKS,
@@ -32,6 +33,7 @@ const {
   moonPhase,
   moonUpcoming,
   evaluateLunar,
+  calcularBonoHoras,
   levelForPoints,
   rankingScore
 } = require('./domain');
@@ -319,6 +321,9 @@ app.post('/api/auth/register', authLimit, wrap(async (req, res) => {
   const email = emailNormalize(req.body.email);
   const password = str(req.body.password, 'Contraseña', 128);
   if (password.length < 8) fail(400, 'La contraseña debe tener al menos 8 caracteres.');
+  if (req.body.acceptedTerms !== true || req.body.acceptedPrivacy !== true || req.body.acceptedForumRules !== true) {
+    fail(400, 'Debes aceptar los términos y condiciones, la política de uso de datos personales y las reglas de participación del foro para registrarte.');
+  }
   if (!/^\S+@\S+\.\S+$/.test(email)) fail(400, 'Introduce un correo válido.');
 
   let birthDate = null;
@@ -341,7 +346,10 @@ app.post('/api/auth/register', authLimit, wrap(async (req, res) => {
       role: 'USUARIO',
       level: 'APRENDIZ',
       points: 0,
-      suspended: false
+      suspended: false,
+      acceptedTermsAt: new Date(),
+      acceptedPrivacyAt: new Date(),
+      acceptedForumRulesAt: new Date()
     }
   });
 
@@ -942,6 +950,29 @@ app.delete('/api/comunidades/:id/miembros/:memberId', requireAuth, wrap(async (r
   res.json({ ok: true, message: 'Integrante retirado de la comunidad.' });
 }));
 
+app.post('/api/plantas/propuestas', requireAuth, wrap(async (req, res) => {
+  const fields = plantFields(req.body);
+  const plant = await prisma.plant.create({ data: { ...fields.data, soils: { create: fields.soils.map(soil => ({ soil })) }, status: 'PENDIENTE', verified: false, proposedById: req.user.id } });
+  await logAudit({ userId: req.user.id, action: 'PLANT_PROPOSAL_CREATED', entityType: 'PLANT', entityId: plant.id, req });
+  res.status(201).json({ plant, message: 'Propuesta enviada al Administrador MSP para validación técnica.' });
+}));
+
+app.get('/api/admin/plantas/propuestas', requireAuth, wrap(async (req, res) => {
+  requireAdmin(req);
+  const plants = await prisma.plant.findMany({ where: { status: 'PENDIENTE' }, include: { soils: true, proposedBy: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: 'asc' } });
+  res.json({ plants });
+}));
+
+app.patch('/api/admin/plantas/:id/autorizar', requireAuth, wrap(async (req, res) => {
+  requireAdmin(req);
+  const decision = option(req.body.decision, ['APROBADA', 'RECHAZADA'], 'Decisión');
+  const reviewNote = str(req.body.reviewNote, 'Motivo de revisión', 500, true) || null;
+  if (decision === 'RECHAZADA' && !reviewNote) fail(400, 'El motivo de rechazo es obligatorio.');
+  const plant = await prisma.plant.update({ where: { id: req.params.id }, data: { status: decision, verified: decision === 'APROBADA', reviewedById: req.user.id, reviewNote } });
+  await logAudit({ userId: req.user.id, action: 'PLANT_PROPOSAL_REVIEWED', entityType: 'PLANT', entityId: plant.id, details: { decision }, req });
+  res.json({ plant });
+}));
+
 // Catálogo de plantas medicinales MSP
 const plantFields = body => {
   const minAlt = body.minAltitude !== '' && body.minAltitude != null ? number(body.minAltitude, -500, 6000, 'Altitud mínima') : null;
@@ -971,8 +1002,12 @@ const plantFields = body => {
   };
 };
 
-app.get('/api/plantas', wrap(async (req, res) => {
-  const where = {};
+app.get('/api/plantas', optionalAuth, wrap(async (req, res) => {
+  const where = { status: 'APROBADA' };
+  if (req.user?.role === 'ADMINISTRADOR' && req.query.status) {
+    where.status = req.query.status === 'TODAS' ? undefined : option(req.query.status, ['PENDIENTE', 'APROBADA', 'RECHAZADA'], 'Estado');
+    if (where.status === undefined) delete where.status;
+  }
   if (req.query.thermal) where.thermal = option(req.query.thermal, ['CALIENTE', 'FRIA'], 'Cualidad térmica');
   if (req.query.soil) where.soils = { some: { soil: option(req.query.soil, SOILS, 'Suelo') } };
   if (req.query.cycle) where.cycle = option(req.query.cycle, ['CORTO', 'LARGO'], 'Ciclo');
@@ -1193,6 +1228,13 @@ app.delete('/api/plantas/:id', requireAuth, wrap(async (req, res) => {
 }));
 
 // Huertos
+app.get('/api/huertos/mapa', optionalAuth, wrap(async (req, res) => {
+  const where = { status: req.query.status ? option(req.query.status, ['PENDIENTE', 'ACTIVO', 'OBSERVADO'], 'Estado') : 'ACTIVO' };
+  if (req.query.province) where.province = str(req.query.province, 'Provincia', 80);
+  if (req.query.soil) where.soil = option(req.query.soil, SOILS, 'Suelo');
+  const gardens = await prisma.garden.findMany({ where, include: { community: { select: { name: true } }, _count: { select: { crops: { where: { active: true } } } } }, orderBy: { createdAt: 'desc' }, take: 200 });
+  res.json({ gardens: gardens.map(g => ({ id: g.id, name: g.name, communityName: g.community.name, province: g.province, parish: g.parish, latitude: g.latitude, longitude: g.longitude, area: g.area, architecture: g.architecture, fence: g.fence, soil: g.soil, status: g.status, activeCropsCount: g._count.crops })) });
+}));
 app.get('/api/huertos', optionalAuth, wrap(async (req, res) => {
   let where = { status: 'ACTIVO' };
   if (req.user) {
@@ -1432,6 +1474,7 @@ app.get('/api/huertos/:id/virtual-grid', optionalAuth, wrap(async (req, res) => 
         }
       },
       crops: {
+        where: { active: true },
         include: {
           plant: { include: { soils: true } },
           activities: {
@@ -1443,9 +1486,10 @@ app.get('/api/huertos/:id/virtual-grid', optionalAuth, wrap(async (req, res) => 
         },
         orderBy: { cell: 'asc' }
       },
-      _count: { select: { crops: true } }
+      _count: { select: { crops: { where: { active: true } } } }
     }
   });
+  const archivedCropsCount = await prisma.crop.count({ where: { gardenId: garden.id, active: false } });
 
   res.json({
     garden: {
@@ -1465,7 +1509,9 @@ app.get('/api/huertos/:id/virtual-grid', optionalAuth, wrap(async (req, res) => 
     canViewStats,
     isOwner,
     isMember,
-    userPermissions: userPerms
+    userPermissions: userPerms,
+    archivedCropsCount,
+    soilRecommendations: garden.soil === 'MARGOSO' ? ['Mantener drenaje y materia orgánica.'] : []
   });
 }));
 
@@ -1612,7 +1658,7 @@ app.post('/api/huertos/:id/cultivos', requireAuth, wrap(async (req, res) => {
     'Casilla'
   );
   const legacyCell = cell.replace(/^([A-Z])([0-9]+)$/, '$1-$2');
-  if (await prisma.crop.findFirst({ where: { gardenId: garden.id, cell: { in: [cell, legacyCell] } } })) {
+  if (await prisma.crop.findFirst({ where: { gardenId: garden.id, active: true, cell: { in: [cell, legacyCell] } } })) {
     fail(409, 'Esta casilla ya tiene un cultivo registrado.');
   }
 
@@ -1643,6 +1689,34 @@ app.post('/api/huertos/:id/cultivos', requireAuth, wrap(async (req, res) => {
   await incrementChallengeProgress(prisma, req.user.id, 'CROPS_PLANTED', 1);
 
   res.status(201).json({ crop });
+}));
+
+app.post('/api/huertos/:id/cultivos/:cropId/rotar', requireAuth, wrap(async (req, res) => {
+  const current = await prisma.crop.findUnique({ where: { id: req.params.cropId }, include: { garden: true } });
+  if (!current || current.gardenId !== req.params.id || !current.active) fail(404, 'Cultivo activo no encontrado.');
+  await resolveCommunityAccess(current.garden.communityId, req.user, 'MANAGE_CROPS');
+  const rotationNote = str(req.body.rotationNote, 'Nota de rotación', 500, true) || null;
+  const replacement = req.body.replacement;
+  const result = await prisma.$transaction(async tx => {
+    const archivedCrop = await tx.crop.update({ where: { id: current.id }, data: { active: false, finishedAt: new Date(), rotationNote } });
+    let newCrop = null;
+    if (replacement?.plantId) {
+      const plant = await tx.plant.findUnique({ where: { id: str(replacement.plantId, 'Planta', 60) } });
+      if (!plant || plant.status !== 'APROBADA') fail(400, 'La planta de reemplazo debe estar aprobada.');
+      newCrop = await tx.crop.create({ data: { gardenId: current.gardenId, plantId: plant.id, cell: current.cell, technique: option(replacement.technique, ['SURCOS', 'TERRAZAS', 'CAMELLONES', 'RECIPIENTES'], 'Técnica'), propagation: option(replacement.propagation, ['SEMILLAS', 'ESTACAS', 'ESQUEJES', 'PLANTULAS'], 'Propagación'), notes: str(replacement.notes, 'Notas', 300, true) || null } });
+    }
+    return { archivedCrop, newCrop };
+  });
+  await logAudit({ userId: req.user.id, communityId: current.garden.communityId, action: 'CROP_ROTATED', entityType: 'CROP', entityId: current.id, req });
+  res.json({ ...result, message: 'Ciclo finalizado y archivado correctamente.' });
+}));
+
+app.get('/api/huertos/:id/cultivos/historial', optionalAuth, wrap(async (req, res) => {
+  const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
+  if (!garden) fail(404, 'Huerto no encontrado.');
+  if (garden.status !== 'ACTIVO' && !req.user) fail(403, 'Inicia sesión para consultar este historial.');
+  const crops = await prisma.crop.findMany({ where: { gardenId: garden.id, active: false }, include: { plant: true, _count: { select: { activities: { where: { status: 'APROBADA' } } } } }, orderBy: { finishedAt: 'desc' } });
+  res.json({ crops });
 }));
 
 app.patch('/api/huertos/:id/cultivos/:cropId', requireAuth, wrap(async (req, res) => {
@@ -1732,6 +1806,7 @@ app.post('/api/cultivos/:id/actividades', requireAuth, upload.single('photo'), w
     }
 
     const task = option(req.body.task, TASKS, 'Tipo de actividad');
+    const hoursWorked = req.body.hoursWorked === undefined || req.body.hoursWorked === '' ? null : number(req.body.hoursWorked, 0.25, 12, 'Horas trabajadas');
     const harvestPart = task === 'COSECHA' ? (req.body.harvestPart ? str(req.body.harvestPart, 'Parte cosechada', 80) : null) : null;
     const harvestQuantity = task === 'COSECHA' && req.body.harvestQuantity ? number(req.body.harvestQuantity, 0.01, 10000, 'Cantidad cosechada') : null;
     const harvestUnit = task === 'COSECHA' && req.body.harvestUnit ? option(req.body.harvestUnit, ['g', 'kg', 'lb', 'atados', 'unidades'], 'Unidad') : null;
@@ -1754,6 +1829,7 @@ app.post('/api/cultivos/:id/actividades', requireAuth, upload.single('photo'), w
         phase: moon.id,
         lunarOptimal: optimal,
         factor: optimal ? 1.25 : 1
+        , hoursWorked
       }
     });
 
@@ -1873,7 +1949,7 @@ app.patch('/api/actividades/:id/validar-maestro', requireAuth, wrap(async (req, 
   if (current.status !== 'PENDIENTE') fail(409, 'Esta evidencia ya fue revisada.');
 
   const activity = await prisma.$transaction(async (tx) => {
-    const points = Number(process.env.POINTS_PER_ACTIVITY || 10) * current.factor;
+    const points = Number(process.env.POINTS_PER_ACTIVITY || 10) * current.factor + calcularBonoHoras(current.hoursWorked);
     const changed = await tx.activity.updateMany({
       where: { id: current.id, status: 'PENDIENTE' },
       data: {
@@ -2324,7 +2400,7 @@ app.get('/api/foro/categorias', optionalAuth, wrap(async (req, res) => {
 }));
 
 app.get('/api/foro/publicaciones', optionalAuth, wrap(async (req, res) => {
-  const where = {};
+  const where = req.user?.role === 'ADMINISTRADOR' ? {} : { hidden: false };
   if (req.query.categoryId) where.categoryId = str(req.query.categoryId, 'Categoría', 50);
   if (req.query.search) {
     const s = str(req.query.search, 'Búsqueda', 100);
@@ -2355,12 +2431,14 @@ app.get('/api/foro/publicaciones/:id', optionalAuth, wrap(async (req, res) => {
       author: { select: { id: true, name: true, level: true, email: true } },
       category: true,
       comments: {
+        where: req.user?.role === 'ADMINISTRADOR' ? {} : { hidden: false },
         include: { author: { select: { id: true, name: true, level: true } } },
         orderBy: { createdAt: 'asc' }
       }
     }
   });
   if (!post) fail(404, 'Publicación no encontrada.');
+  if (post.hidden && req.user?.role !== 'ADMINISTRADOR') fail(404, 'El recurso solicitado no existe o fue retirado.');
 
   prisma.forumPost.update({ where: { id: post.id }, data: { views: { increment: 1 } } }).catch(() => {});
 
@@ -2466,6 +2544,41 @@ app.delete('/api/foro/comentarios/:id', requireAuth, wrap(async (req, res) => {
 
   await prisma.forumComment.delete({ where: { id: comment.id } });
   res.json({ message: 'Comentario eliminado.' });
+}));
+
+app.post('/api/foro/reportes', requireAuth, wrap(async (req, res) => {
+  const postId = req.body.postId ? str(req.body.postId, 'Publicación', 60) : null;
+  const commentId = req.body.commentId ? str(req.body.commentId, 'Comentario', 60) : null;
+  if ((postId && commentId) || (!postId && !commentId)) fail(400, 'Indica una publicación o un comentario para reportar.');
+  const reason = str(req.body.reason, 'Motivo', 1000);
+  if (reason.length < 8) fail(400, 'Motivo: ingresa al menos 8 caracteres.');
+  const report = await prisma.forumReport.create({ data: { reporterId: req.user.id, postId, commentId, reason } });
+  await logAudit({ userId: req.user.id, action: 'FORUM_REPORT_CREATED', entityType: 'FORUM_REPORT', entityId: report.id, req });
+  res.status(201).json({ report });
+}));
+
+app.get('/api/admin/foro/reportes', requireAuth, wrap(async (req, res) => {
+  requireAdmin(req);
+  const reports = await prisma.forumReport.findMany({ include: { reporter: { select: { id: true, name: true } }, post: { select: { id: true, title: true } }, comment: { select: { id: true, content: true } } }, orderBy: { createdAt: 'desc' } });
+  res.json({ reports });
+}));
+
+app.patch('/api/admin/foro/reportes/:id', requireAuth, wrap(async (req, res) => {
+  requireAdmin(req);
+  const action = option(req.body.action, ['OCULTAR', 'ELIMINAR', 'CERRAR_HILO', 'DESCARTAR'], 'Acción');
+  const reviewNote = str(req.body.reviewNote, 'Nota de revisión', 500, true) || null;
+  const report = await prisma.forumReport.findUnique({ where: { id: req.params.id } });
+  if (!report || report.status !== 'PENDIENTE') fail(404, 'Reporte pendiente no encontrado.');
+  await prisma.$transaction(async tx => {
+    if (report.postId && action === 'OCULTAR') await tx.forumPost.update({ where: { id: report.postId }, data: { hidden: true, hiddenReason: reviewNote } });
+    if (report.commentId && action === 'OCULTAR') await tx.forumComment.update({ where: { id: report.commentId }, data: { hidden: true, hiddenReason: reviewNote } });
+    if (report.postId && action === 'CERRAR_HILO') await tx.forumPost.update({ where: { id: report.postId }, data: { closed: true } });
+    if (report.postId && action === 'ELIMINAR') await tx.forumPost.delete({ where: { id: report.postId } });
+    if (report.commentId && action === 'ELIMINAR') await tx.forumComment.delete({ where: { id: report.commentId } });
+  });
+  const updated = await prisma.forumReport.update({ where: { id: report.id }, data: { status: action === 'DESCARTAR' ? 'DESCARTADO' : 'RESUELTO', reviewedById: req.user.id, reviewNote, reviewedAt: new Date() } });
+  await logAudit({ userId: req.user.id, action: 'FORUM_REPORT_REVIEWED', entityType: 'FORUM_REPORT', entityId: updated.id, details: { action }, req });
+  res.json({ report: updated });
 }));
 
 // --- BODEGA COMUNITARIA E INVENTARIO: EL RESGUARDO ---
@@ -2700,16 +2813,7 @@ app.get('/api/comunidades/:cid/bodega/secados/:id/etiqueta', requireAuth, wrap(a
 // Fallbacks y manejo de errores
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 
-app.use((error, req, res, next) => {
-  if (error instanceof multer.MulterError) {
-    return res.status(400).json({ error: error.code === 'LIMIT_FILE_SIZE' ? 'La foto supera el máximo de 5 MB.' : 'No se pudo procesar el archivo.' });
-  }
-  if (error.code === 'P2002') return res.status(409).json({ error: 'Ya existe un registro con ese nombre, correo o casilla.' });
-  if (error.code === 'P2025') return res.status(404).json({ error: 'Registro no encontrado.' });
-  if (error.status) return res.status(error.status).json({ error: error.message });
-  console.error('[ERROR]', error);
-  return res.status(500).json({ error: 'Ocurrió un error interno. Vuelve a intentarlo.' });
-});
+app.use(errorHandler);
 
 const PORT = Number(process.env.PORT || 3000);
 if (require.main === module) {
