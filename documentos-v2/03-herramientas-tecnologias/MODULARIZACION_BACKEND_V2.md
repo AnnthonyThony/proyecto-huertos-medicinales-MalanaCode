@@ -17,3 +17,7 @@
 ## Evidencia de verificacion
 
 El 15-12-2026 se ejecutaron `prisma validate`, `prisma migrate status`, `npm run check` y `npm test` (14 pruebas aprobadas). Con PostgreSQL portable en `127.0.0.1:55432` se comprobaron solicitudes HTTP reales a `/api/health`, registro con consentimientos, rechazo de registro incompleto y `/api/huertos/mapa`.
+
+En la verificacion posterior se comprobaron concurrencia de la misma casilla (201/409), doble aprobacion de actividad (200/409), autovalidacion (403), actividad con 12 horas (20.5 puntos), reportes y ocultamiento de foro (201/200/404 para usuario comun), implementos de bodega (201) y limite de archivo (413 con mensaje contractual). `test_audit_concurrency.mjs` paso con `BASE_URL=http://127.0.0.1:3310`.
+
+El seed V1 y el seed V2 contienen las mismas 13 especies; no existe en las fuentes del repositorio una decimocuarta especie obligatoria. La expectativa de 14 plantas pertenece al fixture de QA y no se agrego una especie sin respaldo MSP.
