@@ -48,6 +48,97 @@
   let activeMM = null;
   let refreshTimer = null;
   let cleanupFns = [];
+  let activeAchievement = null;
+
+  const achievementEvents = Object.freeze({
+    'crop-seeded': { path: '/assets/animations/plant-seeding.json', screens: ['huerto'] },
+    'activity-watering': { path: '/assets/animations/plant-watering.json', screens: ['huerto', 'actividades'] },
+    'activity-photo': { path: '/assets/animations/success-check.json', screens: ['huerto', 'actividades']},
+    'challenge-claimed': { path: '/assets/animations/success-check.json', screens: ['retos'], badge: true }
+  });
+
+  function playAchievement(event, screen) {
+    if (!Object.hasOwn(achievementEvents, event)) return false;
+    const config = achievementEvents[event];
+    if (!config.screens.includes(screen) ||
+        !document.body.classList.contains('kp-mode-community') || prefersReduced()) return false;
+
+    const gsap = window.gsap;
+    const lottie = window.lottie;
+    if (!gsap && !lottie) return false;
+    if (activeAchievement) activeAchievement();
+
+    const container = document.createElement('div');
+    container.className = `kp-fx-pop position-fixed bottom-0 mb-3 p-2 rounded-circle border border-success bg-body text-body shadow d-flex align-items-center justify-content-center${config.badge ? ' kp-badge-unlocked' : ''}`;
+    container.dataset.kpAchievement = event;
+    container.setAttribute('aria-hidden', 'true');
+    container.style.width = '96px';
+    container.style.height = '96px';
+    container.style.left = 'calc(50% - 48px)';
+    container.style.pointerEvents = 'none';
+    container.style.zIndex = '1080';
+    const visual = document.createElement('div');
+    visual.className = 'w-100 h-100';
+    container.append(visual);
+    if (event === 'activity-photo') {
+      const photoIcon = document.createElement('i');
+      photoIcon.className = 'bi bi-camera-fill text-success position-absolute fs-3';
+      container.append(photoIcon);
+    }
+
+    let animation = null;
+    let tween = null;
+    let timer = null;
+    let cleaned = false;
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (timer) clearTimeout(timer);
+      media?.removeEventListener?.('change', onMotionChange);
+      try { tween?.kill(); } catch {}
+      try { animation?.destroy(); } catch {}
+      container.remove();
+      if (activeAchievement === cleanup) activeAchievement = null;
+    };
+    const onMotionChange = () => {
+      if (media.matches) cleanup();
+    };
+
+    try {
+      document.body.append(container);
+      activeAchievement = cleanup;
+      media?.addEventListener?.('change', onMotionChange);
+      if (gsap) {
+        tween = gsap.fromTo(container, { y: 18, scale: 0.75, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(1.5)' });
+      }
+      if (lottie) {
+        animation = lottie.loadAnimation({
+          container: visual,
+          renderer: 'svg',
+          loop: false,
+          autoplay: false,
+          path: config.path
+        });
+        animation.addEventListener('DOMLoaded', () => {
+          if (activeAchievement === cleanup && !prefersReduced()) animation.play();
+        });
+        animation.addEventListener('complete', cleanup);
+        animation.addEventListener('data_failed', cleanup);
+        animation.addEventListener('error', cleanup);
+      } else {
+        container.innerHTML = '<i class="bi bi-check-lg fs-2" aria-hidden="true"></i>';
+      }
+      if (activeAchievement !== cleanup) return false;
+      timer = setTimeout(cleanup, lottie ? 8000 : 1400);
+      return true;
+    } catch (error) {
+      cleanup();
+      console.warn('No se pudo mostrar la animación de confirmación.', error);
+      return false;
+    }
+  }
 
   function scheduleRefresh(delay = 80) {
     if (!window.ScrollTrigger || prefersReduced()) return;
@@ -59,6 +150,7 @@
   }
 
   function killTriggers() {
+    if (activeAchievement) activeAchievement();
     if (refreshTimer) {
       clearTimeout(refreshTimer);
       refreshTimer = null;
@@ -193,6 +285,7 @@
 
     const controls = screen === 'inicio' ? bindInteractiveControls() : null;
 
+    if (screen === 'administracion') return;
     if (prefersReduced() || !window.gsap) return;
 
     const gsap = window.gsap;
@@ -508,6 +601,7 @@
 
   window.KawsapachaMotion = {
     initPage,
+    playAchievement,
     iniciarPagina: initPage,
     transition,
     transicionSuave: transition,
