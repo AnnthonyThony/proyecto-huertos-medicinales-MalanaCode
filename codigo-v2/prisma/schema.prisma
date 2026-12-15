@@ -55,6 +55,16 @@ enum TaskType {
   RIEGO
   CUIDADO
   COSECHA
+  BANO_PLANTAS
+  LIMPIEZA
+  SECADO
+  EMPAQUETADO
+}
+
+enum PlantStatus {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
 }
 
 enum InvitationStatus {
@@ -92,6 +102,13 @@ model User {
   forumComments       ForumComment[]
   inventoryMovements  InventoryMovement[]
   dryingBatches       DryingBatch[]
+  proposedPlants      Plant[]               @relation("PlantProposer")
+  reviewedPlants      Plant[]               @relation("PlantReviewer")
+  forumReports        ForumReport[]         @relation("ForumReporter")
+  reviewedReports     ForumReport[]         @relation("ForumReportReviewer")
+  acceptedTermsAt     DateTime?
+  acceptedPrivacyAt   DateTime?
+  acceptedForumRulesAt DateTime?
 }
 
 model Community {
@@ -182,6 +199,13 @@ model Plant {
   imageLicense        String?
   imageSource         String?
   verified            Boolean     @default(false)
+  status              PlantStatus @default(APROBADA)
+  proposedById        String?
+  proposedBy          User?       @relation("PlantProposer", fields: [proposedById], references: [id], onDelete: SetNull)
+  reviewedById        String?
+  reviewedBy          User?       @relation("PlantReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewNote          String?
+  cycleMonths         Int?        @default(3)
   harvestPart         String?
   harvestStage        String?
   harvestConditions   String?
@@ -248,8 +272,11 @@ model Crop {
   plant         Plant         @relation(fields: [plantId], references: [id])
   activities    Activity[]
   dryingBatches DryingBatch[]
+  active        Boolean       @default(true)
+  finishedAt    DateTime?
+  rotationNote  String?
 
-  @@unique([gardenId, cell])
+  @@index([gardenId, cell])
 }
 
 model Activity {
@@ -270,6 +297,7 @@ model Activity {
   pointsAwarded   Float          @default(0)
   status          ActivityStatus @default(PENDIENTE)
   reviewNote      String?
+  hoursWorked     Float?
   createdAt       DateTime       @default(now())
   reviewedAt      DateTime?
   updatedAt       DateTime       @default(now()) @updatedAt
@@ -364,6 +392,9 @@ model ForumPost {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @default(now()) @updatedAt
   comments    ForumComment[]
+  reports     ForumReport[]
+  hidden      Boolean        @default(false)
+  hiddenReason String?
 
   @@index([categoryId])
   @@index([authorId])
@@ -379,9 +410,33 @@ model ForumComment {
   content   String
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now()) @updatedAt
+  hidden    Boolean   @default(false)
+  hiddenReason String?
+  reports   ForumReport[]
 
   @@index([postId])
   @@index([authorId])
+}
+
+model ForumReport {
+  id           String        @id @default(cuid())
+  reporterId   String
+  reporter     User          @relation("ForumReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  postId       String?
+  post         ForumPost?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId    String?
+  comment      ForumComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reason       String
+  status       String        @default("PENDIENTE")
+  reviewedById String?
+  reviewedBy   User?         @relation("ForumReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewNote   String?
+  createdAt    DateTime      @default(now())
+  reviewedAt   DateTime?
+
+  @@index([status])
+  @@index([postId])
+  @@index([commentId])
 }
 
 model InventoryItem {

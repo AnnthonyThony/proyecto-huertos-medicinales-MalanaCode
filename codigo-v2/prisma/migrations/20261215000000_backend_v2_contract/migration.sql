@@ -1,0 +1,55 @@
+-- Cambios V2 aditivos. No elimina registros ni modifica datos históricos.
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "acceptedTermsAt" TIMESTAMP(3);
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "acceptedPrivacyAt" TIMESTAMP(3);
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "acceptedForumRulesAt" TIMESTAMP(3);
+
+DO $$ BEGIN
+  CREATE TYPE "PlantStatus" AS ENUM ('PENDIENTE', 'APROBADA', 'RECHAZADA');
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+ALTER TABLE "Plant" ADD COLUMN IF NOT EXISTS "status" "PlantStatus" NOT NULL DEFAULT 'APROBADA';
+ALTER TABLE "Plant" ADD COLUMN IF NOT EXISTS "proposedById" TEXT;
+ALTER TABLE "Plant" ADD COLUMN IF NOT EXISTS "reviewedById" TEXT;
+ALTER TABLE "Plant" ADD COLUMN IF NOT EXISTS "reviewNote" TEXT;
+ALTER TABLE "Plant" ADD COLUMN IF NOT EXISTS "cycleMonths" INTEGER DEFAULT 3;
+ALTER TABLE "Plant" ADD CONSTRAINT "Plant_proposedById_fkey" FOREIGN KEY ("proposedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Plant" ADD CONSTRAINT "Plant_reviewedById_fkey" FOREIGN KEY ("reviewedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "Crop" ADD COLUMN IF NOT EXISTS "active" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "Crop" ADD COLUMN IF NOT EXISTS "finishedAt" TIMESTAMP(3);
+ALTER TABLE "Crop" ADD COLUMN IF NOT EXISTS "rotationNote" TEXT;
+DROP INDEX IF EXISTS "Crop_gardenId_cell_key";
+CREATE INDEX IF NOT EXISTS "Crop_gardenId_cell_idx" ON "Crop"("gardenId", "cell");
+CREATE UNIQUE INDEX IF NOT EXISTS "Crop_gardenId_cell_active_key" ON "Crop"("gardenId", "cell") WHERE "active" = true;
+
+ALTER TYPE "TaskType" ADD VALUE IF NOT EXISTS 'BANO_PLANTAS';
+ALTER TYPE "TaskType" ADD VALUE IF NOT EXISTS 'LIMPIEZA';
+ALTER TYPE "TaskType" ADD VALUE IF NOT EXISTS 'SECADO';
+ALTER TYPE "TaskType" ADD VALUE IF NOT EXISTS 'EMPAQUETADO';
+ALTER TABLE "Activity" ADD COLUMN IF NOT EXISTS "hoursWorked" DOUBLE PRECISION;
+
+ALTER TABLE "ForumPost" ADD COLUMN IF NOT EXISTS "hidden" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "ForumPost" ADD COLUMN IF NOT EXISTS "hiddenReason" TEXT;
+ALTER TABLE "ForumComment" ADD COLUMN IF NOT EXISTS "hidden" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "ForumComment" ADD COLUMN IF NOT EXISTS "hiddenReason" TEXT;
+
+CREATE TABLE IF NOT EXISTS "ForumReport" (
+  "id" TEXT NOT NULL,
+  "reporterId" TEXT NOT NULL,
+  "postId" TEXT,
+  "commentId" TEXT,
+  "reason" TEXT NOT NULL,
+  "status" TEXT NOT NULL DEFAULT 'PENDIENTE',
+  "reviewedById" TEXT,
+  "reviewNote" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "reviewedAt" TIMESTAMP(3),
+  CONSTRAINT "ForumReport_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "ForumReport_reporterId_fkey" FOREIGN KEY ("reporterId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "ForumReport_postId_fkey" FOREIGN KEY ("postId") REFERENCES "ForumPost"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "ForumReport_commentId_fkey" FOREIGN KEY ("commentId") REFERENCES "ForumComment"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "ForumReport_reviewedById_fkey" FOREIGN KEY ("reviewedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+CREATE INDEX IF NOT EXISTS "ForumReport_status_idx" ON "ForumReport"("status");
+CREATE INDEX IF NOT EXISTS "ForumReport_postId_idx" ON "ForumReport"("postId");
+CREATE INDEX IF NOT EXISTS "ForumReport_commentId_idx" ON "ForumReport"("commentId");
