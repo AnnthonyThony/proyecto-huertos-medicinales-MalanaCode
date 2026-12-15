@@ -1,17 +1,29 @@
-require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
-const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const sharp = require('sharp');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { PrismaClient } = require('@prisma/client');
 const { errorHandler } = require('../middlewares/errorHandler');
+const env = require('../config/env');
+const prisma = require('../config/prisma');
+const { securityHeaders, cookieParser, authRateLimit } = require('../config/security');
+const auth = require('../middlewares/auth');
+const { logAudit: auditService } = require('../services/audit.service');
+const { incrementChallengeProgress: challengeService } = require('../services/challenge.service');
+const imageService = require('../services/image.service');
+const { registerAuthRoutes } = require('./auth.routes');
+const { registerPlantRoutes } = require('./plants.routes');
+const { registerGardenRoutes } = require('./gardens.routes');
+const { registerCropRoutes } = require('./crops.routes');
+const { registerCommunityRoutes } = require('./communities.routes');
+const { registerActivityRoutes } = require('./activities.routes');
+const { registerGamificationRoutes } = require('./gamification.routes');
+const { registerForumRoutes } = require('./forum.routes');
+const { registerWarehouseRoutes } = require('./warehouse.routes');
+const { registerAdminRoutes } = require('./admin.routes');
 const {
   SOILS,
   TASKS,
@@ -38,33 +50,18 @@ const {
   rankingScore
 } = require('../domain');
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-  throw new Error('JWT_SECRET debe tener al menos 32 caracteres.');
-}
-
-const prisma = new PrismaClient();
 const app = express();
-if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
+if (env.trustProxy) app.set('trust proxy', 1);
 
 const uploadDir = path.resolve(__dirname, '../../uploads');
 const plantUploadDir = path.join(uploadDir, 'plants');
 fs.mkdirSync(plantUploadDir, { recursive: true });
 
 app.disable('x-powered-by');
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-      fontSrc: ["'self'", 'data:'],
-      connectSrc: ["'self'"],
-      objectSrc: ["'none'"],
-      upgradeInsecureRequests: null
-    }
-  }
-}));
+/* security headers are configured in src/config/security.js */
+app.use(securityHeaders);
+app.use(express.json({ limit: '90kb' }));
+app.use(cookieParser());
 
 app.use(express.json({ limit: '90kb' }));
 app.use(cookieParser());
@@ -219,7 +216,7 @@ async function registrarAuditoria({ userId, communityId, action, entityType, ent
     console.error('[AUDIT_ERROR]', e.message);
   }
 }
-const logAudit = registrarAuditoria;
+const logAudit = auditService;
 
 async function resolverAccesoComunidad(communityId, user, requiredPermission = null) {
   if (!user) lanzarError(401, 'Inicia sesión para continuar.');
@@ -286,20 +283,28 @@ app.use((req, res, next) => {
   next();
 });
 
-const authLimit = rateLimit({
+const authLimit = authRateLimit; /* rate-limit options retained below for reference
   windowMs: 15 * 60 * 1000,
   limit: 30,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Demasiados intentos. Intenta nuevamente más tarde.' }
-});
+}); */
+
+registerAuthRoutes(app, { prisma, wrap, fail, str, emailNormalize, authLimit, auth, logAudit });
+registerCommunityRoutes(app, { prisma, wrap, requireAuth });
+registerActivityRoutes(app, { wrap });
+registerGamificationRoutes(app, { prisma, wrap, requireAuth });
+registerForumRoutes(app, { prisma, wrap, requireAuth });
+registerWarehouseRoutes(app, { wrap });
+registerAdminRoutes(app, { wrap, requireAuth, requireAdmin: auth.requireAdmin });
 
 app.get('/api/health', wrap(async (req, res) => {
   await prisma.$queryRaw`SELECT 1`;
   res.json({ ok: true, service: 'Kawsapacha MVP', roles: ['ADMINISTRADOR', 'USUARIO'] });
 }));
 
-app.get('/api/me', optionalAuth, wrap(async (req, res) => {
+app.get('/__legacy/api/me', optionalAuth, wrap(async (req, res) => {
   if (!req.user) return res.json({ user: null });
   const pendingInvitationsCount = await prisma.communityInvitation.count({
     where: {
@@ -316,7 +321,7 @@ app.get('/api/me', optionalAuth, wrap(async (req, res) => {
   });
 }));
 
-app.post('/api/auth/register', authLimit, wrap(async (req, res) => {
+app.post('/__legacy/api/auth/register', authLimit, wrap(async (req, res) => {
   const name = str(req.body.name, 'Nombre', 120);
   const email = emailNormalize(req.body.email);
   const password = str(req.body.password, 'Contraseña', 128);
@@ -372,7 +377,7 @@ app.post('/api/auth/register', authLimit, wrap(async (req, res) => {
   res.status(201).json({ user: publicUser(user) });
 }));
 
-app.post('/api/auth/login', authLimit, wrap(async (req, res) => {
+app.post('/__legacy/api/auth/login', authLimit, wrap(async (req, res) => {
   const email = emailNormalize(req.body.email);
   const password = str(req.body.password, 'Contraseña', 128);
   const user = await prisma.user.findUnique({ where: { email } });
@@ -387,12 +392,12 @@ app.post('/api/auth/login', authLimit, wrap(async (req, res) => {
   res.json({ user: publicUser(user) });
 }));
 
-app.post('/api/auth/logout', (req, res) => {
+app.post('/__legacy/api/auth/logout', (req, res) => {
   res.clearCookie(cookieName, { ...cookieOptions, maxAge: undefined });
   res.json({ ok: true });
 });
 
-app.patch('/api/me', requireAuth, wrap(async (req, res) => {
+app.patch('/__legacy/api/me', requireAuth, wrap(async (req, res) => {
   const data = {};
   if (req.body.name !== undefined) data.name = str(req.body.name, 'Nombre', 120);
   if (req.body.gender !== undefined) data.gender = str(req.body.gender, 'Género', 35, true);
@@ -950,20 +955,20 @@ app.delete('/api/comunidades/:id/miembros/:memberId', requireAuth, wrap(async (r
   res.json({ ok: true, message: 'Integrante retirado de la comunidad.' });
 }));
 
-app.post('/api/plantas/propuestas', requireAuth, wrap(async (req, res) => {
+app.post('/__legacy/api/plantas/propuestas', requireAuth, wrap(async (req, res) => {
   const fields = plantFields(req.body);
   const plant = await prisma.plant.create({ data: { ...fields.data, soils: { create: fields.soils.map(soil => ({ soil })) }, status: 'PENDIENTE', verified: false, proposedById: req.user.id } });
   await logAudit({ userId: req.user.id, action: 'PLANT_PROPOSAL_CREATED', entityType: 'PLANT', entityId: plant.id, req });
   res.status(201).json({ plant, message: 'Propuesta enviada al Administrador MSP para validación técnica.' });
 }));
 
-app.get('/api/admin/plantas/propuestas', requireAuth, wrap(async (req, res) => {
+app.get('/__legacy/api/admin/plantas/propuestas', requireAuth, wrap(async (req, res) => {
   requireAdmin(req);
   const plants = await prisma.plant.findMany({ where: { status: 'PENDIENTE' }, include: { soils: true, proposedBy: { select: { id: true, name: true, email: true } } }, orderBy: { createdAt: 'asc' } });
   res.json({ plants });
 }));
 
-app.patch('/api/admin/plantas/:id/autorizar', requireAuth, wrap(async (req, res) => {
+app.patch('/__legacy/api/admin/plantas/:id/autorizar', requireAuth, wrap(async (req, res) => {
   requireAdmin(req);
   const decision = option(req.body.decision, ['APROBADA', 'RECHAZADA'], 'Decisión');
   const reviewNote = str(req.body.reviewNote, 'Motivo de revisión', 500, true) || null;
@@ -1001,6 +1006,8 @@ const plantFields = body => {
     soils
   };
 };
+
+registerPlantRoutes(app, { prisma, wrap, fail, str, option, plantFields, requireAuth, requireAdmin: auth.requireAdmin, logAudit });
 
 app.get('/api/plantas', optionalAuth, wrap(async (req, res) => {
   const where = { status: 'APROBADA' };
@@ -1228,13 +1235,15 @@ app.delete('/api/plantas/:id', requireAuth, wrap(async (req, res) => {
 }));
 
 // Huertos
-app.get('/api/huertos/mapa', optionalAuth, wrap(async (req, res) => {
+app.get('/__legacy/api/huertos/mapa', optionalAuth, wrap(async (req, res) => {
   const where = { status: req.query.status ? option(req.query.status, ['PENDIENTE', 'ACTIVO', 'OBSERVADO'], 'Estado') : 'ACTIVO' };
   if (req.query.province) where.province = str(req.query.province, 'Provincia', 80);
   if (req.query.soil) where.soil = option(req.query.soil, SOILS, 'Suelo');
   const gardens = await prisma.garden.findMany({ where, include: { community: { select: { name: true } }, _count: { select: { crops: { where: { active: true } } } } }, orderBy: { createdAt: 'desc' }, take: 200 });
   res.json({ gardens: gardens.map(g => ({ id: g.id, name: g.name, communityName: g.community.name, province: g.province, parish: g.parish, latitude: g.latitude, longitude: g.longitude, area: g.area, architecture: g.architecture, fence: g.fence, soil: g.soil, status: g.status, activeCropsCount: g._count.crops })) });
 }));
+registerGardenRoutes(app, { prisma, wrap, str, option, optionalAuth });
+
 app.get('/api/huertos', optionalAuth, wrap(async (req, res) => {
   let where = { status: 'ACTIVO' };
   if (req.user) {
@@ -1600,7 +1609,7 @@ app.get('/api/huertos/:id/estadisticas', optionalAuth, wrap(async (req, res) => 
   });
 }));
 
-async function incrementChallengeProgress(client, userId, targetType, amount = 1) {
+async function incrementChallengeProgressLegacy(client, userId, targetType, amount = 1) {
   try {
     const now = new Date();
     const activeChallenges = await client.challenge.findMany({
@@ -1647,6 +1656,10 @@ async function incrementChallengeProgress(client, userId, targetType, amount = 1
   }
 }
 
+// All new gamification flows use the shared service; the legacy helper remains
+// available only for backward-compatible routes that still pass a transaction.
+const incrementChallengeProgress = challengeService;
+
 app.post('/api/huertos/:id/cultivos', requireAuth, wrap(async (req, res) => {
   const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
   if (!garden) fail(404, 'Huerto no encontrado.');
@@ -1691,7 +1704,7 @@ app.post('/api/huertos/:id/cultivos', requireAuth, wrap(async (req, res) => {
   res.status(201).json({ crop });
 }));
 
-app.post('/api/huertos/:id/cultivos/:cropId/rotar', requireAuth, wrap(async (req, res) => {
+app.post('/__legacy/api/huertos/:id/cultivos/:cropId/rotar', requireAuth, wrap(async (req, res) => {
   const current = await prisma.crop.findUnique({ where: { id: req.params.cropId }, include: { garden: true } });
   if (!current || current.gardenId !== req.params.id || !current.active) fail(404, 'Cultivo activo no encontrado.');
   await resolveCommunityAccess(current.garden.communityId, req.user, 'MANAGE_CROPS');
@@ -1711,13 +1724,15 @@ app.post('/api/huertos/:id/cultivos/:cropId/rotar', requireAuth, wrap(async (req
   res.json({ ...result, message: 'Ciclo finalizado y archivado correctamente.' });
 }));
 
-app.get('/api/huertos/:id/cultivos/historial', optionalAuth, wrap(async (req, res) => {
+app.get('/__legacy/api/huertos/:id/cultivos/historial', optionalAuth, wrap(async (req, res) => {
   const garden = await prisma.garden.findUnique({ where: { id: req.params.id } });
   if (!garden) fail(404, 'Huerto no encontrado.');
   if (garden.status !== 'ACTIVO' && !req.user) fail(403, 'Inicia sesión para consultar este historial.');
   const crops = await prisma.crop.findMany({ where: { gardenId: garden.id, active: false }, include: { plant: true, _count: { select: { activities: { where: { status: 'APROBADA' } } } } }, orderBy: { finishedAt: 'desc' } });
   res.json({ crops });
 }));
+
+registerCropRoutes(app, { prisma, wrap, fail, str, option, requireAuth, optionalAuth, resolveCommunityAccess, logAudit });
 
 app.patch('/api/huertos/:id/cultivos/:cropId', requireAuth, wrap(async (req, res) => {
   const crop = await prisma.crop.findUnique({ where: { id: req.params.cropId }, include: { garden: true } });
