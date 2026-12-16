@@ -113,7 +113,7 @@ Todo el código ejecutable de la Versión 2 vive dentro de `codigo-v2/`.
    - `PORT`: puerto local (por defecto `3000`)
    - `COOKIE_SECURE`: `false` en `http://localhost`, `true` en producción HTTPS
    - `ADMIN_EMAIL` y `ADMIN_PASSWORD`: credenciales iniciales para el seed del administrador
-4. Generar el cliente Prisma, aplicar migraciones y poblar datos base:
+4. Generar el cliente Prisma, aplicar migraciones y poblar datos base (`seed.js` + `seed_v2.js`):
    ```bash
    npx prisma generate
    npx prisma migrate deploy
@@ -134,7 +134,7 @@ cp .env.example .env
 docker compose up -d --build
 docker compose ps
 ```
-El contenedor `app` ejecuta automáticamente `scripts/start.sh` (migraciones Prisma + seed inicial + servidor Express) y expone la aplicación en `http://127.0.0.1:3100` (configurable mediante `PORT`).
+El contenedor `app` ejecuta automáticamente `scripts/start.sh` (migraciones Prisma + `seed.js` y `seed_v2.js` + servidor Express) y expone la aplicación en `http://127.0.0.1:3100` (configurable mediante `PORT`).
 
 ---
 
@@ -143,7 +143,7 @@ El contenedor `app` ejecuta automáticamente `scripts/start.sh` (migraciones Pri
 Ejecutar siempre dentro de `codigo-v2/` antes de abrir un Pull Request:
 
 ```bash
-# 1. Verificación de sintaxis estricta (42 archivos JS de backend, frontend y seed)
+# 1. Verificación de sintaxis estricta (archivos JS de backend, frontend y ambos seeds)
 npm run check
 
 # 2. Pruebas unitarias de dominio (14 pruebas: ciclo lunar, permisos, niveles, cercas, bono horas, ranking)

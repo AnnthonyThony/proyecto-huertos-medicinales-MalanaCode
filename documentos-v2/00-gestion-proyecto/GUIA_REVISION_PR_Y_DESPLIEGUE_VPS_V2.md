@@ -27,13 +27,14 @@ Antes de aprobar cualquier Pull Request hacia `develop` o `main`, el Gestor del 
 | **PR #3** (`0c6671a`) | `design/arquitectura-ui` | Ángel Barahona | Sí | Entregó `kawsapacha-v2-playable.css` (1,306 líneas, 100% CSP) y `ARQUITECTURA_Y_DISENO_V2` (`.md`/`.pdf`). | Aprobado |
 | **PR #4** (`d05b403`) | `feat/backend-v2` | Mateo Yaguari | Sí | Implementó migraciones Prisma, routers modulares y tests de dominio; auditoría detectó: baseline `start.sh` desalineado, middleware `requireAdmin` en 3 rutas, `fence` aún en `SI/NO`, cascada `ELIMINAR` en foro y residuo de merge en `HERRAMIENTAS_Y_TECNOLOGIAS_V2.md`. | Integrado + corregido en `139ccc7` |
 | **Fix Integración** (`139ccc7`) | `develop` | Anthony Minayo (PM) | Integración transversal | Corrigió todas las inconsistencias backend/frontend/infra detectadas tras unir PR #1–#4 (`node --check` 42/42 OK, `domain.test.js` 14/14 OK). | Aplicado en `develop` |
-| **Pendiente PR #5** | `qa/pruebas-v2` | María Alquinga | Sí | Contiene los 45 casos diseñados (`CASOS_DE_PRUEBA_V2.md`), `REPORTE_DEFECTOS_V2.md` y `test_iso25010_v2.mjs`. Pendiente de ejecutar Ciclo 1/Regresión sobre despliegue V2 y abrir PR. | En curso (QA) |
+| **Pulido Final V2** (`9851416`) | `develop` | Anthony Minayo (PM) | Auditoría PM / Seguridad | Ejecuta `seed_v2.js` en `start.sh` y `db:seed`, actualiza `/documentacion` a V2 sin scripts inline, corrige `GET /api/ranking`, completa etiqueta 100 g, agrega alerta lunar en vivo y elimina contraseñas fallback en `tests/*.mjs`. | Aplicado en `develop` |
+| **Pendiente PR #5** | `qa/pruebas-v2` | María Alquinga | Sí | Contiene los 45 casos diseñados (`CASOS_DE_PRUEBA_V2.md`), `REPORTE_DEFECTOS_V2.md` y `test_iso25010_v2.mjs`. Pendiente hacer `git merge origin/develop`, ejecutar Ciclo 1/Regresión sobre despliegue V2 y abrir PR. | En curso (QA) |
 
 ---
 
 ## 2. Procedimiento Reproducible de Despliegue V2 en VPS (Entregable C)
 
-> **Prerrequisito:** contar con acceso SSH al servidor donde corre `kawsapacha.ejedigital.io` (Nginx inverso HTTPS → `127.0.0.1:3100`) y haber verificado que `develop` (o `main` tras cierre QA) contiene el commit `139ccc7` o posterior.
+> **Prerrequisito:** contar con acceso SSH al servidor donde corre `kawsapacha.ejedigital.io` (Nginx inverso HTTPS → `127.0.0.1:3100`) y haber verificado que `develop` (o `main` tras cierre QA) contiene el commit `9851416` o posterior.
 
 ### Paso 1 — Respaldo obligatorio ANTES de aplicar migraciones V2
 Ejecutar en el servidor dentro de la carpeta del despliegue actual (antes de reconstruir contenedores):
@@ -89,7 +90,7 @@ docker compose logs --tail=80 app
 **Qué ejecuta automáticamente `scripts/start.sh` al arrancar el contenedor `app`:**
 1. Detecta si la base de datos ya contiene datos V1 sin tabla `_prisma_migrations`; de ser así, marca `00000000000000_baseline_v1` como aplicada (`prisma migrate resolve --applied 00000000000000_baseline_v1`) sin tocar ningún registro existente.
 2. Aplica `npx prisma migrate deploy`, ejecutando la migración aditiva `20261215000000_backend_v2_contract` (columnas de consentimientos, propuestas de plantas, rotación de cultivos con índice único parcial `Crop_gardenId_cell_active_key`, 4 nuevas labores, `hoursWorked` y moderación del foro).
-3. Ejecuta `node prisma/seed.js` (idempotente) y levanta `node src/server.js`.
+3. Ejecuta `node prisma/seed.js` y `node prisma/seed_v2.js` (idempotentes: catálogo botánico, administrador, fichas de cosecha MSP 2017, 7 categorías de «La Asamblea» y 4 retos iniciales) y levanta `node src/server.js`.
 
 ### Paso 4 — Validación post-despliegue (Smoke Test + Suite ISO 25010)
 ```bash
