@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 const BASE_URL = process.env.TEST_URL || 'https://kawsapacha.ejedigital.io';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@kawsapacha.ejedigital.dev';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'xsCIiV5Z9zl7Euna';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 
 class ApiClient {
   constructor(name) {
@@ -69,6 +69,10 @@ async function runTests() {
     console.log(`${pass ? '✔' : '✖'} [${pass ? 'PASS' : 'FAIL'}] ${name} ${details ? '(' + details + ')' : ''}`);
   }
 
+  if (!ADMIN_PASSWORD) {
+    throw new Error('Define la variable de entorno ADMIN_PASSWORD antes de ejecutar tests/test_v2_functional.mjs.');
+  }
+
   const admin = new ApiClient('Admin');
   const user = new ApiClient('Usuario');
 
@@ -89,7 +93,14 @@ async function runTests() {
       // Registrar usuario de prueba
       const regRes = await user.req('/api/auth/register', {
         method: 'POST',
-        body: { name: 'Colaborador V2 Test', email: testUserEmail, password: testUserPass }
+        body: {
+          name: 'Colaborador V2 Test',
+          email: testUserEmail,
+          password: testUserPass,
+          acceptedTerms: true,
+          acceptedPrivacy: true,
+          acceptedForumRules: true
+        }
       });
       userLogin = regRes;
       if (regRes.ok) user.user = regRes.data.user;

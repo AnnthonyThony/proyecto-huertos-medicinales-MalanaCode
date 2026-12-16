@@ -8,6 +8,9 @@ const {
   TALENT_CATEGORIES,
   TALENT_STATUSES,
   INVENTORY_CATEGORIES,
+  FENCE_TYPES,
+  TASKS,
+  calcularBonoHoras,
   hasPermission,
   tienePermiso,
   moonPhase,
@@ -95,8 +98,32 @@ test('categorías y estados de saberes ancestrales e inventario V2', () => {
   assert.ok(TALENT_STATUSES.includes('DECLARADO'));
   assert.ok(TALENT_STATUSES.includes('VALIDADO'));
   assert.ok(Object.keys(INVENTORY_CATEGORIES).includes('HERRAMIENTAS'));
+  assert.ok(Object.keys(INVENTORY_CATEGORIES).includes('IMPLEMENTOS'));
   assert.ok(Object.keys(INVENTORY_CATEGORIES).includes('SEMILLAS'));
   assert.ok(Object.keys(INVENTORY_CATEGORIES).includes('ABONOS'));
+});
+
+test('las nueve actividades y reglas lunares V2 son consistentes', () => {
+  assert.equal(TASKS.length, 9);
+  assert.equal(evaluateLunar('BANO_PLANTAS', 'PURA_KILLA'), true);
+  assert.equal(evaluateLunar('LIMPIEZA', 'WANUK_KILLA'), true);
+  assert.equal(evaluateLunar('SECADO', 'PURA_KILLA'), false);
+  assert.equal(evaluateLunar('EMPAQUETADO', 'WANUK_KILLA'), true);
+});
+
+test('tipos de cerca aceptan valores oficiales e históricos', () => {
+  assert.equal(FENCE_TYPES.CERCA_VIVA, 'Cerca viva');
+  assert.equal(FENCE_TYPES.SI, 'Madera');
+  assert.equal(FENCE_TYPES.NO, 'Sin cerca');
+});
+
+test('bono de horas respeta rango y tope', () => {
+  assert.equal(calcularBonoHoras(0.25), 0);
+  assert.equal(calcularBonoHoras(1), 2);
+  assert.equal(calcularBonoHoras(4), 8);
+  assert.equal(calcularBonoHoras(12), 8);
+  assert.equal(calcularBonoHoras(0.24), 0);
+  assert.equal(calcularBonoHoras(12.01), 0);
 });
 
 test('funciones y utilidades con nomenclatura canónica en español', () => {

@@ -1,55 +1,35 @@
+import { createApiClient } from './js/modules/api.js';
+import { createAuthModule } from './js/modules/auth.js';
+import { createCatalogModule, plantThumb } from './js/modules/catalog.js';
+import { createVirtualGridModule } from './js/modules/virtual-grid.js';
+import { createActivitiesModule } from './js/modules/activities.js';
+import { createGamificationModule } from './js/modules/gamification.js';
+import { createForumModule } from './js/modules/forum.js';
+import { createWarehouseModule } from './js/modules/warehouse.js';
+import { createSourcesModule } from './js/modules/sources.js';
+import { createMapEcuadorModule } from './js/modules/map-ecuador.js';
+import {
+  state,
+  ROLES,
+  LEVELS,
+  SOILS,
+  ARCH_LABELS,
+  STATUS_LABELS,
+  STAGE_LABELS,
+  TASK_LABELS,
+  COMMUNITY_TYPE_LABELS,
+  IRRIGATION_LABELS,
+  TALENT_CATEGORIES,
+  TALENT_STATUS_LABELS,
+  AUDIT_ACTION_LABELS,
+  ARCH_IMAGES,
+  LOCAL_PLANT_ASSETS,
+  PERM_METADATA,
+  PRESET_PROFILES
+} from './js/modules/state.js';
+
 (() => {
   'use strict';
-
-  const state = {
-    user: null,
-    moon: null,
-    moonPhases: [],
-    moonUpcoming: [],
-    communities: [],
-    ownedCommunities: [],
-    sharedCommunities: [],
-    allCommunities: [],
-    pendingInvitations: [],
-    plants: [],
-    gardens: [],
-    activities: [],
-    rank: [],
-    dashboard: null,
-    gardenDetail: null,
-    gardenStats: null,
-    gardenActivities: [],
-    screen: 'inicio',
-    gardenId: null,
-    filter: 'TODAS',
-    soilFilter: 'TODAS',
-    cycleFilter: 'TODAS',
-    verifiedFilter: 'TODAS',
-    plantSort: 'name_asc',
-    plantPage: 1,
-    search: '',
-    communityView: 'cards',
-    gardenStatusFilter: 'TODAS',
-    gardenSoilFilter: 'TODAS',
-    gardenSearch: '',
-    rankTypeFilter: 'TODAS',
-    rankSearch: '',
-    activityTab: 'TODAS',
-    adminUsers: [],
-    auditLogs: [],
-    attributions: null,
-    gridFilter: {
-      row: 'TODAS',
-      col: 'TODAS',
-      q: '',
-      plant: 'TODAS',
-      stage: 'TODAS',
-      thermal: 'TODAS',
-      occupancy: 'TODAS',
-      view: 'grid',
-      zoom: 'normal'
-    }
-  };
 
   const themePreference = localStorage.getItem('kawsapacha_theme');
   document.documentElement.dataset.theme = themePreference || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -66,94 +46,6 @@
   const themeControl = () => {
     const isDark = document.documentElement.dataset.theme === 'dark';
     return `<button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Cambiar modo claro u oscuro" title="Cambiar tema">${icon(isDark ? 'sun' : 'moon-stars')} <span>${isDark ? 'Modo claro' : 'Modo oscuro'}</span></button>`;
-  };
-
-  const ROLES = { ADMINISTRADOR: 'Administrador', USUARIO: 'Usuario' };
-  const LEVELS = { APRENDIZ: 'Aprendiz', OFICIAL: 'Oficial', MAESTRO: 'Maestro' };
-  const SOILS = ['ARCILLOSO', 'LIMOSO', 'ARENOSO', 'MARGOSO', 'GREDOSO', 'PANTANOSO'];
-  const ARCH_LABELS = { TIERRA: 'En tierra / parcelas', VERTICAL: 'Huerto vertical', COLGANTE: 'Huerto colgante', PISO: 'En recipientes / piso' };
-  const STATUS_LABELS = {
-    ACTIVO: 'Activo',
-    PENDIENTE: 'Pendiente',
-    OBSERVADO: 'Observado',
-    APROBADA: 'Aprobada',
-    RECHAZADA: 'Rechazada'
-  };
-  const STAGE_LABELS = {
-    PREPARACION: 'Preparación del suelo',
-    SIEMBRA: 'Siembra / brote inicial',
-    CRECIMIENTO: 'Crecimiento vegetal',
-    COSECHA: 'Listo para cosecha'
-  };
-  const TASK_LABELS = {
-    PREPARACION: 'Preparación del terreno',
-    SIEMBRA: 'Siembra',
-    RIEGO: 'Riego',
-    CUIDADO: 'Cuidado y manejo',
-    COSECHA: 'Cosecha'
-  };
-  const COMMUNITY_TYPE_LABELS = {
-    INDIVIDUAL: 'Individual',
-    FAMILIAR: 'Familiar',
-    CONDOMINIO: 'Condominio',
-    BARRIAL: 'Barrial'
-  };
-  const IRRIGATION_LABELS = {
-    RIO: 'Río (Superficial)',
-    CANAL: 'Canal o acequia',
-    GOTEO: 'Goteo localizado',
-    AGUA_POTABLE: 'Agua potable',
-    MANUAL: 'Manual (Regadera)',
-    ASPERSION: 'Aspersión giratoria'
-  };
-  const TALENT_CATEGORIES = {
-    SIEMBRA: 'Siembra y propagación vegetal',
-    PREPARACION_SUELO: 'Preparación de suelo y compostaje',
-    PLANTAS_MEDICINALES: 'Manejo e identificación de plantas medicinales',
-    RECOLECCION: 'Recolección, cosecha y secado',
-    COMPOSTAJE: 'Abonos orgánicos y biopreparados',
-    SABERES_ANCESTRALES: 'Saberes tradicionales y cosmovisión andina'
-  };
-  const TALENT_STATUS_LABELS = {
-    DECLARADO: 'Declarado',
-    PENDIENTE: 'En revisión',
-    VALIDADO: 'Certificado',
-    RECHAZADO: 'No certificado'
-  };
-  const INVENTORY_CATEGORIES = {
-    HERRAMIENTAS: 'Herramientas y Equipamiento',
-    SEMILLAS: 'Semillas y Material Genético',
-    ABONOS: 'Abonos y Biopreparados'
-  };
-  const AUDIT_ACTION_LABELS = {
-    USER_REGISTERED: 'Cuenta registrada',
-    USER_LOGIN: 'Inicio de sesión',
-    PROFILE_UPDATED: 'Perfil actualizado',
-    USER_SUSPENDED: 'Usuario suspendido',
-    USER_REACTIVATED: 'Usuario reactivado',
-    COMMUNITY_CREATED: 'Comunidad creada',
-    COMMUNITY_UPDATED: 'Comunidad actualizada',
-    COMMUNITY_DELETED: 'Comunidad eliminada',
-    INVITATION_SENT: 'Invitación enviada',
-    INVITATION_ACCEPTED: 'Invitación aceptada',
-    INVITATION_REJECTED: 'Invitación rechazada',
-    INVITATION_CANCELLED: 'Invitación cancelada',
-    MEMBER_PERMISSIONS_UPDATED: 'Permisos actualizados',
-    MEMBER_REMOVED: 'Integrante retirado',
-    GARDEN_CREATED: 'Huerto registrado',
-    GARDEN_UPDATED: 'Huerto actualizado',
-    GARDEN_DELETED: 'Huerto eliminado',
-    GARDEN_VALIDATED_MSP: 'Validación de huerto',
-    CROP_CREATED: 'Cultivo asignado',
-    CROP_UPDATED: 'Cultivo actualizado',
-    CROP_DELETED: 'Casilla liberada',
-    ACTIVITY_REGISTERED: 'Actividad registrada',
-    ACTIVITY_UPDATED: 'Actividad editada',
-    ACTIVITY_REVIEWED: 'Evidencia revisada',
-    PLANT_CREATED: 'Planta registrada',
-    PLANT_UPDATED: 'Planta actualizada',
-    PLANT_DELETED: 'Planta eliminada',
-    PLANT_IMAGE_UPLOADED: 'Fotografía botánica subida'
   };
 
   function humanizeAuditAction(code) {
@@ -203,90 +95,17 @@
   function kvGrid(pairs) {
     return `<dl class="kp-kv-grid mb-0">${pairs.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
   }
-  const ARCH_IMAGES = {
-    TIERRA: '/assets/gardens/garden-urban.webp',
-    VERTICAL: '/assets/gardens/garden-vertical.webp',
-    COLGANTE: '/assets/gardens/garden-hanging.webp',
-    PISO: '/assets/gardens/garden-containers.webp'
-  };
-  const LOCAL_PLANT_ASSETS = [
-    ['', 'Sin imagen / Usar enlace HTTPS'],
-    ['/assets/plants/manzanilla.webp', 'Manzanilla (recorte botánico)'],
-    ['/assets/plants/hierbaluisa.webp', 'Hierbaluisa (recorte botánico)'],
-    ['/assets/plants/menta.webp', 'Menta (recorte botánico)'],
-    ['/assets/plants/romero.webp', 'Romero (recorte botánico)'],
-    ['/assets/plants/calendula.webp', 'Caléndula (recorte botánico)'],
-    ['/assets/plants/toronjil.webp', 'Toronjil (recorte botánico)'],
-    ['/assets/plants/ruda.webp', 'Ruda (recorte botánico)'],
-    ['/assets/plants/oregano.webp', 'Orégano (recorte botánico)'],
-    ['/assets/plants/llanten.webp', 'Llantén (recorte botánico)'],
-    ['/assets/plants/sabila.webp', 'Sábila (recorte botánico)'],
-    ['/assets/plants/matico.webp', 'Matico (recorte botánico)'],
-    ['/assets/plants/cedron.webp', 'Cedrón (recorte botánico)']
-  ];
-
-  const PERM_METADATA = {
-    VIEW_COMMUNITY: { id: 'VIEW_COMMUNITY', name: 'Ver comunidad', category: 'General', desc: 'Información general y estado' },
-    VIEW_GARDENS: { id: 'VIEW_GARDENS', name: 'Ver huertos', category: 'Huertos', desc: 'Acceso visual a parcelas' },
-    CREATE_GARDENS: { id: 'CREATE_GARDENS', name: 'Crear huertos', category: 'Huertos', desc: 'Registrar nuevos huertos' },
-    EDIT_GARDENS: { id: 'EDIT_GARDENS', name: 'Editar huertos', category: 'Huertos', desc: 'Modificar configuración física y agronómica' },
-    MANAGE_CROPS: { id: 'MANAGE_CROPS', name: 'Gestionar cultivos', category: 'Cultivos', desc: 'Asignar, rotar y asociar plantas en casillas 2D' },
-    REGISTER_ACTIVITIES: { id: 'REGISTER_ACTIVITIES', name: 'Registrar actividades', category: 'Bitácora', desc: 'Anotar labores en la bitácora del cultivo' },
-    UPLOAD_EVIDENCE: { id: 'UPLOAD_EVIDENCE', name: 'Subir evidencias', category: 'Bitácora', desc: 'Adjuntar fotografías de respaldo' },
-    VIEW_LOGS: { id: 'VIEW_LOGS', name: 'Ver bitácora', category: 'Bitácora', desc: 'Consultar historial y evidencias' },
-    EDIT_OWN_ACTIVITIES: { id: 'EDIT_OWN_ACTIVITIES', name: 'Editar actividades propias', category: 'Bitácora', desc: 'Corregir labores no validadas' },
-    VIEW_MEMBERS: { id: 'VIEW_MEMBERS', name: 'Ver integrantes', category: 'Comunidad', desc: 'Consultar lista de participantes' },
-    VIEW_STATS: { id: 'VIEW_STATS', name: 'Ver estadísticas', category: 'Métricas', desc: 'Consultar métricas y avance del huerto' }
-  };
-
-  const PRESET_PROFILES = {
-    READ_ONLY: {
-      id: 'READ_ONLY',
-      name: 'Solo lectura',
-      desc: 'Consulta general de huertos, bitácora y estadísticas sin realizar modificaciones.',
-      permissions: ['VIEW_COMMUNITY', 'VIEW_GARDENS', 'VIEW_LOGS', 'VIEW_MEMBERS', 'VIEW_STATS']
-    },
-    AGRICULTURAL_COLLABORATOR: {
-      id: 'AGRICULTURAL_COLLABORATOR',
-      name: 'Colaborador agrícola',
-      desc: 'Registra labores diarias, sube fotografías y edita sus propias actividades pendientes.',
-      permissions: ['VIEW_COMMUNITY', 'VIEW_GARDENS', 'VIEW_LOGS', 'VIEW_MEMBERS', 'VIEW_STATS', 'REGISTER_ACTIVITIES', 'UPLOAD_EVIDENCE', 'EDIT_OWN_ACTIVITIES']
-    },
-    ADVANCED_COLLABORATOR: {
-      id: 'ADVANCED_COLLABORATOR',
-      name: 'Colaborador avanzado',
-      desc: 'Crea y configura huertos, organiza casillas en el tablero y gestiona labores agrícolas.',
-      permissions: ['VIEW_COMMUNITY', 'VIEW_GARDENS', 'VIEW_LOGS', 'VIEW_MEMBERS', 'VIEW_STATS', 'CREATE_GARDENS', 'EDIT_GARDENS', 'MANAGE_CROPS', 'REGISTER_ACTIVITIES', 'UPLOAD_EVIDENCE', 'EDIT_OWN_ACTIVITIES']
-    },
-    CUSTOM: {
-      id: 'CUSTOM',
-      name: 'Personalizado',
-      desc: 'Configuración manual de cualquier combinación de los 11 permisos.',
-      permissions: []
-    }
-  };
-
   const app = $('#app');
 
-  async function realizarPeticion(url, opts = {}) {
-    const isForm = opts.body instanceof FormData;
-    const r = await fetch(url, {
-      credentials: 'same-origin',
-      ...opts,
-      headers: isForm ? opts.headers : { 'Content-Type': 'application/json', ...opts.headers }
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      if (r.status === 401 && state.user) {
+  const { request, post } = createApiClient({
+    onUnauthorized: () => {
+      if (state.user) {
         state.user = null;
-        setTimeout(() => navigate('inicio'), 80);
+        closeModal();
+        go('inicio');
       }
-      throw new Error(data.error || `Error ${r.status}`);
     }
-    return data;
-  }
-  const request = realizarPeticion;
-  const post = (url, data, method = 'POST') => realizarPeticion(url, { method, body: JSON.stringify(data) });
+  });
 
   function mostrarNotificacion(message, ok = true) {
     const id = 't' + Date.now() + Math.floor(Math.random() * 100);
@@ -302,19 +121,23 @@
     if (!state.user) {
       return [
         ['inicio', 'house', 'Inicio'],
+        ['mapa', 'geo-alt', 'Mapa Ecuador'],
         ['plantas', 'flower2', 'Catálogo botánico'],
-        ['ranking', 'trophy', 'Ranking justo']
+        ['ranking', 'trophy', 'Ranking justo'],
+        ['saberes', 'book', 'Saberes y fuentes']
       ];
     }
     const items = [
       ['resumen', 'grid-1x2', 'Resumen'],
+      ['mapa', 'geo-alt', 'Mapa Ecuador'],
       ['comunidades', 'people', 'Comunidades'],
       ['plantas', 'flower2', 'Catálogo de plantas'],
       ['huertos', 'grid-3x3-gap', 'Mis huertos'],
       ['actividades', 'journal-check', 'Bitácora y validaciones'],
       ['retos', 'trophy', 'Misiones y retos'],
       ['asamblea', 'chat-dots', 'La Asamblea'],
-      ['ranking', 'award', 'Ranking justo']
+      ['ranking', 'award', 'Ranking justo'],
+      ['saberes', 'book', 'Saberes y fuentes']
     ];
     if (state.user.role === 'ADMINISTRADOR') {
       items.push(['administracion', 'shield-lock', 'Administración']);
@@ -326,6 +149,21 @@
     const next = `#${screen}${id ? '/' + id : ''}`;
     if (location.hash === next) navigate(screen, id);
     else location.hash = next;
+  }
+
+  const communityScreens = new Set(['resumen', 'mapa', 'huertos', 'huerto', 'retos', 'actividades', 'asamblea', 'bodega', 'saberes']);
+
+  function applyVisualPersonality(screen) {
+    document.body.classList.toggle('kp-mode-community', communityScreens.has(screen));
+    document.body.classList.toggle('kp-mode-msp', screen === 'administracion');
+  }
+
+  function playAchievement(event) {
+    try {
+      window.KawsapachaMotion?.playAchievement?.(event, state.screen);
+    } catch (error) {
+      console.warn('No se pudo mostrar la animación de confirmación.', error);
+    }
   }
 
   function navigate(screen, id) {
@@ -352,8 +190,10 @@
             </a>
             <div class="public-nav-links">
               <a href="#inicio" data-nav="inicio">Inicio</a>
+              <a href="#mapa" data-nav="mapa">Mapa Ecuador</a>
               <a href="#plantas" data-nav="plantas">Catálogo</a>
               <a href="#ranking" data-nav="ranking">Ranking</a>
+              <a href="#saberes" data-nav="saberes">Saberes y fuentes</a>
               <a href="/documentacion" target="_blank">Docs</a>
               ${themeControl()}
               <button type="button" class="btn-outline-forest" data-action="auth-login">Ingresar ${icon('arrow-right')}</button>
@@ -374,24 +214,28 @@
                 <h4>Navegación</h4>
                 <div class="footer-links">
                   <a href="#inicio" data-nav="inicio">Página principal</a>
+                  <a href="#mapa" data-nav="mapa">Mapa del Ecuador</a>
                   <a href="#plantas" data-nav="plantas">Catálogo botánico</a>
                   <a href="#ranking" data-nav="ranking">Ranking justo</a>
+                  <a href="#saberes" data-nav="saberes">Saberes ancestrales y fuentes</a>
                   <button type="button" data-action="auth-register">Crear cuenta</button>
                   <button type="button" data-action="auth-login">Iniciar sesión</button>
                 </div>
               </div>
               <div>
-                <h4>Transparencia y créditos</h4>
+                <h4>Transparencia y marco legal</h4>
                 <div class="footer-links">
-                  <a href="/documentacion" target="_blank">Documentación técnica V1</a>
+                  <a href="/documentacion" target="_blank">Documentación técnica V2</a>
                   <button type="button" data-action="open-credits">Créditos y licencias de imágenes</button>
-                  <button type="button" data-action="open-legal">Alcance y aviso legal</button>
+                  <button type="button" data-action="open-legal-doc" data-doc="terms">Términos y condiciones</button>
+                  <button type="button" data-action="open-legal-doc" data-doc="privacy">Política de datos personales (LOPDP)</button>
+                  <button type="button" data-action="open-legal-doc" data-doc="forum">Reglas del foro</button>
                 </div>
               </div>
             </footer>
             <div class="public-footer">
-              <span>Kawsapacha · Tierra & Comunidad · Sistema Web V1</span>
-              <span>Sin aval institucional no autorizado · Fotografías botánicas con licencias libres verificadas</span>
+              <span>Kawsapacha · Tierra & Comunidad · Sistema Web V2 (ISO/IEC 25010:2023)</span>
+              <span>Información educativa MSP 2017 · Fotografías botánicas con licencias libres verificadas</span>
             </div>
           </div>
         </div>`;
@@ -421,8 +265,8 @@
             `).join('')}
           </nav>
           <div class="side-bottom">
-            <strong>Kawsapacha · V1</strong>
-            ${state.user.role === 'ADMINISTRADOR' ? '<span class="badge bg-success-subtle text-success border border-success-subtle mt-1 mb-2 d-inline-block">Rol: Administrador Global</span>' : '<span class="text-secondary d-block mt-1 mb-2">Rol: Usuario</span>'}
+            <strong>Kawsapacha · V2</strong>
+            ${state.user.role === 'ADMINISTRADOR' ? '<span class="badge bg-success-subtle text-success border border-success-subtle mt-1 mb-2 d-inline-block">Rol: Administrador MSP</span>' : '<span class="text-secondary d-block mt-1 mb-2">Rol: Usuario</span>'}
             <button type="button" class="nav-link-custom side-logout mt-1" data-action="open-profile">${icon('person-circle')} Mi perfil</button>
             <button type="button" class="nav-link-custom side-logout mt-1" data-action="logout">${icon('box-arrow-left')} Cerrar sesión</button>
           </div>
@@ -447,7 +291,7 @@
           <main class="content">
             ${renderPendingInvitationsNotice()}
             ${inner}
-            <p class="foot-disclaimer">Kawsapacha · Tierra & Comunidad · Gobernanza comunitaria, espejo digital 2D y trazabilidad agroecológica. <button type="button" class="link-inline small ms-2" data-action="open-credits">Créditos de imágenes</button></p>
+            <p class="foot-disclaimer">Kawsapacha V2 · Tierra & Comunidad · Gobernanza comunitaria, espejo digital 2D y trazabilidad agroecológica. <button type="button" class="link-inline small ms-2" data-nav="saberes">Saberes y fuentes</button> <button type="button" class="link-inline small ms-2" data-action="open-credits">Créditos de imágenes</button></p>
           </main>
         </div>
       </div>`;
@@ -488,45 +332,6 @@
 
   function status(s) {
     return `<span class="tag ${s === 'ACTIVO' || s === 'APROBADA' ? 'tag-approved' : s === 'PENDIENTE' ? 'tag-pending' : 'tag-rejected'}">${e(STATUS_LABELS[s] || cap(s))}</span>`;
-  }
-
-  function isLocalCutout(url) {
-    return typeof url === 'string' && (url.startsWith('/assets/plants/') || url.startsWith('/uploads/plants/'));
-  }
-
-  function plantThumb(p) {
-    return p?.imageThumbUrl || p?.imageUrl || '';
-  }
-
-  function plantCard(p) {
-    const thumb = plantThumb(p);
-    const imgHtml = thumb
-      ? `<img class="${isLocalCutout(thumb) ? 'plant-cutout' : 'plant-photo-rect'}" src="${e(thumb)}" data-fallback-src="/assets/plants/planta-fallback.svg" loading="lazy" alt="${e(p.commonName)} (${e(p.scientific)})">`
-      : icon('flower2');
-    return `
-      <article class="plant-card">
-        <div class="plant-visual ${p.thermal === 'CALIENTE' ? 'hot' : ''}">
-          ${imgHtml}
-          <span class="thermal-pill tag ${p.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${p.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca / fría'}</span>
-        </div>
-        <div class="plant-body">
-          <h3 class="card-title">${e(p.commonName)}</h3>
-          <div class="latin">${e(p.scientific)}${p.family ? ` · ${e(p.family)}` : ''}</div>
-          <div class="plant-meta-row">
-            <span>${icon('arrow-repeat')} Ciclo ${e(cap(p.cycle))}</span>
-            ${p.minAltitude != null || p.maxAltitude != null ? `<span>${icon('geo-alt')} ${p.minAltitude ?? 0}–${p.maxAltitude ?? '?'} m</span>` : ''}
-          </div>
-          <p class="card-copy">${e(p.uses || 'Información medicinal pendiente de validación.')}</p>
-          <div class="plant-soils">${icon('layers')} ${e(p.soils?.map(s => cap(s.soil)).join(' · ') || 'Suelo por determinar')}</div>
-          <div class="card-footer-line flex-wrap">
-            <span class="tag ${p.verified ? 'tag-approved' : 'tag-demo'}">${p.verified ? 'Validada' : 'Pendiente de validación'}</span>
-            <div class="d-flex gap-2">
-              <button type="button" class="detail-btn" data-action="plant-detail" data-id="${e(p.id)}">Ver ficha ${icon('eye')}</button>
-              ${state.user?.role === 'ADMINISTRADOR' ? `<button type="button" class="detail-btn" data-action="edit-plant" data-id="${e(p.id)}">Editar ${icon('pencil-square')}</button>` : ''}
-            </div>
-          </div>
-        </div>
-      </article>`;
   }
 
   function communityCard(c, isOwned = false) {
@@ -612,36 +417,6 @@
           </button>
         </div>
       </article>`;
-  }
-
-  function rankingRows(items, maxScoreOverride = null) {
-    if (!items.length) {
-      return empty('trophy', 'El ranking comenzará pronto', 'Los huertos aparecen aquí cuando están activos y tienen cultivos registrados con evidencias aprobadas.');
-    }
-    const topScore = maxScoreOverride || Math.max(...items.map(r => Number(r.score) || 0), 1);
-    return items.map(r => {
-      const pct = Math.max(6, Math.min(100, Math.round(((Number(r.score) || 0) / topScore) * 100)));
-      return `
-        <article class="rank-row ${r.position === 1 ? 'first' : ''}">
-          <span class="rank-position">${r.position}</span>
-          <span class="card-signet mb-0" style="height:40px;width:40px">${icon(r.position === 1 ? 'award' : 'flower2')}</span>
-          <div class="kp-rank-main">
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <h3 class="mb-0">${e(r.community)}</h3>
-              <span class="tag tag-neutral">${e(COMMUNITY_TYPE_LABELS[r.type] || cap(r.type))}</span>
-            </div>
-            <p class="mb-1">${e(r.name)} · ${r.activeCrops} cultivos activos · ${fmt(r.approvedPoints)} pts acreditados</p>
-            <div class="kp-rank-bar-track" aria-hidden="true"><span class="kp-rank-bar-fill" style="width:${pct}%"></span></div>
-          </div>
-          <div class="rank-points">
-            <strong>${fmt(r.score)}</strong>
-            <small>Índice PRJ</small>
-          </div>
-          <button class="btn-soft btn-sm-soft" type="button" data-action="open-garden" data-id="${e(r.id)}" title="Ver huerto" aria-label="Abrir huerto ${e(r.name)}">
-            ${icon('arrow-up-right')}
-          </button>
-        </article>`;
-    }).join('');
   }
 
   function landing() {
@@ -1081,10 +856,7 @@
               </div>
               <button type="button" class="detail-btn" data-nav="ranking">Ranking ${icon('arrow-up-right')}</button>
             </div>
-            <div class="progress" style="height:9px;background:var(--surface-soft)">
-              <div class="progress-bar" role="progressbar" aria-label="Progreso de nivel" aria-valuenow="${Math.min(d.points, 300)}" aria-valuemin="0" aria-valuemax="300" style="width:${Math.min(100, d.points < 100 ? d.points : d.points < 300 ? ((d.points - 100) / 2) : 100)}%;background:#548566"></div>
-            </div>
-            <p class="tiny-note mt-2 mb-3">Aprendiz: 0–99 pts · Oficial: 100–299 pts · Maestro: 300+ pts.</p>
+            ${renderLevelProgress(d)}
             ${upcoming.length ? `
               <div class="upcoming-moon-strip">
                 <strong class="d-block small mb-2">${icon('calendar3')} Próximas jornadas lunares</strong>
@@ -1276,97 +1048,6 @@
       </div>`;
   }
 
-  function filteredSortedPlants() {
-    const q = (state.search || '').trim().toLowerCase();
-    let items = state.plants.filter(p =>
-      (state.filter === 'TODAS' || p.thermal === state.filter) &&
-      (state.soilFilter === 'TODAS' || p.soils?.some(s => s.soil === state.soilFilter)) &&
-      (state.cycleFilter === 'TODAS' || p.cycle === state.cycleFilter) &&
-      (state.verifiedFilter === 'TODAS' || (state.verifiedFilter === 'VERIFIED' ? p.verified : !p.verified)) &&
-      (!q || p.commonName.toLowerCase().includes(q) || p.scientific.toLowerCase().includes(q) || (p.family || '').toLowerCase().includes(q) || (p.uses || '').toLowerCase().includes(q))
-    );
-    items = [...items].sort((a, b) => {
-      if (state.plantSort === 'name_desc') return b.commonName.localeCompare(a.commonName, 'es');
-      if (state.plantSort === 'thermal') return a.thermal.localeCompare(b.thermal) || a.commonName.localeCompare(b.commonName, 'es');
-      if (state.plantSort === 'cycle') return a.cycle.localeCompare(b.cycle) || a.commonName.localeCompare(b.commonName, 'es');
-      return a.commonName.localeCompare(b.commonName, 'es');
-    });
-    return items;
-  }
-
-  function plantResults() {
-    const items = filteredSortedPlants();
-    const hasFilter = Boolean((state.search || '').trim()) || state.filter !== 'TODAS' || state.soilFilter !== 'TODAS' || state.cycleFilter !== 'TODAS' || state.verifiedFilter !== 'TODAS';
-    const perPage = 12;
-    const totalPages = Math.max(1, Math.ceil(items.length / perPage));
-    if (state.plantPage > totalPages) state.plantPage = totalPages;
-    const slice = items.slice((state.plantPage - 1) * perPage, state.plantPage * perPage);
-    if (!slice.length) {
-      return empty(
-        'search',
-        'No se encontraron plantas',
-        'Prueba cambiando los filtros de búsqueda, suelo, ciclo o cualidad térmica.',
-        hasFilter ? `<button type="button" class="btn-outline-forest btn-sm" data-action="clear-plant-filters">${icon('arrow-counterclockwise')} Limpiar filtros</button>` : ''
-      );
-    }
-    return `
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <span class="tag tag-neutral">${items.length} especie${items.length === 1 ? '' : 's'} ${hasFilter ? 'coincidente' + (items.length === 1 ? '' : 's') : 'registrada' + (items.length === 1 ? '' : 's')}</span>
-        ${hasFilter ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="clear-plant-filters">${icon('x-circle')} Limpiar filtros</button>` : ''}
-      </div>
-      <div class="grid-3">${slice.map(plantCard).join('')}</div>
-      ${totalPages > 1 ? `
-        <nav class="d-flex justify-content-center align-items-center gap-2 mt-4" aria-label="Paginación del catálogo">
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-action="plant-page" data-page="${state.plantPage - 1}" ${state.plantPage <= 1 ? 'disabled' : ''}>Anterior</button>
-          <span class="small text-muted">Página ${state.plantPage} de ${totalPages} (${items.length} especies)</span>
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-action="plant-page" data-page="${state.plantPage + 1}" ${state.plantPage >= totalPages ? 'disabled' : ''}>Siguiente</button>
-        </nav>
-      ` : ''}`;
-  }
-
-  function catalogPage() {
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-    const header = state.user
-      ? pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas con fotografías reales verificadas, pisos altitudinales y compatibilidad de suelos.', isAdmin ? `<button type="button" class="btn-forest" data-action="new-plant">${icon('plus-lg')} Agregar planta</button>` : '')
-      : `<section class="public-content public-section">${pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas de referencia botánica y cultural. Los datos clínicos no validados se muestran claramente como pendientes.')}`;
-
-    return `
-      ${header}
-      <div class="catalog-tools">
-        <div class="search-box">
-          ${icon('search')}
-          <input id="searchPlants" placeholder="Buscar por nombre común, científico, familia o uso..." aria-label="Buscar planta" value="${e(state.search || '')}">
-        </div>
-        <select class="form-select" id="thermalFilter" aria-label="Filtrar por cualidad térmica" style="width:auto">
-          <option value="TODAS">Todas las cualidades</option>
-          <option value="FRIA" ${state.filter === 'FRIA' ? 'selected' : ''}>Frescas / frías</option>
-          <option value="CALIENTE" ${state.filter === 'CALIENTE' ? 'selected' : ''}>Cálidas</option>
-        </select>
-        <select class="form-select" id="soilCatalogFilter" aria-label="Filtrar por suelo" style="width:auto">
-          <option value="TODAS">Todos los suelos</option>
-          ${SOILS.map(s => `<option value="${s}" ${state.soilFilter === s ? 'selected' : ''}>Suelo ${e(cap(s))}</option>`).join('')}
-        </select>
-        <select class="form-select" id="cycleCatalogFilter" aria-label="Filtrar por ciclo" style="width:auto">
-          <option value="TODAS">Todos los ciclos</option>
-          <option value="CORTO" ${state.cycleFilter === 'CORTO' ? 'selected' : ''}>Ciclo corto</option>
-          <option value="LARGO" ${state.cycleFilter === 'LARGO' ? 'selected' : ''}>Ciclo largo</option>
-        </select>
-        <select class="form-select" id="verifiedCatalogFilter" aria-label="Filtrar por validación" style="width:auto">
-          <option value="TODAS">Toda validación</option>
-          <option value="VERIFIED" ${state.verifiedFilter === 'VERIFIED' ? 'selected' : ''}>Validadas</option>
-          <option value="PENDING" ${state.verifiedFilter === 'PENDING' ? 'selected' : ''}>Pendientes de validación</option>
-        </select>
-        <select class="form-select" id="sortPlants" aria-label="Ordenar plantas" style="width:auto">
-          <option value="name_asc" ${state.plantSort === 'name_asc' ? 'selected' : ''}>Nombre A–Z</option>
-          <option value="name_desc" ${state.plantSort === 'name_desc' ? 'selected' : ''}>Nombre Z–A</option>
-          <option value="thermal" ${state.plantSort === 'thermal' ? 'selected' : ''}>Cualidad térmica</option>
-          <option value="cycle" ${state.plantSort === 'cycle' ? 'selected' : ''}>Ciclo</option>
-        </select>
-      </div>
-      <div id="plantResults">${plantResults()}</div>
-      ${!state.user ? '</section>' : ''}`;
-  }
-
   function gardensResultsHtml() {
     const all = state.gardens || [];
     const gq = (state.gardenSearch || '').trim().toLowerCase();
@@ -1421,548 +1102,69 @@
     `;
   }
 
-  function renderParcelCell(cell, crop, canManageCrops) {
-    if (!crop) {
-      return `
-        <button type="button" class="garden-parcel is-empty" data-cell-id="${e(cell)}" data-row="${e(cell[0])}" data-col="${e(cell.slice(1))}" data-plant="" data-stage="" data-thermal="" data-occupancy="LIBRE" ${canManageCrops ? `data-action="new-crop" data-cell="${e(cell)}"` : 'disabled title="No tienes permiso para asociar plantas"'}>
-          <span class="parcel-soil-layer" aria-hidden="true"></span>
-          <span class="parcel-coord">${e(cell)}</span>
-          <span class="parcel-empty-cta">${icon(canManageCrops ? 'plus-circle' : 'lock')} ${canManageCrops ? 'Sembrar' : 'Libre'}</span>
-        </button>`;
-    }
-
-    const watering = crop.activities?.find(a => a.task === 'RIEGO');
-    const plantImg = crop.plant.imageUrl;
-
-    return `
-      <button type="button" class="garden-parcel stage-${e(crop.stage)} thermal-${e(crop.plant.thermal)}" data-action="crop-detail" data-id="${e(crop.id)}" data-cell-id="${e(cell)}" data-row="${e(cell[0])}" data-col="${e(cell.slice(1))}" data-plant="${e(crop.plant.commonName)}" data-stage="${e(crop.stage)}" data-thermal="${e(crop.plant.thermal)}" data-occupancy="OCUPADA">
-        <span class="parcel-soil-layer" aria-hidden="true"></span>
-        <div class="parcel-top">
-          <span class="parcel-coord">${e(cell)}</span>
-          <span class="parcel-thermal-dot ${crop.plant.thermal === 'CALIENTE' ? 'hot' : 'cold'}" title="${crop.plant.thermal === 'CALIENTE' ? 'Planta cálida' : 'Planta fresca / fría'}"></span>
-        </div>
-        <div class="parcel-plant-layer" data-stage="${e(crop.stage)}" aria-hidden="true">
-          <img class="parcel-sprout-img" src="/assets/plants/brote-inicial.svg" alt="">
-          ${plantImg
-            ? `<img class="parcel-plant-img" src="${e(plantImg)}" loading="lazy" alt="${e(crop.plant.commonName)}">`
-            : `<span class="parcel-prep-chip">${icon('flower2')} ${e(cap(crop.stage))}</span>`}
-        </div>
-        <div class="parcel-signage">
-          <h3>${e(crop.plant.commonName)}</h3>
-          <div class="parcel-signage-meta">
-            <span>${e(cap(crop.stage))}</span>
-            <span>${icon('droplet-half')} ${watering ? shortDate(watering.createdAt) : 'Sin riego'}</span>
-          </div>
-        </div>
-      </button>`;
-  }
-
-  function getFilteredGardenCells(garden) {
-    const cropsMap = new Map(garden.crops.map(c => [c.cell.replace('-', ''), c]));
-    const f = state.gridFilter;
-    const q = (f.q || '').trim().toLowerCase();
-    const list = [];
-    for (let r = 0; r < garden.rows; r++) {
-      const rowLetter = String.fromCharCode(65 + r);
-      for (let c = 1; c <= garden.cols; c++) {
-        const cell = `${rowLetter}${c}`;
-        const crop = cropsMap.get(cell) || null;
-        const rowMatch = f.row === 'TODAS' || f.row === rowLetter;
-        const colMatch = f.col === 'TODAS' || f.col === String(c);
-        const plantMatch = f.plant === 'TODAS' || crop?.plant.commonName === f.plant;
-        const stageMatch = f.stage === 'TODAS' || crop?.stage === f.stage;
-        const thermalMatch = f.thermal === 'TODAS' || crop?.plant.thermal === f.thermal;
-        const occMatch = f.occupancy === 'TODAS' || (f.occupancy === 'OCUPADA' ? Boolean(crop) : !crop);
-        const qMatch = !q || (crop && (crop.plant.commonName.toLowerCase().includes(q) || crop.plant.scientific.toLowerCase().includes(q))) || cell.toLowerCase().includes(q);
-        list.push({ cell, rowLetter, colNum: c, crop, visible: rowMatch && colMatch && plantMatch && stageMatch && thermalMatch && occMatch && qMatch });
-      }
-    }
-    return list;
-  }
-
-  function renderGardenGridOrTable(garden, canManageCrops) {
-    const items = getFilteredGardenCells(garden);
-    const visibleItems = items.filter(x => x.visible);
-
-    if (state.gridFilter.view === 'list') {
-      return `
-        <!-- Vista Desktop: Tabla compacta -->
-        <div class="management-table-wrap table-responsive mt-3 d-none d-md-block">
-          <table class="table table-sm table-hover align-middle mb-0 kp-parcel-table">
-            <thead>
-              <tr class="table-light">
-                <th style="width: 80px;">Casilla</th>
-                <th>Especie cultivada</th>
-                <th style="width: 100px;">Cualidad</th>
-                <th style="width: 120px;">Etapa</th>
-                <th>Siembra / Técnica</th>
-                <th>Último riego</th>
-                <th style="width: 110px;" class="text-end">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${visibleItems.length ? visibleItems.map(item => {
-                if (!item.crop) {
-                  return `
-                    <tr class="kp-row-empty">
-                      <td><span class="badge bg-secondary font-monospace">${e(item.cell)}</span></td>
-                      <td class="text-muted fst-italic">Disponible para siembra</td>
-                      <td>—</td>
-                      <td><span class="tag tag-neutral">Disponible</span></td>
-                      <td>—</td>
-                      <td>—</td>
-                      <td class="text-end">${canManageCrops ? `<button type="button" class="btn btn-sm btn-outline-success py-1 px-2" data-action="new-crop" data-cell="${e(item.cell)}">${icon('plus-lg')} Sembrar</button>` : '<span class="small text-muted">Solo lectura</span>'}</td>
-                    </tr>`;
-                }
-                const c = item.crop;
-                const watering = c.activities?.find(a => a.task === 'RIEGO');
-                return `
-                  <tr class="kp-row-occupied">
-                    <td><span class="badge bg-forest font-monospace">${e(item.cell)}</span></td>
-                    <td>
-                      <div class="management-plant-cell">
-                        ${c.plant.imageUrl ? `<img src="${e(c.plant.imageUrl)}" alt="${e(c.plant.commonName)}">` : icon('flower2')}
-                        <div><strong>${e(c.plant.commonName)}</strong><div class="small text-muted fst-italic">${e(c.plant.scientific)}</div></div>
-                      </div>
-                    </td>
-                    <td><span class="tag ${c.plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${c.plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca'}</span></td>
-                    <td><span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || cap(c.stage))}</span></td>
-                    <td><small class="d-block text-forest fw-medium">${e(cap(c.technique))}</small><small class="text-muted">${shortDate(c.createdAt)}</small></td>
-                    <td><small class="d-block ${watering ? 'text-forest' : 'text-muted'}">${watering ? shortDate(watering.createdAt) : 'Sin registro'}</small><small class="text-muted">${watering?.irrigationType ? (IRRIGATION_LABELS[watering.irrigationType] || watering.irrigationType) : ''}</small></td>
-                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-forest py-1 px-2" data-action="crop-detail" data-id="${e(c.id)}">Gestionar</button></td>
-                  </tr>`;
-              }).join('') : `<tr><td colspan="7" class="text-center p-4 text-muted">Ninguna casilla coincide con los filtros actuales.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Vista Mobile: Tarjetas estructuradas -->
-        <div class="kp-parcel-mobile-cards d-md-none mt-3">
-          ${visibleItems.length ? visibleItems.map(item => {
-            if (!item.crop) {
-              return `
-                <div class="kp-parcel-card is-empty">
-                  <div class="d-flex justify-content-between align-items-center">
-                    <span class="badge bg-secondary font-monospace">Casilla ${e(item.cell)}</span>
-                    <span class="tag tag-neutral">Disponible</span>
-                  </div>
-                  <div class="small text-muted mt-2">Casilla lista para siembra comunitaria</div>
-                  <div class="mt-2 text-end">
-                    ${canManageCrops ? `<button type="button" class="btn btn-sm btn-outline-success" data-action="new-crop" data-cell="${e(item.cell)}">${icon('plus-lg')} Sembrar</button>` : '<span class="small text-muted">Solo lectura</span>'}
-                  </div>
-                </div>`;
-            }
-            const c = item.crop;
-            const watering = c.activities?.find(a => a.task === 'RIEGO');
-            return `
-              <div class="kp-parcel-card is-occupied">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="badge bg-forest font-monospace">Casilla ${e(item.cell)}</span>
-                  <div class="d-flex gap-1">
-                    <span class="tag ${c.plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${c.plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca'}</span>
-                    <span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || cap(c.stage))}</span>
-                  </div>
-                </div>
-                <div class="d-flex align-items-center gap-2 mb-2">
-                  ${c.plant.imageUrl ? `<img src="${e(c.plant.imageUrl)}" alt="${e(c.plant.commonName)}" class="rounded-circle" style="width:36px;height:36px;object-fit:cover">` : icon('flower2', 'fs-3 text-success')}
-                  <div>
-                    <strong class="d-block text-forest">${e(c.plant.commonName)}</strong>
-                    <small class="text-muted fst-italic">${e(c.plant.scientific)}</small>
-                  </div>
-                </div>
-                <div class="small text-muted d-flex justify-content-between py-1 border-top border-bottom mb-2">
-                  <span>Técnica: <strong>${e(cap(c.technique))}</strong></span>
-                  <span>Riego: <strong>${watering ? shortDate(watering.createdAt) : 'Sin registro'}</strong></span>
-                </div>
-                <div class="text-end">
-                  <button type="button" class="btn btn-sm btn-outline-forest" data-action="crop-detail" data-id="${e(c.id)}">Gestionar parcela</button>
-                </div>
-              </div>`;
-          }).join('') : `<div class="p-4 text-center text-muted bg-paper rounded-3 border">Ninguna casilla coincide con los filtros actuales.</div>`}
-        </div>`;
-    }
-
-    const rowLetters = Array.from({ length: garden.rows }, (_, i) => String.fromCharCode(65 + i));
-    const colNumbers = Array.from({ length: garden.cols }, (_, i) => i + 1);
-    const byCell = new Map(items.map(x => [x.cell, x]));
-
-    return `
-      <div class="garden-plot-shell arch-${e(garden.architecture)} ${garden.fence === 'SI' ? 'has-fence' : ''} mt-3">
-        <div class="garden-plot-banner">
-          <div>
-            <strong>${e(ARCH_LABELS[garden.architecture] || cap(garden.architecture))}</strong> · Suelo ${e(cap(garden.soil))} · Cerramiento: ${garden.fence === 'SI' ? 'Sí' : 'No'}
-          </div>
-          <div class="garden-drip-bar">
-            ${icon('droplet-fill')} Riego: ${e(cap(garden.irrigation))} · Abono: ${e(cap(garden.fertilizer))}
-          </div>
-        </div>
-        <div class="garden-matrix-scroll">
-          <div class="garden-matrix" id="gardenMatrix" data-zoom="${e(state.gridFilter.zoom || 'normal')}" style="--grid-cols:${garden.cols}">
-            <div class="grid-corner-head" title="Fila / Columna">F/C</div>
-            ${colNumbers.map(c => `<div class="grid-col-head">${c}</div>`).join('')}
-            ${rowLetters.map(r => `
-              <div class="grid-row-head">${r}</div>
-              ${colNumbers.map(c => {
-                const cell = `${r}${c}`;
-                const item = byCell.get(cell);
-                const html = renderParcelCell(cell, item?.crop, canManageCrops);
-                return item?.visible ? html : html.replace('<button ', '<button hidden ');
-              }).join('')}
-            `).join('')}
-          </div>
-        </div>
-      </div>`;
-  }
-
-  function gardenPage() {
-    const data = state.gardenDetail;
-    if (!data) return empty('exclamation-circle', 'Huerto no disponible', 'No se ha podido abrir la ficha de este huerto.');
-    const { garden: g, canManageCrops, canRegisterActivity, canEditGarden, canViewStats, isOwner } = data;
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-    const allItems = getFilteredGardenCells(g);
-    const visibleCount = allItems.filter(x => x.visible).length;
-
-    const headerActions = `
-      ${canEditGarden ? `<button type="button" class="btn-outline-forest btn-sm-soft" data-action="edit-garden" data-id="${e(g.id)}">${icon('pencil-square')} Editar huerto</button>` : ''}
-      ${isAdmin && g.status !== 'ACTIVO' ? `<button type="button" class="btn-forest btn-sm-soft" data-action="approve-garden" data-id="${e(g.id)}">${icon('check-lg')} Aprobar huerto</button>` : ''}
-      ${isAdmin && g.status === 'PENDIENTE' ? `<button type="button" class="btn-outline-forest btn-sm-soft" data-action="observe-garden" data-id="${e(g.id)}">${icon('chat-left-text')} Observar</button>` : ''}
-      ${status(g.status)}
-    `;
-
-    const selector = (key, title, values) => `
-      <label>${title}
-        <select class="form-select" data-grid-filter="${key}">
-          ${values.map(([v, label]) => `<option value="${e(v)}" ${state.gridFilter[key] === v ? 'selected' : ''}>${e(label)}</option>`).join('')}
-        </select>
-      </label>`;
-    const opts = values => [['TODAS', 'Todas'], ...values.map(x => [x, cap(x)])];
-
-    const stats = state.gardenStats;
-    const statsHtml = (canViewStats && stats) ? `
-      <section class="mt-4">
-        <div class="section-heading">
-          <div>
-            <p class="kicker">Métricas en tiempo real</p>
-            <h2>Estadísticas del huerto</h2>
-          </div>
-          <span class="tag tag-approved">PRJ: ${fmt(stats.rankingScore)}</span>
-        </div>
-        <div class="stats-grid-4">
-          <div class="stat-mini-box"><span>Ocupación de parcelas</span><strong>${stats.occupiedCells} / ${stats.totalCells} (${stats.occupancyPct}%)</strong></div>
-          <div class="stat-mini-box"><span>Balance térmico</span><strong>${stats.thermal.CALIENTE} cálidas · ${stats.thermal.FRIA} frías</strong></div>
-          <div class="stat-mini-box"><span>Apego lunar</span><strong>${stats.lunarCompliancePct}% (${stats.lunarOptimalCount}/${stats.totalActivities})</strong></div>
-          <div class="stat-mini-box"><span>Puntos acreditados</span><strong>${fmt(stats.totalApprovedPoints)} pts</strong></div>
-        </div>
-      </section>` : '';
-
-    const logItems = state.gardenActivities || [];
-
-    return `
-      <div class="garden-compact-header mb-3">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <div class="d-flex align-items-center gap-2">
-            <button type="button" class="link-inline" data-nav="huertos">${icon('arrow-left')} Huertos</button>
-            <span class="text-muted">/</span>
-            <span class="text-muted small">${e(g.community.name)}</span>
-          </div>
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            ${headerActions}
-          </div>
-        </div>
-
-        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
-          <div>
-            <h1 class="garden-compact-title m-0">${e(g.name)}</h1>
-            <div class="garden-meta-pills d-flex align-items-center gap-2 flex-wrap mt-1">
-              <span class="badge bg-light text-dark border">${icon('geo-alt')} ${e(g.parish)}, ${e(g.province)}</span>
-              <span class="badge bg-light text-dark border">${icon('grid-3x3')} ${g.rows} × ${g.cols} (${g.rows * g.cols} parcelas)</span>
-              <span class="badge bg-light text-dark border">${icon('rulers')} ${fmt(g.area)} m²</span>
-              <span class="badge bg-light text-dark border">${icon('droplet')} ${e(IRRIGATION_LABELS[g.irrigation]?.label || g.irrigation)}</span>
-              <span class="badge bg-light text-dark border">${icon('layers')} Suelo ${e(cap(g.soil))}</span>
-              ${!isOwner && !isAdmin && state.user ? `<span class="badge bg-success-subtle text-success border border-success-subtle">${icon('shield-check')} Colaborador</span>` : ''}
-            </div>
-          </div>
-        </div>
-
-        ${g.observations ? `<div class="demo-alert mt-2 py-1 px-3 small">${icon('chat-left-text')} <strong>Observación técnica:</strong> ${e(g.observations)}</div>` : ''}
-      </div>
-
-      <div class="garden-section">
-        <div>
-          <div class="panel">
-            <div class="section-heading mt-0 mb-3">
-              <div>
-                <h2>Mapa de parcelas (${g.rows} × ${g.cols})</h2>
-                <p>Selecciona una parcela libre para sembrar o una ocupada para consultar y registrar labores.</p>
-              </div>
-              <div class="d-flex gap-2 align-items-center">
-                <div class="btn-group btn-group-sm" role="group" aria-label="Modo de visualización">
-                  <button type="button" class="btn ${state.gridFilter.view === 'grid' ? 'btn-success' : 'btn-outline-secondary'}" data-action="grid-view" data-view="grid">${icon('grid-3x3-gap')} Vista de huerto</button>
-                  <button type="button" class="btn ${state.gridFilter.view === 'list' ? 'btn-success' : 'btn-outline-secondary'}" data-action="grid-view" data-view="list">${icon('table')} Vista de gestión</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="garden-filter-toolbar">
-              <div class="garden-filter-heading">
-                <strong>${icon('sliders')} Filtros y exploración</strong>
-                <div class="d-flex align-items-center gap-2">
-                  <span id="gridCount">${visibleCount} de ${allItems.length} parcelas visibles</span>
-                  <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-action="reset-grid-filters" title="Limpiar filtros">Limpiar</button>
-                </div>
-              </div>
-              <div class="garden-filter-fields">
-                <label>Buscar planta o casilla
-                  <input type="search" class="form-control form-control-sm" id="gridSearchInput" placeholder="Ej. A1, Ruda..." value="${e(state.gridFilter.q || '')}" style="height:36px;padding:6px 10px!important;">
-                </label>
-                ${selector('row', 'Fila', opts(Array.from({ length: g.rows }, (_, i) => String.fromCharCode(65 + i))))}
-                ${selector('col', 'Columna', opts(Array.from({ length: g.cols }, (_, i) => String(i + 1))))}
-                ${selector('plant', 'Planta', opts([...new Set(g.crops.map(c => c.plant.commonName))]))}
-                ${selector('stage', 'Etapa', opts(['PREPARACION', 'SIEMBRA', 'CRECIMIENTO', 'COSECHA']))}
-                ${selector('thermal', 'Cualidad térmica', opts(['CALIENTE', 'FRIA']))}
-                ${selector('occupancy', 'Espacio', [['TODAS', 'Todos'], ['LIBRE', 'Libres'], ['OCUPADA', 'Ocupadas']])}
-                <label>Escala visual
-                  <select class="form-select" data-grid-filter="zoom">
-                    <option value="compact" ${state.gridFilter.zoom === 'compact' ? 'selected' : ''}>Compacta</option>
-                    <option value="normal" ${state.gridFilter.zoom === 'normal' ? 'selected' : ''}>Normal</option>
-                    <option value="large" ${state.gridFilter.zoom === 'large' ? 'selected' : ''}>Amplia</option>
-                  </select>
-                </label>
-              </div>
-            </div>
-
-            <div id="gardenGridMount">${renderGardenGridOrTable(g, canManageCrops)}</div>
-
-            <div class="garden-legend-bar mt-3">
-              <span><span class="tag tag-hot">Borde rojo</span> Planta cálida</span>
-              <span><span class="tag tag-cold">Borde verde</span> Planta fresca/fría</span>
-              <span><strong>Preparación:</strong> Solo tierra</span>
-              <span><strong>Siembra:</strong> Brote</span>
-              <span><strong>Crecimiento / Cosecha:</strong> Planta escalada sobre tierra fija</span>
-            </div>
-          </div>
-
-          ${statsHtml}
-
-          <div class="section-heading">
-            <h2>Plantas recomendadas para suelo ${e(cap(g.soil))}</h2>
-          </div>
-          <div class="panel">
-            <p class="card-copy">Compatibilidad agronómica basada en las fichas botánicas registradas en el catálogo.</p>
-            <div class="d-flex gap-2 flex-wrap">
-              ${state.plants.filter(p => p.soils.some(s => s.soil === g.soil)).map(p => `<button type="button" class="tag tag-neutral border-0" data-action="plant-detail" data-id="${e(p.id)}">${e(p.commonName)}</button>`).join('') || '<span class="tiny-note">No hay plantas registradas para este suelo aún.</span>'}
-            </div>
-          </div>
-        </div>
-
-        <aside class="garden-aside">
-          <div class="panel">
-            <p class="kicker">Ficha del terreno</p>
-            <div class="mb-3 rounded-3 overflow-hidden" style="height:130px;border:1px solid var(--line)">
-              <img src="${e(ARCH_IMAGES[g.architecture] || ARCH_IMAGES.TIERRA)}" alt="${e(ARCH_LABELS[g.architecture] || g.architecture)}" style="width:100%;height:100%;object-fit:cover;">
-            </div>
-            ${[
-              ['Comunidad', g.community.name],
-              ['Tipología', ARCH_LABELS[g.architecture] || cap(g.architecture)],
-              ['Área', fmt(g.area) + ' m²'],
-              ['Coordenadas', `${fmt(g.latitude)}, ${fmt(g.longitude)}`],
-              ['Orientación', cap(g.orientation)],
-              ['Cerramiento', g.fence === 'SI' ? 'Sí' : 'No'],
-              ['Tipo de suelo', cap(g.soil)],
-              ['Riego', cap(g.irrigation)],
-              ['Abono', cap(g.fertilizer)]
-            ].map(([a, b]) => `<div class="field-pair"><span>${e(a)}</span><span>${e(b)}</span></div>`).join('')}
-          </div>
-          <div class="panel">
-            <p class="kicker">Bitácora del huerto</p>
-            <h3 class="card-title" style="font-size:20px">Cada labor cuenta.</h3>
-            <p class="card-copy">${canRegisterActivity ? 'Selecciona una parcela ocupada para registrar su labor con fotografía real.' : 'Consulta las labores registradas abajo.'}</p>
-            <button type="button" class="btn-forest w-100" data-action="scroll-log">Ver bitácora del huerto ${icon('arrow-down')}</button>
-          </div>
-        </aside>
-      </div>
-
-      <section class="garden-log" id="garden-log">
-        <div class="section-heading">
-          <div>
-            <p class="kicker">Historial del huerto</p>
-            <h2>Bitácora de actividades</h2>
-            <p>Labores y evidencias registradas en ${e(g.name)}.</p>
-          </div>
-          <span class="tag tag-neutral">${logItems.length} registros</span>
-        </div>
-        ${logItems.length
-          ? `<div class="activities-list">${logItems.map(a => activityCard(a)).join('')}</div>`
-          : `<div class="garden-log-empty">${icon('journal-richtext')}<div><strong>Aún no hay actividades en este huerto.</strong><span>Selecciona una planta del tablero para registrar su cuidado.</span></div></div>`}
-      </section>`;
-  }
-
-  function activitiesPage() {
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-    const canValidateAny = a => (isAdmin || (a.crop.garden.community.ownerId === state.user?.id && a.volunteerId !== state.user?.id)) && a.status === 'PENDIENTE';
-    const pendingToReview = state.activities.filter(canValidateAny);
-
-    let list = state.activities;
-    if (state.activityTab === 'POR_VALIDAR') list = pendingToReview;
-    else if (state.activityTab === 'PENDIENTE') list = state.activities.filter(a => a.status === 'PENDIENTE');
-    else if (state.activityTab === 'APROBADA') list = state.activities.filter(a => a.status === 'APROBADA');
-    else if (state.activityTab === 'RECHAZADA') list = state.activities.filter(a => a.status === 'RECHAZADA');
-
-    const isValidationView = state.activityTab === 'POR_VALIDAR';
-
-    return `
-      ${pageHead('El ciclo', 'Bitácora agrícola y validaciones', 'Línea temporal de labores reales en campo con respaldo fotográfico y bandeja de revisión.')}
-      <div class="dashboard-hero" style="min-height:auto;padding:20px 24px;margin-bottom:18px">
-        <div>
-          <p class="kicker mb-1">Orientación lunar andina</p>
-          <h2 class="mb-1" style="font-size:22px">${e(state.moon?.name || 'Reloj lunar')} · ${e(state.moon?.subtitle || '')}</h2>
-          <p class="mb-0">${e(state.moon?.advice || '')} · Las labores alineadas con la fase lunar reciben bonificación ×1.25.</p>
-        </div>
-        ${icon('moon-stars', 'fs-1 opacity-50')}
-      </div>
-      <div class="d-flex flex-wrap gap-2 mb-4">
-        ${[
-          ['TODAS', `Todas (${state.activities.length})`],
-          ['POR_VALIDAR', `Bandeja de validación (${pendingToReview.length})`],
-          ['PENDIENTE', 'Pendientes'],
-          ['APROBADA', 'Aprobadas'],
-          ['RECHAZADA', 'Rechazadas']
-        ].map(([k, lbl]) => `<button type="button" class="btn btn-sm ${state.activityTab === k ? 'btn-success' : 'btn-outline-secondary'}" data-action="activity-tab" data-tab="${k}">${e(lbl)}</button>`).join('')}
-      </div>
-      ${list.length
-        ? (isValidationView
-          ? `<div class="kp-validation-list">${list.map(a => activityCard(a, true)).join('')}</div>`
-          : `<div class="kp-timeline">${list.map(a => activityCard(a, false)).join('')}</div>`)
-        : empty('journal-richtext', 'Sin registros en esta vista', 'Abre un huerto, selecciona un cultivo y registra una labor agrícola con fotografía.', `<button type="button" class="btn-forest" data-nav="huertos">Ir a mis huertos ${icon('arrow-right')}</button>`)}
-    `;
-  }
-
-  function activityCard(a, isValidationMode = false) {
-    const isGlobalAdmin = state.user?.role === 'ADMINISTRADOR';
-    const isCommunityOwner = state.user?.id === a.crop.garden.community.ownerId || state.user?.id === a.crop.garden.community.leaderId;
-    const isSelf = a.volunteerId === state.user?.id;
-    const allowReview = (isGlobalAdmin || (isCommunityOwner && !isSelf)) && a.status === 'PENDIENTE';
-    const allowEdit = isSelf && a.status === 'PENDIENTE';
-    const photoSrc = `/uploads/${e(a.imageName)}`;
-    const taskTitle = `${TASK_LABELS[a.task] || cap(a.task)} · ${a.crop.plant.commonName}`;
-
-    if (isValidationMode) {
-      return `
-        <article class="kp-validation-tray">
-          <button type="button" class="kp-validation-photo-btn" data-action="photo-zoom" data-src="${photoSrc}" data-title="${e(taskTitle)}" data-caption="${e(a.note)}" title="Ampliar fotografía">
-            <img src="${photoSrc}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="Evidencia de ${e(taskTitle)}" loading="lazy">
-            <span>${icon('zoom-in')} Ampliar</span>
-          </button>
-          <div class="kp-validation-body">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-              <div>
-                <div class="d-flex gap-2 flex-wrap mb-1">
-                  ${status(a.status)}
-                  ${a.lunarOptimal ? '<span class="tag tag-approved">Fase lunar ×1,25</span>' : ''}
-                  ${a.crop.cell ? `<span class="tag tag-neutral">Casilla ${e(a.crop.cell)}</span>` : ''}
-                </div>
-                <h3 class="card-title mb-1" style="font-size:18px">${e(taskTitle)}</h3>
-              </div>
-              <span class="tiny-note">${icon('calendar3')} ${shortDate(a.createdAt)}</span>
-            </div>
-            <p class="small mb-2">${e(a.note)}</p>
-            ${kvGrid([
-              ['Responsable', a.volunteer.name],
-              ['Huerto', a.crop.garden.name],
-              ['Comunidad', a.crop.garden.community?.name || 'Comunidad'],
-              ['Fase lunar', cap(a.phase)]
-            ])}
-          </div>
-          <div class="kp-validation-actions">
-            ${allowReview ? `
-              <button type="button" class="btn btn-success btn-sm" data-action="approve-activity" data-id="${e(a.id)}">${icon('check-lg')} Aprobar y acreditar</button>
-              <button type="button" class="btn btn-outline-danger btn-sm" data-action="reject-activity" data-id="${e(a.id)}">${icon('x-lg')} Rechazar con nota</button>
-            ` : '<span class="tiny-note">Revisión completada o bloqueada por autovalidación.</span>'}
-          </div>
-        </article>`;
-    }
-
-    const dotClass = a.status === 'APROBADA' ? 'approved' : a.status === 'RECHAZADA' ? 'rejected' : 'pending';
-    return `
-      <article class="kp-timeline-item">
-        <span class="kp-timeline-dot ${dotClass}" aria-hidden="true"></span>
-        <div class="kp-timeline-card">
-          <button type="button" class="kp-timeline-thumb" data-action="photo-zoom" data-src="${photoSrc}" data-title="${e(taskTitle)}" data-caption="${e(a.note)}" title="Ampliar fotografía">
-            <img src="${photoSrc}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="Evidencia de ${e(a.task)}" loading="lazy">
-          </button>
-          <div class="activity-content">
-            <div class="d-flex gap-2 align-items-center flex-wrap mb-1">
-              ${status(a.status)}
-              ${a.lunarOptimal ? '<span class="tag tag-approved">Fase lunar ×1,25</span>' : ''}
-              ${a.crop.cell ? `<span class="tag tag-neutral">Casilla ${e(a.crop.cell)}</span>` : ''}
-              ${a.pointsAwarded ? `<span class="tag tag-approved">${icon('stars')} +${fmt(a.pointsAwarded)} pts</span>` : ''}
-            </div>
-            <h3>${e(taskTitle)}</h3>
-            <p>${e(a.note)}</p>
-            <div class="activity-meta">
-              <span>${icon('person')} ${e(a.volunteer.name)}</span>
-              <span>${icon('calendar3')} ${shortDate(a.createdAt)}</span>
-              <span>${icon('grid')} ${e(a.crop.garden.name)}</span>
-            </div>
-            ${a.reviewNote ? `<p class="mt-2 mb-0 small text-danger"><strong>Observación:</strong> ${e(a.reviewNote)}</p>` : ''}
-          </div>
-          <div class="activity-actions">
-            ${allowReview ? `
-              <button type="button" class="btn btn-sm btn-success" data-action="approve-activity" data-id="${e(a.id)}">${icon('check-lg')} Aprobar</button>
-              <button type="button" class="btn btn-sm btn-outline-danger" data-action="reject-activity" data-id="${e(a.id)}">${icon('x-lg')} Rechazar</button>
-            ` : ''}
-            ${allowEdit ? `
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-activity" data-id="${e(a.id)}" data-task="${e(a.task)}" data-note="${e(a.note)}">${icon('pencil')} Editar</button>
-            ` : ''}
-          </div>
-        </div>
-      </article>`;
-  }
-
-  function rankingResultsHtml() {
-    const all = state.rank || [];
-    const topScore = Math.max(...all.map(r => Number(r.score) || 0), 1);
-    const rq = (state.rankSearch || '').trim().toLowerCase();
-    const filtered = all.filter(r =>
-      (state.rankTypeFilter === 'TODAS' || r.type === state.rankTypeFilter) &&
-      (!rq || r.community.toLowerCase().includes(rq) || r.name.toLowerCase().includes(rq))
-    );
-    return rankingRows(filtered, topScore);
-  }
-
-  function rankingPage() {
-    return `
-      ${state.user
-        ? pageHead('La motivación', 'Ranking comunitario justo', 'Indicador proporcional que normaliza el puntaje real según los cultivos activos.')
-        : `<section class="public-content public-section">${pageHead('La motivación', 'Ranking comunitario justo', 'Clasificación pública basada exclusivamente en huertos activos y evidencias aprobadas.')}`
-      }
-      <div class="panel">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom">
-          <div>
-            <h2 class="mb-1" style="font-family:Georgia,serif;font-size:22px;color:var(--forest)">Clasificación de huertos activos</h2>
-            <p class="small text-muted mb-0">Fórmula: Puntos validados acumulados (bono lunar ×1.25 incluido) ÷ cultivos activos.</p>
-          </div>
-          <div class="d-flex flex-wrap gap-2 align-items-center">
-            <input type="search" id="rankSearchInput" class="form-control form-control-sm" placeholder="Buscar comunidad o huerto..." value="${e(state.rankSearch || '')}" style="width:210px">
-            <select id="rankTypeFilter" class="form-select form-select-sm" style="width:auto">
-              <option value="TODAS">Todos los tipos</option>
-              ${Object.entries(COMMUNITY_TYPE_LABELS).map(([k, lbl]) => `<option value="${k}" ${state.rankTypeFilter === k ? 'selected' : ''}>${e(lbl)}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        <div id="rankingResults">${rankingResultsHtml()}</div>
-      </div>
-      ${!state.user ? '</section>' : ''}`;
-  }
-
   function adminPage() {
     const users = state.adminUsers || [];
     const logs = state.auditLogs || [];
     const pendingGardens = (state.gardens || []).filter(g => g.status !== 'ACTIVO');
     const pendingActivities = (state.activities || []).filter(a => a.status === 'PENDIENTE');
+    const pendingProposals = state.adminPlantProposals || [];
+    const pendingReports = (state.adminForumReports || []).filter(r => r.status === 'PENDIENTE');
 
     return `
-      ${pageHead('Gobernanza', 'Panel de Administración', 'Validación de huertos, revisión de evidencias, control de usuarios y registro de auditoría.')}
+      ${pageHead('Gobernanza MSP', 'Panel de Administración', 'Validación de huertos, autorización de propuestas de plantas, moderación del foro, evidencias, usuarios y auditoría.')}
+
+      <!-- Propuestas Comunitarias de Plantas (MSP) -->
+      <div class="panel mb-5">
+        <div class="section-heading mt-0 mb-3">
+          <div>
+            <h2>${icon('flower2')} Propuestas comunitarias de plantas (MSP)</h2>
+            <p>Revisa las especies propuestas por la comunidad y autoriza su publicación en el Catálogo General o recházalas con motivo técnico.</p>
+          </div>
+          <span class="tag tag-pending">${pendingProposals.length} pendientes</span>
+        </div>
+        ${pendingProposals.length ? `
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 kp-responsive-table">
+              <thead><tr class="table-light"><th>Especie propuesta</th><th>Cualidad y ciclo</th><th>Propuesta por</th><th>Suelos</th><th>Acciones</th></tr></thead>
+              <tbody>
+                ${pendingProposals.map(p => `
+                  <tr>
+                    <td data-label="Especie">
+                      <strong>${e(p.commonName)}</strong>
+                      <div class="small fst-italic text-muted">${e(p.scientific)}</div>
+                      ${p.uses ? `<div class="tiny-note text-muted text-break">${e(p.uses.slice(0, 140))}</div>` : ''}
+                    </td>
+                    <td data-label="Cualidad">
+                      <span class="tag ${p.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${p.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca'}</span>
+                      <div class="tiny-note mt-1">Ciclo ${e(cap(p.cycle))}${p.cycleMonths ? ` (${e(p.cycleMonths)} m)` : ''}</div>
+                    </td>
+                    <td data-label="Propuesta por"><div><strong>${e(p.proposedBy?.name || 'Comunidad')}</strong><div class="tiny-note">${e(p.proposedBy?.email || '')}</div></div></td>
+                    <td data-label="Suelos"><small>${e((p.soils || []).map(s => cap(s.soil)).join(', ') || 'General')}</small></td>
+                    <td data-label="Acciones">
+                      <div class="d-flex flex-wrap gap-1 justify-content-end">
+                        <button type="button" class="btn btn-sm btn-success" data-action="approve-plant-proposal" data-id="${e(p.id)}">${icon('check-lg')} Autorizar y publicar</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-action="reject-plant-proposal" data-id="${e(p.id)}">${icon('x-lg')} Rechazar</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '<div class="p-3 bg-light rounded-3 text-muted small">No hay propuestas comunitarias de plantas pendientes de autorización.</div>'}
+      </div>
+
+      <!-- Moderación del Foro -->
+      <div class="panel mb-5">
+        <div class="section-heading mt-0 mb-3">
+          <div>
+            <h2>${icon('flag')} Moderación del foro «La Asamblea»</h2>
+            <p>Atiende los reportes ciudadanos ocultando, cerrando hilos, eliminando contenido o descartando reportes con registro en auditoría.</p>
+          </div>
+          <span class="tag ${pendingReports.length ? 'tag-pending' : 'tag-neutral'}">${pendingReports.length} pendientes</span>
+        </div>
+        ${moderationReportsHtml()}
+      </div>
 
       <!-- Validación de Huertos -->
       <div class="panel mb-5">
@@ -2084,247 +1286,6 @@
     `;
   }
 
-  // --- MISIONES Y RETOS (V2) ---
-  function challengesPage() {
-    const challenges = state.challenges || [];
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-
-    return `
-      <section class="section-heading">
-        <div>
-          <p class="kicker">Misiones comunitarias</p>
-          <h1>${icon('trophy')} Misiones y Retos Agroecológicos</h1>
-          <p class="mb-0">Cumple objetivos de siembra, cuidado y cosecha oportuna para avanzar de Aprendiz a Oficial y Maestro.</p>
-        </div>
-        ${isAdmin ? `<button type="button" class="btn btn-forest btn-sm" data-action="new-challenge">${icon('plus-lg')} Crear nuevo reto</button>` : ''}
-      </section>
-
-      <div class="row g-3 mt-2">
-        ${challenges.length ? challenges.map(c => {
-          const pct = Math.min(100, Math.round((c.progress / c.targetCount) * 100));
-          return `
-            <div class="col-md-6 col-lg-4">
-              <div class="card h-100 p-3 kp-challenge-card border rounded-3 shadow-sm d-flex flex-column justify-content-between">
-                <div>
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-forest">${e(c.category)}</span>
-                    <span class="badge bg-success-subtle text-success fw-bold">+${fmt(c.pointsReward)} pts</span>
-                  </div>
-                  <h3 class="card-title mb-1" style="font-size:16px">${e(c.title)}</h3>
-                  <p class="small text-muted mb-3">${e(c.description)}</p>
-                </div>
-                <div>
-                  <div class="d-flex justify-content-between align-items-center small mb-1">
-                    <span>Progreso: <strong>${c.progress} / ${c.targetCount}</strong></span>
-                    <span class="fw-bold">${pct}%</span>
-                  </div>
-                  <div class="progress mb-3" style="height:8px">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: ${pct}%" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"></div>
-                  </div>
-                  ${c.rewardClaimed ? `
-                    <div class="p-2 text-center rounded bg-success-subtle text-success small fw-medium">
-                      ${icon('check-circle-fill')} Recompensa acreditada
-                    </div>
-                  ` : c.completed ? `
-                    <button type="button" class="btn btn-success btn-sm w-100 fw-bold" data-action="claim-challenge" data-id="${e(c.id)}">
-                      ${icon('gift')} Reclamar ${fmt(c.pointsReward)} puntos
-                    </button>
-                  ` : `
-                    <div class="p-2 text-center rounded bg-light border text-muted small">
-                      ${icon('hourglass-split')} En curso
-                    </div>
-                  `}
-                </div>
-              </div>
-            </div>`;
-        }).join('') : '<div class="col-12"><div class="p-5 text-center text-muted bg-paper border rounded-3">No hay retos activos en este momento.</div></div>'}
-      </div>
-    `;
-  }
-
-  // --- FORO COMUNITARIO / LA ASAMBLEA (V2) ---
-  function forumPage() {
-    const cats = state.forumCategories || [];
-    const posts = state.forumPosts || [];
-    const activeCat = state.forumCategoryFilter || 'TODAS';
-
-    const filtered = activeCat === 'TODAS' ? posts : posts.filter(p => p.categoryId === activeCat || p.category?.slug === activeCat);
-
-    return `
-      <section class="section-heading">
-        <div>
-          <p class="kicker">Espacio comunitario de consulta</p>
-          <h1>${icon('chat-dots')} La Asamblea Comunitaria</h1>
-          <p class="mb-0">Comparte conocimientos, plantea dudas sobre cultivos andinos y dialoga con la comunidad.</p>
-        </div>
-        <button type="button" class="btn btn-forest btn-sm" data-action="new-forum-post">${icon('pencil-square')} Nueva publicación</button>
-      </section>
-
-      <!-- Barra de categorías -->
-      <div class="d-flex gap-2 flex-wrap mt-3 mb-3 pb-2 border-bottom">
-        <button type="button" class="btn btn-sm ${activeCat === 'TODAS' ? 'btn-forest' : 'btn-outline-forest'}" data-action="filter-forum-cat" data-cat="TODAS">Todas</button>
-        ${cats.map(c => `
-          <button type="button" class="btn btn-sm ${activeCat === c.id || activeCat === c.slug ? 'btn-forest' : 'btn-outline-forest'}" data-action="filter-forum-cat" data-cat="${e(c.id)}">
-            ${c.icon ? icon(c.icon) + ' ' : ''}${e(c.name)} (${c._count?.posts || 0})
-          </button>
-        `).join('')}
-      </div>
-
-      <!-- Listado de publicaciones -->
-      <div class="d-grid gap-3">
-        ${filtered.length ? filtered.map(p => `
-          <div class="card p-3 border rounded-3 kp-forum-card" style="cursor:pointer" data-action="view-forum-post" data-id="${e(p.id)}">
-            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2">
-              <div class="d-flex align-items-center gap-2">
-                <span class="avatar-circle" style="width:32px;height:32px;font-size:12px">${e(initial(p.author.name))}</span>
-                <div>
-                  <strong class="d-block" style="font-size:13.5px">${e(p.author.name)}</strong>
-                  <span class="tiny-note text-muted">${e(LEVELS[p.author.level] || p.author.level)} · ${shortDate(p.createdAt)}</span>
-                </div>
-              </div>
-              <span class="badge bg-forest">${e(p.category.name)}</span>
-            </div>
-            <h3 class="card-title mb-1" style="font-size:16px">${e(p.title)}</h3>
-            <p class="small text-muted mb-2 text-break" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${e(p.content)}</p>
-            <div class="d-flex justify-content-between align-items-center tiny-note text-muted pt-2 border-top">
-              <span>${icon('chat-left-text')} ${p._count?.comments || 0} comentarios</span>
-              <span>${icon('eye')} ${p.views || 0} vistas</span>
-            </div>
-          </div>
-        `).join('') : '<div class="p-5 text-center text-muted bg-paper border rounded-3">No hay publicaciones en esta categoría aún. Sé el primero en iniciar la conversación.</div>'}
-      </div>
-    `;
-  }
-
-  // --- BODEGA COMUNITARIA / EL RESGUARDO (V2) ---
-  function warehousePage() {
-    const cid = state.warehouseCommunityId;
-    const comm = (state.communities || []).find(c => c.id === cid) || (state.ownedCommunities || []).find(c => c.id === cid);
-    const items = state.warehouseItems || [];
-    const movements = state.warehouseMovements || [];
-    const batches = state.warehouseBatches || [];
-    const currentTab = state.warehouseTab || 'items';
-
-    return `
-      <section class="section-heading">
-        <div>
-          <p class="kicker">Gestión de insumos y postcosecha</p>
-          <h1>${icon('box-seam')} El Resguardo — Bodega Comunitaria</h1>
-          <p class="mb-0">${e(comm?.name || 'Comunidad')} · Trazabilidad de herramientas, semillas, abonos y secado postcosecha.</p>
-        </div>
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-forest btn-sm" data-action="new-drying-batch" data-cid="${e(cid)}">${icon('sun')} Nuevo lote de secado</button>
-          <button type="button" class="btn btn-forest btn-sm" data-action="new-warehouse-item" data-cid="${e(cid)}">${icon('plus-lg')} Nuevo insumo</button>
-        </div>
-      </section>
-
-      <!-- Pestañas de Bodega -->
-      <ul class="nav nav-pills mt-3 mb-3 gap-2">
-        <li class="nav-item">
-          <button type="button" class="btn btn-sm ${currentTab === 'items' ? 'btn-forest' : 'btn-outline-forest'}" data-action="switch-warehouse-tab" data-tab="items">${icon('boxes')} Insumos en stock (${items.length})</button>
-        </li>
-        <li class="nav-item">
-          <button type="button" class="btn btn-sm ${currentTab === 'batches' ? 'btn-forest' : 'btn-outline-forest'}" data-action="switch-warehouse-tab" data-tab="batches">${icon('thermometer-sun')} Lotes de secado (${batches.length})</button>
-        </li>
-        <li class="nav-item">
-          <button type="button" class="btn btn-sm ${currentTab === 'movements' ? 'btn-forest' : 'btn-outline-forest'}" data-action="switch-warehouse-tab" data-tab="movements">${icon('clock-history')} Movimientos auditados (${movements.length})</button>
-        </li>
-      </ul>
-
-      ${currentTab === 'items' ? `
-        <!-- Cuadrícula de Insumos -->
-        <div class="row g-3">
-          ${items.length ? items.map(it => {
-            const isLow = it.quantity <= it.minQuantity;
-            return `
-              <div class="col-md-6 col-lg-4">
-                <div class="card p-3 border rounded-3 h-100 d-flex flex-column justify-content-between kp-inventory-card">
-                  <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                      <span class="badge bg-forest">${e(INVENTORY_CATEGORIES[it.category] || it.category)}</span>
-                      ${isLow ? '<span class="badge bg-danger">Stock bajo</span>' : '<span class="badge bg-success">Abastecido</span>'}
-                    </div>
-                    <h3 class="card-title mb-1" style="font-size:16px">${e(it.name)}</h3>
-                    <div class="display-6 fw-bold text-forest mb-2" style="font-size:24px">${fmt(it.quantity)} <small class="text-muted fs-6">${e(it.unit)}</small></div>
-                    ${it.location ? `<div class="tiny-note text-muted mb-1">${icon('geo-alt')} Ubicación: ${e(it.location)}</div>` : ''}
-                    <div class="tiny-note text-muted">Mínimo de alerta: ${fmt(it.minQuantity)} ${e(it.unit)}</div>
-                    ${it.description ? `<p class="small text-muted mt-2 mb-0">${e(it.description)}</p>` : ''}
-                  </div>
-                  <div class="mt-3 pt-2 border-top text-end">
-                    <button type="button" class="btn btn-sm btn-outline-forest" data-action="open-item-movement" data-id="${e(it.id)}" data-name="${e(it.name)}" data-unit="${e(it.unit)}" data-qty="${it.quantity}">
-                      ${icon('arrow-left-right')} Registrar movimiento
-                    </button>
-                  </div>
-                </div>
-              </div>`;
-          }).join('') : '<div class="col-12"><div class="p-5 text-center text-muted bg-paper border rounded-3">Aún no hay insumos registrados en esta comunidad.</div></div>'}
-        </div>
-      ` : currentTab === 'batches' ? `
-        <!-- Lotes de Secado -->
-        <div class="row g-3">
-          ${batches.length ? batches.map(b => `
-            <div class="col-md-6 col-lg-4">
-              <div class="card p-3 border rounded-3 h-100 d-flex flex-column justify-content-between kp-drying-card">
-                <div>
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="badge bg-secondary font-monospace">${e(b.lotNumber)}</span>
-                    <span class="tag ${b.status === 'FINALIZADO' ? 'tag-approved' : b.status === 'DESCARTADO' ? 'tag-hot' : 'tag-neutral'}">${e(b.status)}</span>
-                  </div>
-                  <h3 class="card-title mb-1" style="font-size:16px">${e(b.plant.commonName)}</h3>
-                  <p class="small fst-italic text-muted mb-2">${e(b.plant.scientific)}</p>
-                  <div class="small mb-1">Cosecha: <strong>${shortDate(b.harvestDate)}</strong></div>
-                  <div class="small mb-1">Peso fresco inicial: <strong>${fmt(b.initialWeightGrams)} g</strong></div>
-                  ${b.dryWeightGrams ? `<div class="small mb-1 text-forest">Peso seco final: <strong>${fmt(b.dryWeightGrams)} g</strong></div>` : ''}
-                  <div class="tiny-note text-muted mt-2">Condiciones: ${e(b.conditions || 'Sombra y ventilación')}</div>
-                </div>
-                <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center gap-2">
-                  ${b.status === 'EN_SECADO' ? `
-                    <button type="button" class="btn btn-sm btn-outline-success" data-action="finish-drying-batch" data-id="${e(b.id)}">
-                      ${icon('check2-circle')} Finalizar secado
-                    </button>
-                  ` : '<span></span>'}
-                  <button type="button" class="btn btn-sm btn-forest" data-action="view-trace-label" data-id="${e(b.id)}" data-cid="${e(cid)}">
-                    ${icon('qr-code')} Etiqueta 100g
-                  </button>
-                </div>
-              </div>
-            </div>
-          `).join('') : '<div class="col-12"><div class="p-5 text-center text-muted bg-paper border rounded-3">No hay lotes de secado postcosecha registrados.</div></div>'}
-        </div>
-      ` : `
-        <!-- Tabla de Movimientos Auditados -->
-        <div class="table-responsive bg-paper rounded-3 border">
-          <table class="table table-sm table-striped align-middle mb-0 kp-responsive-table">
-            <thead>
-              <tr class="table-light">
-                <th>Fecha</th>
-                <th>Insumo</th>
-                <th>Tipo</th>
-                <th>Cantidad</th>
-                <th>Saldo final</th>
-                <th>Motivo / Labor</th>
-                <th>Responsable</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${movements.length ? movements.map(m => `
-                <tr>
-                  <td data-label="Fecha" class="text-nowrap">${shortDate(m.createdAt)}</td>
-                  <td data-label="Insumo"><strong>${e(m.item.name)}</strong></td>
-                  <td data-label="Tipo"><span class="badge ${m.type === 'ENTRADA' ? 'bg-success' : m.type === 'SALIDA' ? 'bg-warning text-dark' : 'bg-info text-dark'}">${e(m.type)}</span></td>
-                  <td data-label="Cantidad">${m.type === 'SALIDA' ? '-' : '+'}${fmt(m.quantity)} ${e(m.item.unit)}</td>
-                  <td data-label="Saldo final"><strong>${fmt(m.balanceAfter)} ${e(m.item.unit)}</strong></td>
-                  <td data-label="Motivo"><small>${e(m.reason)}</small></td>
-                  <td data-label="Responsable"><small>${e(m.responsibleUser.name)}</small></td>
-                </tr>
-              `).join('') : '<tr><td colspan="7" class="text-center p-4 text-muted">No se registran movimientos aún.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      `}
-    `;
-  }
-
   async function render() {
     const [fromHash, id] = (location.hash.replace(/^#/, '') || (state.user ? 'resumen' : 'inicio')).split('/');
     const valid = navItems().map(x => x[0]);
@@ -2333,6 +1294,8 @@
     state.screen = screen;
     state.gardenId = screen === 'huerto' ? id : null;
     state.warehouseCommunityId = screen === 'bodega' ? (id || state.warehouseCommunityId) : null;
+    if (screen !== 'asamblea') leaveForum();
+    if (screen !== 'plantas') leaveCatalog();
 
     if (!state.user && ['comunidades', 'huertos', 'actividades', 'resumen', 'administracion', 'retos', 'bodega'].includes(screen)) {
       location.hash = '#inicio';
@@ -2351,8 +1314,12 @@
       state.pendingInvitations = invData.invitations || [];
     }
 
-    if (['inicio', 'plantas', 'huerto', 'huertos'].includes(screen)) {
+    if (['inicio', 'huerto', 'huertos'].includes(screen)) {
       state.plants = (await request('/api/plantas?limit=200')).plants;
+    }
+    if (screen === 'plantas') {
+      const catalogLoad = await loadCatalog();
+      if (catalogLoad === null || state.screen !== 'plantas') return;
     }
     if (screen === 'inicio') {
       state.rank = (await request('/api/ranking')).ranking;
@@ -2374,13 +1341,18 @@
       state.sharedCommunities = c.shared || [];
       state.gardens = g.gardens || [];
     }
+    if (screen === 'mapa') {
+      await loadMapGardens();
+    }
     if (screen === 'huerto') {
-      const [detail, activities] = await Promise.all([
+      const [detail, activities, historyRes] = await Promise.all([
         request(`/api/huertos/${encodeURIComponent(id)}/virtual-grid`),
-        request(`/api/actividades?gardenId=${encodeURIComponent(id)}`).catch(() => ({ activities: [] }))
+        request(`/api/actividades?gardenId=${encodeURIComponent(id)}`).catch(() => ({ activities: [] })),
+        request(`/api/huertos/${encodeURIComponent(id)}/cultivos/historial`).catch(() => ({ crops: [] }))
       ]);
       state.gardenDetail = detail;
       state.gardenActivities = activities.activities || [];
+      state.gardenHistory = historyRes.crops || [];
       if (detail.canViewStats) {
         state.gardenStats = (await request(`/api/huertos/${encodeURIComponent(id)}/estadisticas`).catch(() => ({ stats: null }))).stats;
       } else {
@@ -2396,55 +1368,36 @@
       state.rank = (await request('/api/ranking')).ranking;
     }
     if (screen === 'administracion') {
-      const [u, l, g, a] = await Promise.all([
+      const [u, l, g, a, prop, rep] = await Promise.all([
         request('/api/admin/usuarios'),
         request('/api/admin/auditoria'),
         request('/api/huertos'),
-        request('/api/actividades?status=PENDIENTE')
+        request('/api/actividades?status=PENDIENTE'),
+        request('/api/admin/plantas/propuestas').catch(() => ({ plants: [] })),
+        request('/api/admin/foro/reportes').catch(() => ({ reports: [] }))
       ]);
       state.adminUsers = u.users;
       state.auditLogs = l.logs;
       state.gardens = g.gardens;
       state.activities = a.activities;
+      state.adminPlantProposals = prop.plants || [];
+      state.adminForumReports = rep.reports || [];
     }
     if (screen === 'retos') {
       const r = await request('/api/retos');
       state.challenges = r.challenges || [];
     }
     if (screen === 'asamblea') {
-      const [cats, p] = await Promise.all([
-        request('/api/foro/categorias'),
-        request('/api/foro/publicaciones')
-      ]);
-      state.forumCategories = cats.categories || [];
-      state.forumPosts = p.posts || [];
+      const forumLoad = await loadForum();
+      if (forumLoad === null || state.screen !== 'asamblea') return;
     }
     if (screen === 'bodega') {
-      const commRes = await request('/api/comunidades');
-      state.communities = commRes.communities || [];
-      state.ownedCommunities = commRes.owned || [];
-      state.sharedCommunities = commRes.shared || [];
-      const allComms = [...state.ownedCommunities, ...state.sharedCommunities, ...state.communities];
-      const targetCid = id || allComms[0]?.id;
-      state.warehouseCommunityId = targetCid;
-      if (targetCid) {
-        const [itemsRes, movsRes, secadosRes] = await Promise.all([
-          request(`/api/comunidades/${encodeURIComponent(targetCid)}/bodega/items`),
-          request(`/api/comunidades/${encodeURIComponent(targetCid)}/bodega/movimientos`),
-          request(`/api/comunidades/${encodeURIComponent(targetCid)}/bodega/secados`)
-        ]);
-        state.warehouseItems = itemsRes.items || [];
-        state.warehouseMovements = movsRes.movements || [];
-        state.warehouseBatches = secadosRes.batches || [];
-      } else {
-        state.warehouseItems = [];
-        state.warehouseMovements = [];
-        state.warehouseBatches = [];
-      }
+      await loadWarehouseData(id);
     }
 
     const content = {
       inicio: landing,
+      mapa: mapPage,
       resumen: dashboard,
       comunidades: communitiesPage,
       plantas: catalogPage,
@@ -2452,6 +1405,7 @@
       huerto: gardenPage,
       actividades: activitiesPage,
       ranking: rankingPage,
+      saberes: sourcesPage,
       administracion: adminPage,
       retos: challengesPage,
       asamblea: forumPage,
@@ -2465,16 +1419,19 @@
       resetScrollLocks();
       if (window.KawsapachaMotion) window.KawsapachaMotion.killTriggers();
       app.innerHTML = frame(content);
+      applyVisualPersonality(screen);
       const titleMap = {
         resumen: 'Resumen',
+        mapa: 'Mapa del Ecuador',
         comunidades: 'Comunidades',
         plantas: 'Catálogo botánico',
         huertos: 'Huertos',
         huerto: 'Huerto virtual',
         actividades: 'Bitácora',
         ranking: 'Ranking',
+        saberes: 'Saberes y fuentes',
         inicio: 'Tierra & Comunidad',
-        administracion: 'Administración',
+        administracion: 'Administración MSP',
         retos: 'Misiones y retos',
         asamblea: 'La Asamblea',
         bodega: 'El Resguardo'
@@ -2508,7 +1465,21 @@
 
   const appModalEl = $('#appModal');
   if (appModalEl) {
+    appModalEl.addEventListener('hide.bs.modal', () => {
+      if (document.activeElement && appModalEl.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      invalidateForumDetail();
+    });
     appModalEl.addEventListener('hidden.bs.modal', resetScrollLocks);
+  }
+  const legalModalEl = $('#legalDocModal');
+  if (legalModalEl) {
+    legalModalEl.addEventListener('hide.bs.modal', () => {
+      if (document.activeElement && legalModalEl.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+    });
   }
 
   function mostrarModal(title, html, opts = false) {
@@ -2532,6 +1503,11 @@
     bootstrap.Modal.getOrCreateInstance($('#appModal')).show();
   }
   const showModal = mostrarModal;
+
+  const { creditsModal, openLegalDocModal, sourcesPage } = createSourcesModule({ e, cap, icon, pageHead, showModal });
+  const { mapPage, loadMapGardens, setMapProvince, setMapSoil, clearMapFilters, selectMapGarden, closeMapPopup } = createMapEcuadorModule({
+    $, e, cap, icon, fmt, pageHead, status, empty, request
+  });
 
   function cerrarModal() {
     const el = $('#appModal');
@@ -2571,6 +1547,11 @@
       { size, subtitle, footerHtml: modalFooterBtns(formId, button) }
     );
   };
+
+  const { authModal, profileModal, registerUser, loginUser, logoutUser, updateProfile } = createAuthModule({
+    field, select, showModal, modalFooterBtns, form,
+    closeModal, go, render, toast, e, initial, fmt, icon, post
+  });
 
   function showSuccessCheck(message, callback) {
     closeModal();
@@ -2761,6 +1742,13 @@
   }
   const openWizardModal = abrirAsistentePorPasos;
 
+  const { catalogPage, loadCatalog, leaveCatalog, retryCatalog, plantDetailModal, plantModal,
+    proposePlantModal, submitPlantProposal, approvePlantProposal, openPlantProposalRejection, rejectPlantProposal,
+    clearPlantFilters, setPlantPage, updatePlantSearch, updatePlantFilters, submitPlant } = createCatalogModule({
+    e, cap, icon, pageHead, empty, kvGrid, field, select, form,
+    showModal, openWizardModal, closeModal, reviewModal, render, toast, request, post, $
+  });
+
   function confirmActionModal({ title, message, confirmLabel = 'Confirmar', onConfirm }) {
     showModal(
       title,
@@ -2792,75 +1780,48 @@
     }, 20);
   }
 
-  function authModal(mode) {
-    const reg = mode === 'register';
-    const formId = reg ? 'modalForm_register' : 'modalForm_login';
-    const content = `
-      <div class="d-flex gap-2 mb-3">
-        <button type="button" class="btn-auth-toggle ${reg ? '' : 'active'}" data-action="auth-login">Iniciar sesión</button>
-        <button type="button" class="btn-auth-toggle ${reg ? 'active' : ''}" data-action="auth-register">Crear cuenta</button>
-      </div>
-      <p class="modal-intro mb-3">${reg ? 'Toda cuenta inicia con rol Usuario y nivel Aprendiz.' : 'Accede al espacio de tu comunidad.'}</p>
-      <form id="${formId}" data-form="${reg ? 'register' : 'login'}">
-        <div class="d-grid gap-2">
-          ${reg ? `${field('Nombre completo', 'name', 'text', 'required autocomplete="name"')}` : ''}
-          ${field('Correo electrónico', 'email', 'email', 'required autocomplete="email"')}
-          ${field('Contraseña', 'password', 'password', `required minlength="${reg ? 8 : 1}" autocomplete="${reg ? 'new-password' : 'current-password'}"`)}
-          ${reg ? `
-            <div class="form-grid">
-              ${field('Fecha de nacimiento', 'birthDate', 'date', 'required')}
-              ${select('Género', 'gender', [['', 'Seleccionar'], ['FEMENINO', 'Femenino'], ['MASCULINO', 'Masculino'], ['OTRO', 'Otro'], ['PREFIERO_NO_DECIR', 'Prefiero no indicar']])}
-            </div>
-            ${field('Talentos o conocimientos ancestrales', 'talents', 'text', '')}
-          ` : ''}
-        </div>
-      </form>`;
-    showModal(
-      reg ? 'Crear una cuenta' : 'Bienvenido de nuevo',
-      content,
-      { size: reg ? 'md' : 'sm', footerHtml: modalFooterBtns(formId, reg ? 'Crear cuenta' : 'Ingresar') }
-    );
-  }
+  const { rankingRows, rankingResultsHtml, rankingPage, challengesPage,
+    talentsModal, talentsReviewModal, newChallengeModal, renderLevelProgress,
+    updateRankSearch, updateRankTypeFilter, deleteTalent, certifyTalent,
+    openTalentRejection, claimChallenge, declareTalent, rejectTalent, createChallenge } = createGamificationModule({
+    $, e, cap, icon, fmt, initial, empty, pageHead, field, select, form,
+    showModal, closeModal, reviewModal, render, toast, request, post, playAchievement
+  });
 
-  function profileModal() {
-    const u = state.user;
-    if (!u) return;
-    const birthStr = u.birthDate ? String(u.birthDate).slice(0, 10) : '';
-    form(
-      'profile',
-      `<div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3 bg-light">
-         <span class="avatar-circle" style="width:48px;height:48px;font-size:16px">${e(initial(u.name))}</span>
-         <div>
-           <strong>${e(u.name)}</strong>
-           <div class="small text-muted">${e(u.email)} · ${e(ROLES[u.role] || u.role)} · ${e(LEVELS[u.level] || u.level)} (${fmt(u.points)} pts)</div>
-         </div>
-       </div>
-       <div class="form-grid">
-         ${field('Nombre completo', 'name', 'text', `required value="${e(u.name)}"`)}
-         ${field('Fecha de nacimiento', 'birthDate', 'date', `value="${e(birthStr)}"`)}
-         ${select('Género', 'gender', [['', 'Seleccionar'], ['FEMENINO', 'Femenino'], ['MASCULINO', 'Masculino'], ['OTRO', 'Otro'], ['PREFIERO_NO_DECIR', 'Prefiero no indicar']], u.gender || '')}
-         ${field('Talentos o conocimientos', 'talents', 'text', `value="${e(u.talents || '')}"`)}
-       </div>
-       <div class="mt-3 p-3 rounded-3 bg-light border">
-         <h4 class="mb-1" style="font-size:14px">${icon('award')} Saberes tradicionales y certificación</h4>
-         <p class="tiny-note text-muted mb-2">Declara tus habilidades en cultivo, suelo y plantas medicinales para obtener acreditación comunitaria (+25 pts).</p>
-         <div class="d-flex gap-2 flex-wrap">
-           <button type="button" class="btn btn-outline-forest btn-sm" data-action="open-talents">${icon('award')} Mis saberes ancestrales</button>
-           ${(u.role === 'ADMINISTRADOR' || u.level === 'MAESTRO') ? `<button type="button" class="btn btn-outline-primary btn-sm" data-action="open-talents-review">${icon('check-circle')} Certificar talentos pendientes</button>` : ''}
-         </div>
-       </div>
-       <section class="form-section">
-         <h3>Cambiar contraseña (opcional)</h3>
-         <div class="form-grid">
-           ${field('Contraseña actual', 'currentPassword', 'password', 'autocomplete="current-password"')}
-           ${field('Nueva contraseña (mín. 8)', 'newPassword', 'password', 'minlength="8" autocomplete="new-password"')}
-         </div>
-       </section>`,
-      'Actualizar perfil',
-      true,
-      'Mi perfil'
-    );
-  }
+  const { forumPage, loadForum, leaveForum, invalidateForumDetail, forumPostModal,
+    forumPostDetailModal, setForumCategory, setForumSearch, clearForumFilters,
+    retryForumLoad, setForumTab, reportForumModal, submitForumReport,
+    moderateForumReportModal, submitForumModeration, moderationReportsHtml,
+    deleteForumPost, deleteForumComment, createForumPost, createForumComment } = createForumModule({
+    e, icon, initial, shortDate, field, select, form, showModal, closeModal,
+    toast, request, post
+  });
+
+  const { warehousePage, warehouseItemModal, warehouseMovementModal,
+    dryingBatchModal, finishDryingBatchModal, traceabilityLabelModal,
+    loadWarehouseData, switchWarehouseTab, updateWarehouseCategory,
+    updateWarehouseSearch, clearWarehouseFilters, createWarehouseItem,
+    createWarehouseMovement, createDryingBatch, finishDryingBatch } = createWarehouseModule({
+    $, e, icon, fmt, shortDate, field, select, form, showModal, closeModal,
+    render, toast, request, post
+  });
+
+  const { activitiesPage, activityCard, activityModal, editActivityModal,
+    setActivityTab, updateActivitySearch, updateActivityTaskFilter,
+    approveActivity, openActivityRejection, submitActivity,
+    editActivity, rejectActivity, updateTaskVisibility } = createActivitiesModule({
+    $, e, cap, icon, fmt, shortDate, status, kvGrid, pageHead, empty, select, form,
+    openWizardModal, closeModal, reviewModal, render, toast, request, post, playAchievement
+  });
+
+  const { gardenPage, cropModal, cropDetailModal, rotateCropModal, submitRotateCrop, refreshGardenGridMount,
+    setGridView, resetGridFilters, updateGridSearch, updateGridFilter,
+    setGardenTab, updateActiveCropsSearch,
+    deleteCrop, scrollGardenLog, submitCrop } = createVirtualGridModule({
+    $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select, form,
+    openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
+    activityCard, request, post, playAchievement
+  });
 
   function communityModal(id = null) {
     const existing = id ? (state.communities.find(x => x.id === id) || state.ownedCommunities.find(x => x.id === id)) : null;
@@ -3307,7 +2268,13 @@
             <div class="form-grid">
               ${select('Tipología del huerto', 'architecture', [['TIERRA', 'En tierra / surcos'], ['VERTICAL', 'Huerto vertical'], ['PISO', 'En recipientes / piso'], ['COLGANTE', 'Huerto colgante']], existing?.architecture || 'TIERRA')}
               ${select('Orientación solar', 'orientation', ['NORTE', 'SUR', 'ESTE', 'OESTE'], existing?.orientation || 'NORTE')}
-              ${select('Cerramiento protector', 'fence', [['SI', 'Sí cuenta con cerca'], ['NO', 'Sin cerramiento']], existing?.fence || 'NO')}
+              ${select('Cerramiento protector', 'fence', [
+                ['CERCA_VIVA', 'Cerca viva (seto vegetal)'],
+                ['MADERA', 'Cerca de madera'],
+                ['MALLA', 'Malla protectora'],
+                ['PIEDRA', 'Pircado de piedra'],
+                ['NINGUNA', 'Sin cerramiento']
+              ], existing?.fence === 'SI' ? 'MADERA' : existing?.fence === 'NO' ? 'NINGUNA' : (existing?.fence || 'CERCA_VIVA'))}
               ${select('Tipo de suelo', 'soil', SOILS, defaultSoil, 'gardenSoilSelect')}
               ${select('Sistema de riego', 'irrigation', [
                 ['RIO', 'Río (Superficial por gravedad o bombeo)'],
@@ -3486,380 +2453,6 @@
     });
   }
 
-  function cropModal(cell) {
-    const g = state.gardenDetail.garden;
-    if (!state.plants.length) {
-      toast('El catálogo aún no tiene plantas registradas.', false);
-      return;
-    }
-    const recommended = state.plants.filter(p => p.soils.some(s => s.soil === g.soil));
-    const rest = state.plants.filter(p => !recommended.some(r => r.id === p.id));
-    const orderedPlants = [...recommended, ...rest];
-    let plantaSeleccionada = orderedPlants[0];
-
-    const renderCompactPlant = (p) => {
-      if (!p) return '';
-      const thumb = plantThumb(p);
-      const isCompat = p.soils?.some(s => s.soil === g.soil);
-      return `
-        <div class="kp-selected-plant-thumb ${p.thermal === 'CALIENTE' ? 'hot' : ''}">
-          ${thumb ? `<img src="${e(thumb)}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="${e(p.commonName)}">` : icon('flower2')}
-        </div>
-        <div class="kp-selected-plant-info">
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <strong>${e(p.commonName)}</strong>
-            <span class="tag ${p.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${p.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca'}</span>
-            ${isCompat ? `<span class="tag tag-approved">Compatible con ${e(cap(g.soil))}</span>` : ''}
-          </div>
-          <div class="tiny-note fst-italic">${e(p.scientific)}</div>
-          <div class="tiny-note">${icon('layers')} Suelos: ${e(p.soils?.map(s => cap(s.soil)).join(', ') || 'General')}</div>
-        </div>`;
-    };
-
-    openWizardModal({
-      key: 'crop',
-      icon: 'flower1',
-      title: 'Asociar planta a casilla',
-      subtitle: `Casilla ${cell} · ${g.name}`,
-      submitLabel: 'Guardar cultivo',
-      extraHiddenHtml: `
-        <input type="hidden" name="gardenId" value="${e(g.id)}">
-        <input type="hidden" name="cell" value="${e(cell)}">
-        <input type="hidden" name="plantId" id="selectedCropPlantId" value="${e(plantaSeleccionada.id)}">`,
-      steps: [
-        {
-          stepId: 'select-plant',
-          title: 'Selección de especie botánica',
-          subtitle: 'Elige la planta del catálogo medicinal',
-          html: `
-            <div class="kp-parcel-context-bar mb-2">
-              <span>${icon('geo-alt')} Parcela <strong>${e(cell)}</strong></span>
-              <span>${icon('layers')} Suelo <strong>${e(cap(g.soil))}</strong></span>
-              <span>${e(g.name)}</span>
-            </div>
-
-            <div class="kp-selected-plant-strip mb-2" id="cropPlantPreview">
-              ${renderCompactPlant(selectedPlant)}
-            </div>
-
-            <div class="kp-plant-picker mb-2">
-              <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                <label class="field-label mb-0" for="cropPlantSearch">Especies disponibles (${orderedPlants.length})</label>
-                <input type="search" id="cropPlantSearch" class="form-control form-control-sm kp-picker-search" placeholder="Filtrar planta...">
-              </div>
-              <div class="kp-plant-picker-list" id="cropPlantPickerList" role="listbox" aria-label="Especies medicinales" style="max-height: 190px;">
-                ${orderedPlants.map((p, idx) => {
-                  const thumb = plantThumb(p);
-                  const compat = p.soils?.some(s => s.soil === g.soil);
-                  return `
-                    <button type="button" class="kp-picker-option ${idx === 0 ? 'selected' : ''}" data-pick-plant="${e(p.id)}" data-search-text="${e((p.commonName + ' ' + p.scientific + ' ' + (p.soils || []).map(s => s.soil).join(' ')).toLowerCase())}" role="option" aria-selected="${idx === 0 ? 'true' : 'false'}">
-                      <span class="kp-opt-thumb">${thumb ? `<img src="${e(thumb)}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="">` : icon('flower2')}</span>
-                      <span class="kp-opt-text">
-                        <strong>${e(p.commonName)}</strong>
-                        <small>${e(p.scientific)}</small>
-                      </span>
-                      <span class="kp-opt-badges">
-                        ${compat ? '<span class="tag tag-approved">Suelo OK</span>' : ''}
-                        <span class="parcel-thermal-dot ${p.thermal === 'CALIENTE' ? 'hot' : 'cold'}"></span>
-                      </span>
-                    </button>`;
-                }).join('')}
-              </div>
-            </div>`
-        },
-        {
-          stepId: 'technique',
-          title: 'Manejo agronómico y técnicas',
-          subtitle: 'Técnica de siembra y forma de propagación',
-          html: `
-            <div class="form-grid mb-3">
-              ${select('Técnica de siembra', 'technique', ['SURCOS', 'TERRAZAS', 'CAMELLONES', 'RECIPIENTES'])}
-              ${select('Forma de propagación', 'propagation', ['SEMILLAS', 'ESTACAS', 'ESQUEJES', 'PLANTULAS'])}
-            </div>
-            <div>
-              <label class="field-label" for="f_crop_notes">Notas de parcela (opcional)</label>
-              <input id="f_crop_notes" name="notes" type="text" class="form-control" maxlength="300" placeholder="Observaciones breves de siembra...">
-            </div>`
-        },
-        {
-          stepId: 'review',
-          title: 'Revisión y siembra',
-          subtitle: 'Confirma la asociación del cultivo',
-          html: `
-            <div class="p-3 bg-light border rounded-3 mb-3">
-              <h6 class="fw-bold mb-2 text-forest">${icon('flower2')} Resumen de siembra</h6>
-              <div class="d-grid gap-2 small">
-                <div class="d-flex justify-content-between"><span class="text-muted">Planta:</span> <strong id="w_crop_pname">—</strong></div>
-                <div class="d-flex justify-content-between"><span class="text-muted">Parcela:</span> <strong id="w_crop_cell">${e(cell)}</strong></div>
-                <div class="d-flex justify-content-between"><span class="text-muted">Técnica:</span> <span id="w_crop_tech">—</span></div>
-                <div class="d-flex justify-content-between"><span class="text-muted">Propagación:</span> <span id="w_crop_prop">—</span></div>
-              </div>
-            </div>
-            <div class="p-2 bg-paper border rounded-3 small">
-              <strong class="text-forest">${icon('moon-stars')} Calendario lunar:</strong>
-              <span>Siembra recomendada en luna creciente para potenciar el vigor y desarrollo vegetativo.</span>
-            </div>`,
-          onEnter: (stepEl, formEl) => {
-            const pId = formEl.querySelector('#selectedCropPlantId')?.value;
-            const p = state.plants.find(x => x.id === pId) || plantaSeleccionada;
-            const tech = formEl.querySelector('select[name="technique"]')?.value || '—';
-            const prop = formEl.querySelector('select[name="propagation"]')?.value || '—';
-            const pnEl = $('#w_crop_pname');
-            const ptEl = $('#w_crop_tech');
-            const ppEl = $('#w_crop_prop');
-            if (pnEl) pnEl.textContent = `${p.commonName} (${p.scientific})`;
-            if (ptEl) ptEl.textContent = cap(tech);
-            if (ppEl) ppEl.textContent = cap(prop);
-          }
-        }
-      ],
-      onInit: (modalEl, formEl) => {
-        const hiddenId = formEl.querySelector('#selectedCropPlantId');
-        const box = formEl.querySelector('#cropPlantPreview');
-        const list = formEl.querySelector('#cropPlantPickerList');
-        const searchInp = formEl.querySelector('#cropPlantSearch');
-
-        if (list && hiddenId && box) {
-          list.addEventListener('click', ev => {
-            const opt = ev.target.closest('[data-pick-plant]');
-            if (!opt) return;
-            const p = state.plants.find(x => x.id === opt.dataset.pickPlant);
-            if (!p) return;
-            plantaSeleccionada = p;
-            hiddenId.value = p.id;
-            list.querySelectorAll('.kp-picker-option').forEach(b => {
-              const active = b === opt;
-              b.classList.toggle('selected', active);
-              b.setAttribute('aria-selected', active ? 'true' : 'false');
-            });
-            box.innerHTML = renderCompactPlant(p);
-          });
-        }
-        if (searchInp && list) {
-          searchInp.addEventListener('input', () => {
-            const q = searchInp.value.trim().toLowerCase();
-            list.querySelectorAll('.kp-picker-option').forEach(opt => {
-              opt.hidden = Boolean(q && !opt.dataset.searchText.includes(q));
-            });
-          });
-        }
-      }
-    });
-  }
-
-  function cropDetailModal(id) {
-    const c = state.gardenDetail.garden.crops.find(x => x.id === id);
-    if (!c) return;
-    const g = state.gardenDetail.garden;
-    const { canRegisterActivity, canUploadEvidence, canManageCrops, isOwner } = state.gardenDetail;
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-    const canLog = isAdmin || isOwner || (canRegisterActivity && canUploadEvidence);
-    const canEditCrop = isAdmin || isOwner || canManageCrops;
-    const watering = c.activities?.find(a => a.task === 'RIEGO');
-    const approvedActivities = (c.activities || []).filter(a => a.status === 'APROBADA');
-    const allActivities = c.activities || [];
-
-    const footerActions = `
-      <div class="d-flex justify-content-between align-items-center w-100 gap-2 flex-wrap">
-        <div>
-          ${canEditCrop && approvedActivities.length === 0 ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete-crop" data-id="${e(c.id)}" data-gid="${e(c.gardenId)}">${icon('trash')} Liberar casilla</button>` : ''}
-        </div>
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>
-          ${canLog ? `<button type="button" class="btn btn-sm btn-success px-3" data-action="new-activity" data-id="${e(c.id)}">${icon('camera')} Registrar actividad</button>` : ''}
-        </div>
-      </div>`;
-
-    showModal(
-      c.plant.commonName,
-      `<!-- 1. HÉROE BOTÁNICO -->
-       <div class="plant-detail-hero ${c.plant.thermal === 'CALIENTE' ? 'hot' : ''}">
-         <div class="plant-detail-img-wrap">
-           ${c.plant.imageUrl ? `<img src="${e(c.plant.imageUrl)}" alt="${e(c.plant.commonName)}" style="cursor:pointer" data-action="photo-zoom" data-src="${e(c.plant.imageUrl)}" data-title="${e(c.plant.commonName)}">` : icon('flower2', 'fs-1')}
-         </div>
-         <div>
-           <div class="d-flex gap-2 flex-wrap mb-2">
-             <span class="tag tag-neutral fw-bold">Casilla ${e(c.cell)}</span>
-             <span class="tag ${c.plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${c.plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca / fría'}</span>
-             <span class="tag tag-approved">${e(STAGE_LABELS[c.stage] || cap(c.stage))}</span>
-           </div>
-           <h3 class="card-title mb-1">${e(c.plant.commonName)}</h3>
-           <p class="small fst-italic text-muted mb-0">${e(c.plant.scientific)}${c.plant.family ? ` · Familia ${e(c.plant.family)}` : ''}</p>
-         </div>
-       </div>
-
-       <!-- 2. INFORMACIÓN DE LA PARCELA -->
-       <div class="kp-detail-section mt-3">
-         <h3 class="kp-detail-heading">${icon('geo-alt')} Ubicación y contexto físico</h3>
-         ${kvGrid([
-           ['Huerto medicinal', g.name],
-           ['Ubicación comunitaria', `${g.parish}, ${g.province}`],
-           ['Suelo y arquitectura', `Suelo ${cap(g.soil)} · ${ARCH_LABELS[g.architecture] || cap(g.architecture)}`],
-           ['Orientación y cerramiento', `Orientación ${cap(g.orientation)} · Cerca: ${g.fence === 'SI' ? 'Sí' : 'No'}`]
-         ])}
-       </div>
-
-       <!-- 3. DATOS AGRÍCOLAS DEL CULTIVO -->
-       <div class="kp-detail-section mt-3">
-         <h3 class="kp-detail-heading">${icon('flower1')} Datos agronómicos</h3>
-         ${kvGrid([
-           ['Fecha de siembra', shortDate(c.createdAt)],
-           ['Técnica aplicada', cap(c.technique)],
-           ['Método de propagación', cap(c.propagation)],
-           ['Evidencias aprobadas', `${approvedActivities.length} de ${allActivities.length}`],
-           ...(c.notes ? [['Observaciones agronómicas', c.notes]] : [])
-         ])}
-       </div>
-
-       <!-- 4. SEGUIMIENTO HÍDRICO Y RIEGO -->
-       <div class="kp-detail-section mt-3 kp-hydric-section">
-         <h3 class="kp-detail-heading">${icon('droplet-fill')} Seguimiento hídrico y riego</h3>
-         <div class="kp-hydric-card p-3 rounded-3 border">
-           <div class="row g-2">
-             <div class="col-sm-6">
-               <span class="tiny-note text-muted d-block">Tipo de riego configurado</span>
-               <strong class="text-forest">${icon('water')} ${IRRIGATION_LABELS[g.irrigation] || g.irrigation || 'Goteo'}</strong>
-             </div>
-             <div class="col-sm-6">
-               <span class="tiny-note text-muted d-block">Último riego registrado</span>
-               <strong class="${watering ? 'text-forest' : 'text-muted'}">${watering ? shortDate(watering.createdAt) : 'Pendiente de primer riego'}</strong>
-             </div>
-             ${watering ? `
-               <div class="col-sm-6 mt-2">
-                 <span class="tiny-note text-muted d-block">Método aplicado</span>
-                 <span class="tag tag-neutral">${IRRIGATION_LABELS[watering.irrigationType] || watering.irrigationType || 'Goteo'}</span>
-               </div>
-               <div class="col-sm-6 mt-2">
-                 <span class="tiny-note text-muted d-block">Fase lunar / Responsable</span>
-                 <small>${watering.phase || 'Luna propicia'} · ${e(watering.volunteer?.name || 'Comunidad')}</small>
-               </div>
-               ${watering.note ? `<div class="col-12 mt-1"><small class="text-muted fst-italic">"${e(watering.note)}"</small></div>` : ''}
-             ` : ''}
-           </div>
-           ${canLog ? `
-             <div class="mt-3 pt-2 border-top text-end">
-               <button type="button" class="btn btn-sm btn-outline-forest" data-action="new-activity" data-id="${e(c.id)}" data-default-task="RIEGO">
-                 ${icon('droplet-half')} Registrar riego directo
-               </button>
-             </div>` : ''}
-         </div>
-       </div>
-
-       <!-- 5. HISTORIAL DE ACTIVIDADES Y EVIDENCIAS CON ZOOM -->
-       <div class="kp-detail-section mt-3">
-         <h3 class="kp-detail-heading">${icon('journal-bookmark')} Historial de labores y evidencias (${allActivities.length})</h3>
-         ${allActivities.length ? `
-           <div class="d-grid gap-2">
-             ${allActivities.slice(0, 6).map(a => `
-               <div class="approved-media p-2 border rounded-3 align-items-center">
-                 <button type="button" class="kp-validation-photo-btn kp-mini-photo" data-action="photo-zoom" data-src="/uploads/${e(a.imageName)}" data-title="${e(TASK_LABELS[a.task] || cap(a.task))} · ${e(c.cell)}" data-caption="${e(a.note || '')}" aria-label="Ampliar fotografía">
-                   <img src="/uploads/${e(a.imageName)}" alt="Evidencia de ${e(TASK_LABELS[a.task] || cap(a.task))}">
-                 </button>
-                 <div class="flex-grow-1 min-w-0">
-                   <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                     <strong style="font-size:12.5px">${e(TASK_LABELS[a.task] || cap(a.task))}</strong>
-                     ${status(a.status)}
-                   </div>
-                   <span class="tiny-note d-block">${shortDate(a.createdAt)}${a.volunteer ? ` · ${e(a.volunteer.name)}` : ''}</span>
-                   ${a.task === 'COSECHA' && (a.harvestPart || a.harvestQuantity) ? `<span class="badge bg-success-subtle text-success small d-inline-block my-1">${icon('basket')} Cosecha: ${e(a.harvestPart || '')}${a.harvestQuantity ? ` (${a.harvestQuantity} ${a.harvestUnit || 'g'})` : ''}</span>` : ''}
-                   ${a.task === 'RIEGO' && a.irrigationType ? `<span class="badge bg-info-subtle text-info small d-inline-block my-1">${icon('droplet')} ${IRRIGATION_LABELS[a.irrigationType] || a.irrigationType}</span>` : ''}
-                   ${a.note ? `<span class="tiny-note d-block text-break">${e(a.note)}</span>` : ''}
-                 </div>
-               </div>
-             `).join('')}
-           </div>
-         ` : '<p class="tiny-note mb-0">Aún no se registran labores en esta parcela. Registra la primera evidencia para acreditar su cuidado.</p>'}
-       </div>
-
-       ${(!canLog && canRegisterActivity) ? '<div class="kp-inline-notice mt-3">Tienes permiso para registrar actividades, pero requieres <strong>UPLOAD_EVIDENCE</strong> para adjuntar fotografía.</div>' : ''}`,
-      { size: 'lg', subtitle: `Parcela ${c.cell} · ${g.name}`, footerHtml: footerActions }
-    );
-  }
-
-  function plantDetailModal(id) {
-    const p = state.plants.find(x => x.id === id);
-    if (!p) return;
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-    const soilTags = p.soils?.length
-      ? p.soils.map(s => `<span class="tag tag-neutral">${e(cap(s.soil))}</span>`).join('')
-      : '<span class="tiny-note">Pendiente de definición agronómica.</span>';
-    const footerActions = `
-      <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>
-      ${isAdmin ? `<button type="button" class="btn btn-sm btn-success px-3" data-action="edit-plant" data-id="${e(p.id)}">${icon('pencil')} Editar ficha</button>` : ''}`;
-
-    showModal(
-      p.commonName,
-      `<div class="plant-detail-hero ${p.thermal === 'CALIENTE' ? 'hot' : ''}">
-         <div class="plant-detail-img-wrap">
-           ${p.imageUrl ? `<img src="${e(p.imageUrl)}" alt="${e(p.commonName)}">` : icon('flower2', 'fs-1')}
-         </div>
-         <div>
-           <div class="d-flex gap-2 flex-wrap mb-2">
-             <span class="tag ${p.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${p.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca / fría'}</span>
-             <span class="tag tag-neutral">Ciclo ${e(cap(p.cycle))}</span>
-             <span class="tag ${p.verified ? 'tag-approved' : 'tag-demo'}">${p.verified ? 'Validada' : 'Pendiente de validación'}</span>
-           </div>
-           <h3 class="card-title mb-1">${e(p.commonName)}</h3>
-           <p class="fst-italic text-muted mb-0">${e(p.scientific)}${p.family ? ` · Familia ${e(p.family)}` : ''}</p>
-         </div>
-       </div>
-
-       <div class="kp-detail-section">
-         <h3 class="kp-detail-heading">Características de cultivo</h3>
-         ${kvGrid([
-           ['Cualidad térmica', p.thermal === 'CALIENTE' ? 'Planta cálida' : 'Planta fresca / fría'],
-           ['Ciclo de desarrollo', cap(p.cycle)],
-           ['Piso altitudinal', `${p.minAltitude ?? 0} – ${p.maxAltitude ?? '?'} m s. n. m.`],
-           ['Estado editorial', p.verified ? 'Información botánica validada' : 'En revisión científica']
-         ])}
-       </div>
-
-       <div class="kp-detail-section mt-3">
-         <h3 class="kp-detail-heading">Compatibilidad de suelo</h3>
-         <div class="d-flex flex-wrap gap-2">${soilTags}</div>
-       </div>
-
-       <div class="kp-detail-section mt-3">
-         <h3 class="kp-detail-heading">Usos y precauciones</h3>
-         ${!p.verified ? '<p class="tiny-note mb-2">Los usos terapéuticos y dosis aún se encuentran en proceso de validación etnobotánica.</p>' : ''}
-         <div class="kp-two-col-info">
-           <div class="kp-info-box">
-             <small>Usos tradicionales</small>
-             <p class="mb-0">${e(p.uses || 'Información tradicional pendiente de registro.')}</p>
-           </div>
-           <div class="kp-info-box">
-             <small>Precauciones y contraindicaciones</small>
-             <p class="mb-0">${e(p.cautions || 'Consultar con especialista o maestro antes de uso terapéutico.')}</p>
-           </div>
-         </div>
-       </div>
-
-       <div class="kp-detail-section mt-3">
-         <h3 class="kp-detail-heading">${icon('basket')} Recolección y cosecha (Norma MSP 2017)</h3>
-         ${kvGrid([
-           ['Parte recolectada', p.harvestPart || 'Hojas y sumidades'],
-           ['Momento y etapa', p.harvestStage || 'Floración plena, en horas de la mañana'],
-           ['Condiciones climáticas', p.harvestConditions || 'Día seco, sin rocío ni lluvia'],
-           ['Técnica de recolección', p.harvestTechnique || 'Corte limpio sin desgarrar la planta'],
-           ['Conservación postcosecha', p.harvestConservation || 'Secado a la sombra en lugar ventilado'],
-           ['Precauciones de corte', p.harvestCautions || 'No recolectar en horas de alta radiación solar']
-         ])}
-       </div>
-
-       ${(p.botanicalNotes || p.imageAttribution || p.imageLicense) ? `
-         <div class="kp-detail-section mt-3">
-           <h3 class="kp-detail-heading">Información complementaria</h3>
-           ${p.botanicalNotes ? `<p class="small mb-2">${e(p.botanicalNotes)}</p>` : ''}
-           ${(p.imageAttribution || p.imageLicense) ? `
-             <div class="kp-credit-bar">
-               <strong>Crédito fotográfico:</strong> ${e(p.imageAttribution || 'Archivo Kawsapacha')} · Licencia: ${e(p.imageLicense || 'Uso educativo')}
-               ${p.imageSource ? ` · <a href="${e(p.imageSource)}" target="_blank" rel="noopener">Fuente original</a>` : ''}
-             </div>` : ''}
-         </div>` : ''}`,
-      { size: 'lg', subtitle: p.family ? `Familia ${p.family}` : 'Ficha botánica', footerHtml: footerActions }
-    );
-  }
-
   function communityDetailModal(id) {
     const allComms = [...(state.ownedCommunities || []), ...(state.sharedCommunities || []), ...(state.communities || [])];
     const c = allComms.find(x => x.id === id);
@@ -3956,774 +2549,6 @@
     );
   }
 
-  // --- MODALES V2: TALENTOS, RETOS, FORO Y BODEGA ---
-  async function talentsModal() {
-    const data = await request('/api/talentos/mis-talentos');
-    const talents = data.talents || [];
-
-    const listHtml = talents.length ? talents.map(t => `
-      <div class="card p-3 mb-2 kp-talent-card border rounded-3 bg-paper">
-        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-          <div>
-            <span class="badge bg-forest mb-1">${e(TALENT_CATEGORIES[t.category] || t.category)}</span>
-            <h4 class="mb-1" style="font-size:15px">${e(t.name)}</h4>
-          </div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="tag ${t.status === 'VALIDADO' ? 'tag-approved' : t.status === 'RECHAZADO' ? 'tag-hot' : 'tag-neutral'}">${e(TALENT_STATUS_LABELS[t.status] || t.status)}</span>
-            ${t.status === 'PENDIENTE' ? `<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" data-action="delete-talent" data-id="${e(t.id)}" title="Eliminar">${icon('trash')}</button>` : ''}
-          </div>
-        </div>
-        <p class="small text-muted mb-1">${e(t.description)}</p>
-        <div class="tiny-note text-muted"><strong>Trayectoria:</strong> ${e(t.experience)}</div>
-        ${t.evidenceUrl ? `<div class="tiny-note mt-1"><a href="${e(t.evidenceUrl)}" target="_blank" rel="noopener">${icon('link-45deg')} Enlace de evidencia / respaldo</a></div>` : ''}
-        ${t.reviewNote ? `<div class="p-2 rounded bg-light border mt-2 small"><strong>Observación de revisión:</strong> ${e(t.reviewNote)}</div>` : ''}
-      </div>
-    `).join('') : '<p class="text-muted small p-3 text-center bg-paper border rounded-3">Aún no has registrado saberes ancestrales.</p>';
-
-    const declareFormHtml = `
-      <form id="talentDeclareForm" class="mt-4 pt-3 border-top" data-form="declare-talent">
-        <h4 class="mb-2" style="font-size:16px">${icon('award')} Declarar nuevo saber o talento</h4>
-        <div class="mb-2">
-          ${field('Nombre del saber o talento', 'name', 'text', 'required maxlength="120" placeholder="Ej.: Propagación de plantas medicinales por esquejes"')}
-        </div>
-        <div class="mb-2">
-          ${select('Categoría del saber', 'category', Object.entries(TALENT_CATEGORIES))}
-        </div>
-        <div class="mb-2">
-          <label class="field-label" for="f_talent_desc">Descripción del saber y aplicación práctica</label>
-          <textarea id="f_talent_desc" name="description" class="form-control" rows="2" required maxlength="800" placeholder="Describe cómo aplicas este conocimiento tradicional..."></textarea>
-        </div>
-        <div class="mb-2">
-          ${field('Años de práctica o trayectoria', 'experience', 'text', 'required maxlength="500" placeholder="Ej.: 8 años cultivando plantas en huertos comunitarios"')}
-        </div>
-        <div class="mb-2">
-          ${field('Enlace de evidencia (opcional: fotos, certificados, videos)', 'evidenceUrl', 'url', 'maxlength="300" placeholder="https://..."')}
-        </div>
-        <div class="text-end mt-3">
-          <button type="submit" class="btn btn-sm btn-success px-3">${icon('check-circle')} Declarar saber para certificación</button>
-        </div>
-      </form>
-    `;
-
-    showModal(
-      'Mis saberes y talentos ancestrales',
-      `<div class="mb-3">
-         <p class="small text-muted mb-3">Registra tus conocimientos agroecológicos andinos. Los usuarios con nivel Maestro o Administradores evaluarán y certificarán tus saberes (+25 pts de sabiduría).</p>
-         ${listHtml}
-         ${declareFormHtml}
-       </div>`,
-      { size: 'lg', subtitle: 'Reconocimiento de sabiduría', footerHtml: '<button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>' }
-    );
-  }
-
-  async function talentsReviewModal() {
-    const data = await request('/api/talentos/pendientes');
-    const talents = data.talents || [];
-
-    const listHtml = talents.length ? talents.map(t => `
-      <div class="card p-3 mb-3 kp-talent-card border rounded-3 bg-paper">
-        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-          <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="avatar-circle" style="width:28px;height:28px;font-size:11px">${e(initial(t.user.name))}</span>
-              <strong>${e(t.user.name)}</strong>
-              <span class="tag tag-neutral">${e(LEVELS[t.user.level] || t.user.level)} (${fmt(t.user.points)} pts)</span>
-            </div>
-            <span class="badge bg-forest mb-1">${e(TALENT_CATEGORIES[t.category] || t.category)}</span>
-            <h4 class="mb-1" style="font-size:15px">${e(t.name)}</h4>
-          </div>
-          <span class="tag tag-neutral">En revisión</span>
-        </div>
-        <p class="small text-muted mb-1">${e(t.description)}</p>
-        <div class="tiny-note text-muted mb-2"><strong>Experiencia:</strong> ${e(t.experience)}</div>
-        ${t.evidenceUrl ? `<div class="tiny-note mb-2"><a href="${e(t.evidenceUrl)}" target="_blank" rel="noopener">${icon('link-45deg')} Ver respaldo</a></div>` : ''}
-        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-          <button type="button" class="btn btn-sm btn-outline-danger" data-action="reject-talent" data-id="${e(t.id)}">${icon('x-circle')} Rechazar</button>
-          <button type="button" class="btn btn-sm btn-success" data-action="certify-talent" data-id="${e(t.id)}">${icon('check-circle')} Certificar (+25 pts)</button>
-        </div>
-      </div>
-    `).join('') : '<p class="text-muted small p-4 text-center bg-paper border rounded-3">No hay talentos pendientes de certificación en este momento.</p>';
-
-    showModal(
-      'Bandeja de certificación de talentos',
-      `<p class="small text-muted mb-3">Como Administrador o Maestro, puedes certificar la trayectoria tradicional de los miembros de la comunidad.</p>
-       ${listHtml}`,
-      { size: 'lg', subtitle: 'Evaluación comunitaria', footerHtml: '<button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>' }
-    );
-  }
-
-  function newChallengeModal() {
-    form(
-      'new-challenge',
-      `<div class="mb-3">
-         ${field('Título del reto', 'title', 'text', 'required maxlength="120" placeholder="Ej.: Maestro del Riego"')}
-       </div>
-       <div class="mb-3">
-         <label class="field-label" for="f_ch_desc">Descripción del objetivo</label>
-         <textarea id="f_ch_desc" name="description" class="form-control" rows="2" required maxlength="500" placeholder="Explica qué debe cumplir el participante..."></textarea>
-       </div>
-       <div class="row g-2 mb-3">
-         <div class="col-6">
-           ${select('Categoría', 'category', ['ACTIVIDADES', 'RIEGO', 'COSECHA', 'CUIDADO', 'COMUNIDAD'])}
-         </div>
-         <div class="col-6">
-           ${select('Tipo de meta', 'targetType', [
-             ['ACTIVITIES_APPROVED', 'Labores aprobadas'],
-             ['CROPS_PLANTED', 'Cultivos sembrados'],
-             ['IRRIGATION_LOGGED', 'Riegos registrados'],
-             ['HARVEST_LOGGED', 'Cosechas registradas']
-           ])}
-         </div>
-       </div>
-       <div class="row g-2 mb-3">
-         <div class="col-6">
-           ${field('Meta (cantidad)', 'targetCount', 'number', 'min="1" max="1000" value="3" required')}
-         </div>
-         <div class="col-6">
-           ${field('Recompensa (puntos)', 'pointsReward', 'number', 'min="1" max="500" value="15" required')}
-         </div>
-       </div>`,
-      'Crear reto comunitario',
-      'md',
-      'Nuevo reto agroecológico'
-    );
-  }
-
-  function forumPostModal() {
-    const cats = state.forumCategories || [];
-    form(
-      'forum-post',
-      `<div class="mb-3">
-         ${field('Título de la publicación', 'title', 'text', 'required maxlength="150" placeholder="Ej.: Experiencia controlando pulgones con infusión de ruda"')}
-       </div>
-       <div class="mb-3">
-         ${select('Categoría de diálogo', 'categoryId', cats.map(c => [c.id, c.name]))}
-       </div>
-       <div class="mb-3">
-         <label class="field-label" for="f_post_content">Contenido</label>
-         <textarea id="f_post_content" name="content" class="form-control" rows="5" required maxlength="3000" placeholder="Comparte tu experiencia, observación o pregunta detallada..."></textarea>
-       </div>`,
-      'Publicar en la Asamblea',
-      'md',
-      'Nueva publicación comunitaria'
-    );
-  }
-
-  async function forumPostDetailModal(postId) {
-    const data = await request(`/api/foro/publicaciones/${encodeURIComponent(postId)}`);
-    const p = data.post;
-    const isAuthor = p.authorId === state.user?.id;
-    const isAdmin = state.user?.role === 'ADMINISTRADOR';
-
-    const commentsHtml = p.comments?.length ? p.comments.map(c => `
-      <div class="p-2 mb-2 rounded border bg-paper kp-comment-item">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <div class="d-flex align-items-center gap-2">
-            <span class="avatar-circle" style="width:24px;height:24px;font-size:10px">${e(initial(c.author.name))}</span>
-            <strong style="font-size:12px">${e(c.author.name)}</strong>
-            <span class="tiny-note text-muted">(${e(LEVELS[c.author.level] || c.author.level)})</span>
-          </div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="tiny-note text-muted">${shortDate(c.createdAt)}</span>
-            ${(c.authorId === state.user?.id || isAdmin) ? `<button type="button" class="btn btn-sm btn-link text-danger p-0" data-action="delete-forum-comment" data-id="${e(c.id)}" data-pid="${e(p.id)}" title="Eliminar">${icon('trash')}</button>` : ''}
-          </div>
-        </div>
-        <p class="small mb-0 text-break">${e(c.content)}</p>
-      </div>
-    `).join('') : '<p class="small text-muted text-center p-3">Aún no hay comentarios. Inicia el diálogo abajo.</p>';
-
-    const html = `
-      <div class="mb-3">
-        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-          <span class="badge bg-forest">${e(p.category.name)}</span>
-          <span class="tiny-note text-muted">${shortDate(p.createdAt)}</span>
-        </div>
-        <h3 class="mb-2" style="font-size:18px">${e(p.title)}</h3>
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="avatar-circle" style="width:28px;height:28px;font-size:11px">${e(initial(p.author.name))}</span>
-          <span class="small">Por <strong>${e(p.author.name)}</strong> · ${e(LEVELS[p.author.level] || p.author.level)}</span>
-        </div>
-        <div class="p-3 rounded bg-light border mb-4 text-break" style="font-size:14px;white-space:pre-wrap">${e(p.content)}</div>
-
-        <h4 class="mb-2" style="font-size:15px">${icon('chat-left-dots')} Respuestas y aportes (${p.comments?.length || 0})</h4>
-        <div class="mb-3">${commentsHtml}</div>
-
-        <form id="forumCommentForm" data-form="forum-comment" class="pt-2 border-top">
-          <input type="hidden" name="postId" value="${e(p.id)}">
-          <label class="field-label" for="f_comment_content">Tu aporte o respuesta</label>
-          <textarea id="f_comment_content" name="content" class="form-control mb-2" rows="2" required maxlength="1500" placeholder="Escribe un comentario constructivo..."></textarea>
-          <div class="text-end">
-            <button type="submit" class="btn btn-sm btn-forest">${icon('send')} Enviar comentario</button>
-          </div>
-        </form>
-      </div>
-    `;
-
-    const footerHtml = `
-      <div class="d-flex justify-content-between w-100 align-items-center">
-        <div>
-          ${(isAuthor || isAdmin) ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete-forum-post" data-id="${e(p.id)}">${icon('trash')} Eliminar publicación</button>` : ''}
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Cerrar</button>
-      </div>
-    `;
-
-    showModal(p.title, html, { size: 'lg', subtitle: 'La Asamblea Comunitaria', footerHtml });
-  }
-
-  function warehouseItemModal(cid) {
-    form(
-      'warehouse-item',
-      `<input type="hidden" name="communityId" value="${e(cid)}">
-       <div class="mb-3">
-         ${field('Nombre del insumo', 'name', 'text', 'required maxlength="120" placeholder="Ej.: Azadón andino, Semillas de Manzanilla, Compost maduro"')}
-       </div>
-       <div class="mb-3">
-         ${select('Categoría de insumo', 'category', Object.entries(INVENTORY_CATEGORIES))}
-       </div>
-       <div class="row g-2 mb-3">
-         <div class="col-6">
-           ${field('Cantidad inicial', 'quantity', 'number', 'min="0" step="0.1" value="0" required')}
-         </div>
-         <div class="col-6">
-           ${field('Unidad de medida', 'unit', 'text', 'required placeholder="Ej.: unidades, kg, sobres, litros"')}
-         </div>
-       </div>
-       <div class="mb-3">
-         ${field('Stock mínimo de alerta', 'minQuantity', 'number', 'min="0" step="0.1" value="5" required')}
-       </div>
-       <div class="mb-3">
-         ${field('Ubicación física en bodega', 'location', 'text', 'placeholder="Ej.: Estantería A, Gaveta 3"')}
-       </div>
-       <div class="mb-3">
-         <label class="field-label" for="f_item_desc">Descripción u origen</label>
-         <textarea id="f_item_desc" name="description" class="form-control" rows="2" maxlength="400" placeholder="Ej.: Donación comunitaria o producción local..."></textarea>
-       </div>`,
-      'Guardar insumo',
-      'md',
-      'Nuevo insumo en El Resguardo'
-    );
-  }
-
-  function warehouseMovementModal(itemId, itemName, unit, currentQty) {
-    const cid = state.warehouseCommunityId;
-    form(
-      'warehouse-movement',
-      `<input type="hidden" name="communityId" value="${e(cid)}">
-       <input type="hidden" name="itemId" value="${e(itemId)}">
-       <div class="p-2 mb-3 rounded bg-light border">
-         <span class="tiny-note text-muted d-block">Insumo</span>
-         <strong>${e(itemName)}</strong> · Stock disponible actual: <strong class="text-forest">${fmt(currentQty)} ${e(unit)}</strong>
-       </div>
-       <div class="mb-3">
-         ${select('Tipo de movimiento', 'type', [['ENTRADA', 'Entrada / Adquisición / Cosecha'], ['SALIDA', 'Salida / Uso en huerto / Distribución'], ['AJUSTE', 'Ajuste por conteo físico']], 'SALIDA')}
-       </div>
-       <div class="mb-3">
-         ${field(`Cantidad a registrar (${e(unit)})`, 'quantity', 'number', 'min="0.01" step="0.01" required')}
-       </div>
-       <div class="mb-3">
-         ${field('Motivo o labor asociada', 'reason', 'text', 'required maxlength="300" placeholder="Ej.: Aplicación en parcelas A1-A4 o siembra comunitaria"')}
-       </div>`,
-      'Registrar movimiento',
-      'md',
-      'Movimiento de inventario'
-    );
-  }
-
-  function dryingBatchModal(cid) {
-    form(
-      'drying-batch',
-      `<input type="hidden" name="communityId" value="${e(cid)}">
-       <div class="mb-3">
-         ${select('Especie botánica recolectada', 'plantId', state.plants.map(p => [p.id, `${p.commonName} (${p.scientific})`]))}
-       </div>
-       <div class="row g-2 mb-3">
-         <div class="col-6">
-           ${field('Fecha de recolección', 'harvestDate', 'date', `value="${new Date().toISOString().slice(0, 10)}" required`)}
-         </div>
-         <div class="col-6">
-           ${field('Peso fresco inicial (g)', 'initialWeightGrams', 'number', 'min="1" step="1" required placeholder="Ej.: 1200"')}
-         </div>
-       </div>
-       <div class="mb-3">
-         ${field('Condiciones de secado', 'conditions', 'text', 'value="Sombra, ventilación natural andina, 18-22°C" required')}
-       </div>
-       <div class="mb-3">
-         <label class="field-label" for="f_dry_notes">Notas del lote</label>
-         <textarea id="f_dry_notes" name="notes" class="form-control" rows="2" maxlength="400" placeholder="Ej.: Recolección matutina sin rocío, sumidades seleccionadas..."></textarea>
-       </div>`,
-      'Crear lote de secado',
-      'md',
-      'Registro de secado postcosecha'
-    );
-  }
-
-  function finishDryingBatchModal(id) {
-    form(
-      'finish-drying',
-      `<input type="hidden" name="id" value="${e(id)}">
-       <div class="mb-3">
-         ${field('Peso seco final obtenido (g)', 'dryWeightGrams', 'number', 'min="0.1" step="0.1" required placeholder="Ej.: 240.5"')}
-       </div>
-       <div class="mb-3">
-         <label class="field-label" for="f_finish_notes">Observaciones finales de calidad</label>
-         <textarea id="f_finish_notes" name="notes" class="form-control" rows="2" maxlength="400" placeholder="Ej.: Aroma intenso, coloración verde oliva óptima, listo para fraccionamiento en 100g."></textarea>
-       </div>`,
-      'Finalizar secado y archivar',
-      'sm',
-      'Finalizar proceso de secado'
-    );
-  }
-
-  async function traceabilityLabelModal(batchId, cid) {
-    const data = await request(`/api/comunidades/${encodeURIComponent(cid)}/bodega/secados/${encodeURIComponent(batchId)}/etiqueta`);
-    const l = data.label;
-
-    const html = `
-      <div class="kp-trace-label-100g p-4 border rounded-3 bg-white text-dark shadow-sm" style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #17281e;">
-        <div class="text-center border-bottom pb-2 mb-3">
-          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #2d5a3e; font-weight: bold;">Kawsapacha · Tierra & Comunidad</div>
-          <h2 style="font-size: 22px; margin: 4px 0 2px 0; color: #173d31;">${e(l.product)}</h2>
-          <div style="font-size: 13px; font-style: italic; color: #555;">${e(l.scientific)}</div>
-          <div style="font-size: 11px; color: #666; margin-top: 2px;">Parte: ${e(l.harvestPart)}</div>
-        </div>
-
-        <div class="row g-2 mb-3" style="font-size: 12px;">
-          <div class="col-6">
-            <span style="color:#777; display:block; font-size:10px; text-transform:uppercase;">Número de Lote</span>
-            <strong style="font-family:monospace; font-size:13px;">${e(l.lotNumber)}</strong>
-          </div>
-          <div class="col-6 text-end">
-            <span style="color:#777; display:block; font-size:10px; text-transform:uppercase;">Contenido Neto</span>
-            <strong style="font-size:15px; color:#173d31;">${e(l.netWeight)}</strong>
-          </div>
-          <div class="col-6">
-            <span style="color:#777; display:block; font-size:10px; text-transform:uppercase;">Fecha Cosecha</span>
-            <strong>${e(l.harvestDate)}</strong>
-          </div>
-          <div class="col-6 text-end">
-            <span style="color:#777; display:block; font-size:10px; text-transform:uppercase;">Envasado / Secado</span>
-            <strong>${e(l.packingDate)}</strong>
-          </div>
-          <div class="col-6">
-            <span style="color:#777; display:block; font-size:10px; text-transform:uppercase;">Consumo Preferente</span>
-            <strong>${e(l.expiryDate)}</strong>
-          </div>
-          <div class="col-6 text-end">
-            <span style="color:#777; display:block; font-size:10px; text-transform:uppercase;">Origen</span>
-            <strong>${e(l.parish)}, ${e(l.province)}</strong>
-          </div>
-        </div>
-
-        <div class="p-2 rounded bg-light border mb-3" style="font-size: 11px; line-height: 1.4;">
-          <strong>Conservación:</strong> ${e(l.conditions)}<br>
-          <strong>Comunidad custodia:</strong> ${e(l.communityName)}<br>
-          <strong>Responsable técnico:</strong> ${e(l.responsible)}
-        </div>
-
-        <div class="text-center pt-2 border-top" style="font-size: 10px; color: #666;">
-          <div>${e(l.standard)}</div>
-          <div style="font-family:monospace; font-size:9px; color:#999; margin-top:2px;">${e(l.qrPayload)}</div>
-        </div>
-      </div>
-    `;
-
-    showModal(
-      `Etiqueta de trazabilidad · ${l.product} 100g`,
-      html,
-      {
-        size: 'md',
-        subtitle: `Lote ${l.lotNumber}`,
-        footerHtml: `
-          <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cerrar</button>
-          <button type="button" class="btn btn-forest btn-sm px-3" data-action="print-label">${icon('printer')} Imprimir etiqueta</button>
-        `
-      }
-    );
-  }
-
-  function activityModal(cropId, defaultTask = null) {
-    const c = state.gardenDetail?.garden.crops.find(x => x.id === cropId);
-    const gardenIrrigation = state.gardenDetail?.garden.irrigation || 'GOTEO';
-    const initTask = defaultTask || 'RIEGO';
-
-    openWizardModal({
-      key: 'activity',
-      icon: 'droplet',
-      title: 'Registrar labor agrícola',
-      subtitle: `${c?.plant.commonName || 'Cultivo'} · Casilla ${c?.cell || ''}`,
-      submitLabel: 'Enviar evidencia',
-      extraHiddenHtml: `<input type="hidden" name="cropId" value="${e(cropId)}">`,
-      steps: [
-        {
-          stepId: 'task-select',
-          title: 'Labor agrícola y parámetros',
-          subtitle: 'Tipo de labor y especificaciones agronómicas',
-          html: `
-            <div class="kp-parcel-context-bar mb-3">
-              <span>${icon('flower2')} <strong>${e(c?.plant.commonName || 'Cultivo')}</strong></span>
-              <span>${icon('geo-alt')} Casilla <strong>${e(c?.cell || '')}</strong></span>
-            </div>
-            <div class="d-grid gap-3">
-              ${select('Labor agrícola', 'task', ['PREPARACION', 'SIEMBRA', 'RIEGO', 'CUIDADO', 'COSECHA'], initTask)}
-
-              <div id="irrigationWrap" style="${initTask === 'RIEGO' ? '' : 'display:none'}">
-                ${select('Tipo de riego aplicado', 'irrigationType', [
-                  ['RIO', 'Río (Superficial por gravedad o bombeo)'],
-                  ['CANAL', 'Canal o acequia comunitaria'],
-                  ['GOTEO', 'Goteo (Localizado por mangueras)'],
-                  ['AGUA_POTABLE', 'Agua potable (Red pública o doméstica)'],
-                  ['MANUAL', 'Manual (Regadera)'],
-                  ['ASPERSION', 'Aspersión giratoria']
-                ], gardenIrrigation)}
-                <div class="tiny-note text-muted mt-1">${icon('info-circle')} El riego responde a la necesidad hídrica de la planta y la disponibilidad de agua en el huerto.</div>
-              </div>
-
-              <div id="harvestWrap" style="${initTask === 'COSECHA' ? '' : 'display:none'}">
-                <div class="mb-2">
-                  <label class="field-label" for="f_harvestPart">Parte recolectada</label>
-                  <input type="text" id="f_harvestPart" name="harvestPart" class="form-control" placeholder="Ej.: Hojas tiernas, sumidades floridas, raíz fresca" value="${e(c?.plant.harvestPart || '')}">
-                </div>
-                <div class="row g-2">
-                  <div class="col-7">
-                    <label class="field-label" for="f_harvestQuantity">Cantidad recolectada</label>
-                    <input type="number" id="f_harvestQuantity" name="harvestQuantity" class="form-control" step="0.1" min="0.1" placeholder="Ej.: 250">
-                  </div>
-                  <div class="col-5">
-                    ${select('Unidad', 'harvestUnit', [['g', 'Gramos (g)'], ['kg', 'Kilogramos (kg)'], ['lb', 'Libras (lb)'], ['atados', 'Atados'], ['unidades', 'Unidades']], 'g')}
-                  </div>
-                </div>
-                <div class="p-2 rounded-3 bg-light border small mt-2">
-                  <strong class="text-forest">${icon('moon-stars')} Consejo lunar MSP 2017:</strong>
-                  <span>Partes aéreas en luna creciente/llena; raíces y semillas en luna menguante.</span>
-                </div>
-              </div>
-            </div>`
-        },
-        {
-          stepId: 'notes',
-          title: 'Bitácora y observaciones',
-          subtitle: 'Describe detalladamente la labor realizada',
-          html: `
-            <div class="mb-3">
-              <label class="field-label" for="activityNote">Descripción de la labor (requerido)</label>
-              <textarea id="activityNote" class="form-control" name="note" rows="4" required maxlength="600" placeholder="Ej.: Riego matutino por goteo o deshierbe cuidadoso de malezas alrededor de la raíz..."></textarea>
-            </div>
-            <div class="p-2 bg-paper border rounded-3 small text-muted">
-              ${icon('info-circle')} Especifica herramientas empleadas, estado del follaje o condiciones climáticas del momento.
-            </div>`
-        },
-        {
-          stepId: 'photo',
-          title: 'Evidencia fotográfica y envío',
-          subtitle: 'Adjunta una fotografía real de la labor',
-          html: `
-            <div class="mb-3">
-              <label class="field-label" for="activityPhoto">Fotografía real de evidencia (JPG/PNG, máx. 5 MB)</label>
-              <input class="form-control" id="activityPhoto" name="photo" type="file" accept="image/png,image/jpeg" capture="environment" required>
-              <div id="activityPhotoPreview" class="mt-2 d-none text-center p-2 bg-light border rounded-3">
-                <img src="" alt="Vista previa de evidencia" class="modal-photo-preview border rounded-3" style="max-height: 190px; object-fit: contain;">
-              </div>
-            </div>
-            <div class="p-2 bg-light border rounded-3 small text-muted">
-              ${icon('shield-check')} La evidencia quedará en estado <strong>Pendiente</strong> hasta la certificación técnica de un administrador o maestro.
-            </div>`
-        }
-      ],
-      onInit: (modalEl, formEl) => {
-        const taskSelect = formEl.querySelector('#f_task');
-        if (taskSelect) {
-          taskSelect.addEventListener('change', () => {
-            const t = taskSelect.value;
-            const irr = formEl.querySelector('#irrigationWrap');
-            const har = formEl.querySelector('#harvestWrap');
-            if (irr) irr.style.display = t === 'RIEGO' ? '' : 'none';
-            if (har) har.style.display = t === 'COSECHA' ? '' : 'none';
-          });
-        }
-        const inp = formEl.querySelector('#activityPhoto');
-        const wrap = formEl.querySelector('#activityPhotoPreview');
-        const img = wrap?.querySelector('img');
-        if (inp && wrap && img) {
-          inp.addEventListener('change', () => {
-            const f = inp.files?.[0];
-            if (!f) {
-              wrap.classList.add('d-none');
-              return;
-            }
-            const url = window.URL?.createObjectURL(f);
-            if (url) {
-              img.src = url;
-              wrap.classList.remove('d-none');
-            }
-          });
-        }
-      }
-    });
-  }
-
-  function editActivityModal(id, task, note) {
-    form(
-      'edit-activity',
-      `<input type="hidden" name="id" value="${e(id)}">
-       <p class="modal-intro mb-3">Corrige los datos de tu actividad pendiente antes de ser revisada.</p>
-       <div class="d-grid gap-3">
-         ${select('Labor agrícola', 'task', ['PREPARACION', 'SIEMBRA', 'RIEGO', 'CUIDADO', 'COSECHA'], task)}
-         <div>
-           <label class="field-label" for="editActivityNote">Descripción de la labor</label>
-           <textarea id="editActivityNote" class="form-control" name="note" rows="3" required maxlength="600">${e(note)}</textarea>
-         </div>
-       </div>`,
-      'Guardar corrección',
-      'sm',
-      'Editar actividad pendiente'
-    );
-  }
-
-  function plantModal(id) {
-    const p = state.plants.find(x => x.id === id);
-    const editing = Boolean(p);
-    const initImg = p?.imageUrl || '';
-    const initThumb = p?.imageThumbUrl || initImg;
-
-    openWizardModal({
-      key: 'plant',
-      icon: 'flower2',
-      title: editing ? 'Editar ficha botánica' : 'Nueva planta del catálogo',
-      subtitle: p?.commonName || 'Registro de especie medicinal andina',
-      submitLabel: editing ? 'Guardar cambios' : 'Registrar planta',
-      extraHiddenHtml: `
-        <input type="hidden" name="id" value="${e(id || '')}">
-        <input type="hidden" name="imageThumbUrl" id="f_plant_imageThumbUrl" value="${e(p?.imageThumbUrl || '')}">`,
-      steps: [
-        {
-          stepId: 'taxonomy',
-          title: 'Identificación botánica',
-          subtitle: 'Taxonomía, nombres y cualidad térmica',
-          html: `
-            <div class="form-grid">
-              ${field('Nombre común', 'commonName', 'text', `required value="${e(p?.commonName || '')}"`)}
-              ${field('Nombre científico', 'scientific', 'text', `required value="${e(p?.scientific || '')}"`)}
-              ${field('Familia botánica', 'family', 'text', `value="${e(p?.family || '')}"`)}
-              ${select('Cualidad térmica', 'thermal', ['FRIA', 'CALIENTE'], p?.thermal || 'FRIA')}
-              ${select('Ciclo', 'cycle', ['CORTO', 'LARGO'], p?.cycle || 'CORTO')}
-              ${field('Altitud mínima (m)', 'minAltitude', 'number', `value="${e(p?.minAltitude ?? '')}"`)}
-              ${field('Altitud máxima (m)', 'maxAltitude', 'number', `value="${e(p?.maxAltitude ?? '')}"`)}
-            </div>
-            <div class="mt-3">
-              <label class="field-label">Suelos compatibles</label>
-              <div class="d-flex gap-3 flex-wrap">
-                ${SOILS.map(s => `<label class="form-check-label small"><input class="form-check-input me-1" type="checkbox" name="soils" value="${s}" ${p?.soils.some(x => x.soil === s) ? 'checked' : ''}> ${e(cap(s))}</label>`).join('')}
-              </div>
-            </div>`
-        },
-        {
-          stepId: 'uses-harvest',
-          title: 'Usos tradicionales y cosecha',
-          subtitle: 'Propiedades y Norma Técnica MSP 2017',
-          html: `
-            <div class="form-grid mb-2">
-              <div>
-                <label class="field-label">Usos medicinales tradicionales</label>
-                <textarea name="uses" class="form-control" rows="2" placeholder="Propiedades curativas andinas...">${e(p?.uses || '')}</textarea>
-              </div>
-              <div>
-                <label class="field-label">Precauciones y contraindicaciones</label>
-                <textarea name="cautions" class="form-control" rows="2" placeholder="Advertencias o restricciones de consumo...">${e(p?.cautions || '')}</textarea>
-              </div>
-            </div>
-            <div class="form-grid mb-2">
-              ${field('Parte recolectada (MSP 2017)', 'harvestPart', 'text', `placeholder="Ej.: Lígulas y cabezuelas florales abiertas" value="${e(p?.harvestPart || '')}"`)}
-              ${field('Etapa / momento propicio', 'harvestStage', 'text', `placeholder="Ej.: Floración abierta temprana" value="${e(p?.harvestStage || '')}"`)}
-            </div>
-            <div>
-              <label class="field-label">Notas agrícolas y botánicas</label>
-              <textarea name="botanicalNotes" class="form-control" rows="2" placeholder="Observaciones de cultivo...">${e(p?.botanicalNotes || '')}</textarea>
-            </div>`
-        },
-        {
-          stepId: 'photo',
-          title: 'Fotografía botánica y verificación',
-          subtitle: 'Imagen real para identificación de la especie',
-          html: `
-            <div class="kp-dropzone mb-3" id="plantPhotoDropzone">
-              <input type="file" id="plantPhotoFileInput" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
-              <div class="kp-dropzone-preview" id="plantPhotoPreviewBox">
-                ${initThumb
-                  ? `<img src="${e(initThumb)}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="Vista previa">`
-                  : `<span class="kp-dropzone-empty-icon">${icon('cloud-arrow-up')}</span>`}
-              </div>
-              <div class="kp-dropzone-body">
-                <strong class="d-block small">Fotografía botánica real (JPG, PNG, WebP · máx. 6 MB)</strong>
-                <span class="tiny-note d-block mb-2" id="plantPhotoMeta">${initImg ? `Imagen activa: ${e(initImg)}` : 'Arrastra aquí tu fotografía o selecciónala desde tu equipo / cámara.'}</span>
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                  <button type="button" class="btn btn-sm btn-success" id="plantPhotoPickBtn">${icon('upload')} ${initImg ? 'Reemplazar imagen' : 'Seleccionar fotografía'}</button>
-                  <button type="button" class="btn btn-sm btn-outline-danger ${initImg ? '' : 'd-none'}" id="plantPhotoRemoveBtn">${icon('trash')} Quitar</button>
-                  <label class="form-check-label tiny-note ms-1">
-                    <input type="checkbox" class="form-check-input me-1" id="plantPhotoRemoveBg"> Suavizar fondo claro
-                  </label>
-                </div>
-                <div class="progress mt-2 d-none" id="plantUploadProgressWrap" style="height:7px">
-                  <div class="progress-bar bg-success" id="plantUploadProgressBar" role="progressbar" style="width:0%"></div>
-                </div>
-                <div class="small text-danger mt-1 d-none" id="plantUploadError"></div>
-              </div>
-            </div>
-
-            <div class="form-grid mb-2">
-              ${select('O elegir recorte local', 'localImagePreset', LOCAL_PLANT_ASSETS, isLocalCutout(initImg) ? initImg : '', 'localPlantAssetSelect')}
-              ${field('Ruta /uploads/..., /assets/... o URL', 'imageUrl', 'text', `value="${e(initImg)}"`)}
-            </div>
-            <div class="form-grid mb-2">
-              ${field('Autor de la fotografía', 'imageAttribution', 'text', `value="${e(p?.imageAttribution || '')}"`)}
-              ${field('Licencia de la imagen', 'imageLicense', 'text', `value="${e(p?.imageLicense || '')}"`)}
-            </div>
-            <div class="mt-2">
-              <label class="form-check-label">
-                <input type="checkbox" class="form-check-input me-1" name="verified" ${p?.verified ? 'checked' : ''}> Marcar ficha como validada oficialmente
-              </label>
-            </div>`
-        }
-      ],
-      onInit: (modalEl, formEl) => {
-        const preset = formEl.querySelector('#localPlantAssetSelect');
-        const urlInput = formEl.querySelector('#f_imageUrl');
-        const thumbInput = formEl.querySelector('#f_plant_imageThumbUrl');
-        const dropzone = formEl.querySelector('#plantPhotoDropzone');
-        const fileInput = formEl.querySelector('#plantPhotoFileInput');
-        const pickBtn = formEl.querySelector('#plantPhotoPickBtn');
-        const removeBtn = formEl.querySelector('#plantPhotoRemoveBtn');
-        const previewBox = formEl.querySelector('#plantPhotoPreviewBox');
-        const metaEl = formEl.querySelector('#plantPhotoMeta');
-        const progWrap = formEl.querySelector('#plantUploadProgressWrap');
-        const progBar = formEl.querySelector('#plantUploadProgressBar');
-        const errEl = formEl.querySelector('#plantUploadError');
-        const removeBgChk = formEl.querySelector('#plantPhotoRemoveBg');
-
-        const setPreview = (src, labelText) => {
-          if (!previewBox) return;
-          previewBox.innerHTML = src
-            ? `<img src="${e(src)}" data-fallback-src="/assets/plants/planta-fallback.svg" alt="Vista previa">`
-            : `<span class="kp-dropzone-empty-icon">${icon('cloud-arrow-up')}</span>`;
-          if (metaEl && labelText) metaEl.textContent = labelText;
-          if (removeBtn) removeBtn.classList.toggle('d-none', !src);
-          if (pickBtn) pickBtn.innerHTML = `${icon('upload')} ${src ? 'Reemplazar imagen' : 'Seleccionar fotografía'}`;
-        };
-
-        const uploadPlantFile = (file) => {
-          if (!file) return;
-          if (errEl) errEl.classList.add('d-none');
-          if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-            if (errEl) {
-              errEl.textContent = 'Formato no válido. Usa JPG, PNG o WebP.';
-              errEl.classList.remove('d-none');
-            }
-            return;
-          }
-          if (file.size > 6 * 1024 * 1024) {
-            if (errEl) {
-              errEl.textContent = 'La fotografía supera el límite de 6 MB.';
-              errEl.classList.remove('d-none');
-            }
-            return;
-          }
-
-          const localBlob = window.URL?.createObjectURL(file);
-          if (localBlob) setPreview(localBlob, `Subiendo ${file.name}...`);
-          if (progWrap && progBar) {
-            progWrap.classList.remove('d-none');
-            progBar.style.width = '8%';
-          }
-
-          const fd = new FormData();
-          fd.append('image', file);
-          if (removeBgChk?.checked) fd.append('removeLightBg', 'true');
-
-          const xhr = new XMLHttpRequest();
-          xhr.open('POST', '/api/plantas/imagen', true);
-          xhr.withCredentials = true;
-          xhr.upload.onprogress = (ev) => {
-            if (ev.lengthComputable && progBar) {
-              const pct = Math.max(10, Math.min(96, Math.round((ev.loaded / ev.total) * 100)));
-              progBar.style.width = `${pct}%`;
-            }
-          };
-          xhr.onload = () => {
-            if (localBlob) window.URL?.revokeObjectURL(localBlob);
-            if (progWrap) progWrap.classList.add('d-none');
-            let json = {};
-            try { json = JSON.parse(xhr.responseText); } catch {}
-            if (xhr.status >= 200 && xhr.status < 300 && json.imageUrl) {
-              if (urlInput) urlInput.value = json.imageUrl;
-              if (thumbInput) thumbInput.value = json.imageThumbUrl || json.imageUrl;
-              if (preset) preset.value = '';
-              setPreview(json.imageThumbUrl || json.imageUrl, `Lista: ${json.width}×${json.height}px (${Math.round((json.size || 0) / 1024)} KB)`);
-              toast('Fotografía botánica optimizada y guardada.');
-            } else {
-              setPreview(urlInput?.value || '', 'Error al subir fotografía.');
-              if (errEl) {
-                errEl.textContent = json.error || 'No se pudo procesar la fotografía en el servidor.';
-                errEl.classList.remove('d-none');
-              }
-            }
-          };
-          xhr.onerror = () => {
-            if (localBlob) window.URL?.revokeObjectURL(localBlob);
-            if (progWrap) progWrap.classList.add('d-none');
-            if (errEl) {
-              errEl.textContent = 'Error de conexión al subir la fotografía.';
-              errEl.classList.remove('d-none');
-            }
-          };
-          xhr.send(fd);
-        };
-
-        pickBtn?.addEventListener('click', () => fileInput?.click());
-        fileInput?.addEventListener('change', () => uploadPlantFile(fileInput.files?.[0]));
-        removeBtn?.addEventListener('click', () => {
-          if (urlInput) urlInput.value = '';
-          if (thumbInput) thumbInput.value = '';
-          if (preset) preset.value = '';
-          if (fileInput) fileInput.value = '';
-          setPreview('', 'Imagen retirada. Arrastra una fotografía o selecciona un archivo.');
-        });
-
-        if (dropzone) {
-          ['dragenter', 'dragover'].forEach(evt => {
-            dropzone.addEventListener(evt, ev => {
-              ev.preventDefault();
-              dropzone.classList.add('is-dragover');
-            });
-          });
-          ['dragleave', 'drop'].forEach(evt => {
-            dropzone.addEventListener(evt, ev => {
-              ev.preventDefault();
-              dropzone.classList.remove('is-dragover');
-            });
-          });
-          dropzone.addEventListener('drop', ev => {
-            const f = ev.dataTransfer?.files?.[0];
-            if (f) uploadPlantFile(f);
-          });
-        }
-
-        if (preset && urlInput) {
-          preset.addEventListener('change', () => {
-            if (preset.value) {
-              urlInput.value = preset.value;
-              if (thumbInput) thumbInput.value = '';
-              setPreview(preset.value, `Recurso seleccionado: ${preset.value}`);
-            }
-          });
-        }
-        urlInput?.addEventListener('change', () => {
-          if (thumbInput) thumbInput.value = '';
-          setPreview(urlInput.value.trim(), urlInput.value.trim() ? `Origen: ${urlInput.value.trim()}` : 'Sin imagen asignada.');
-        });
-      }
-    });
-  }
-
   function reviewModal(id, type) {
     form(
       type,
@@ -4735,30 +2560,11 @@
        </div>`,
       'Registrar observación',
       'sm',
-      type === 'observe-garden' ? 'Observar huerto' : 'Rechazar evidencia'
-    );
-  }
-
-  async function creditsModal() {
-    if (!state.attributions) {
-      state.attributions = await fetch('/assets/ATTRIBUTION.json').then(r => r.json()).catch(() => ({}));
-    }
-    const items = Object.entries(state.attributions || {});
-    showModal(
-      'Créditos y licencias de imágenes',
-      `<p class="modal-intro">Las fotografías botánicas de especies reales provienen de Wikimedia Commons bajo licencias libres (CC0, CC BY, CC BY-SA). Las imágenes de terreno y paisaje marcadas como generadas son representaciones visuales del sistema y nunca se usan como evidencia agrícola de usuarios.</p>
-       <div class="list-group">
-         ${items.map(([k, v]) => `
-           <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
-             <div>
-               <strong>${e(cap(k))}</strong> · <small class="text-muted">${e(v.wikimediaTitle)}</small>
-               <div class="small">Autor: <strong>${e(v.artist)}</strong> · Licencia: <span class="badge bg-success-subtle text-success">${e(v.license)}</span></div>
-             </div>
-             ${v.sourceUrl ? `<a class="btn btn-sm btn-outline-secondary" href="${e(v.sourceUrl)}" target="_blank" rel="noopener">Fuente</a>` : ''}
-           </div>
-         `).join('')}
-       </div>`,
-      true
+      type === 'observe-garden'
+        ? 'Observar huerto'
+        : type === 'reject-plant-proposal'
+          ? 'Rechazar propuesta de planta'
+          : 'Rechazar evidencia'
     );
   }
 
@@ -4779,6 +2585,9 @@
     const id = el.dataset.id;
 
     switch (type) {
+      case 'retry-load':
+        window.location.reload();
+        break;
       case 'toggle-menu':
         $('#sidebar')?.classList.toggle('open');
         $('#mobileBackdrop')?.classList.toggle('active');
@@ -4799,7 +2608,22 @@
         await creditsModal();
         break;
       case 'open-legal':
-        legalModal();
+        openLegalDocModal('terms');
+        break;
+      case 'open-legal-doc':
+        openLegalDocModal(el.dataset.doc || 'terms');
+        break;
+      case 'select-map-garden':
+        selectMapGarden(id);
+        break;
+      case 'close-map-popup':
+        closeMapPopup();
+        break;
+      case 'clear-map-filters':
+        await clearMapFilters();
+        break;
+      case 'retry-map':
+        await loadMapGardens();
         break;
       case 'auth-login':
         authModal('login');
@@ -4811,11 +2635,7 @@
         profileModal();
         break;
       case 'logout':
-        await post('/api/auth/logout', {});
-        state.user = null;
-        state.moon = null;
-        go('inicio');
-        toast('Sesión cerrada.');
+        await logoutUser();
         break;
       case 'new-community':
         communityModal();
@@ -4834,20 +2654,7 @@
         photoLightboxModal(el.dataset.src, el.dataset.title, el.dataset.caption);
         break;
       case 'clear-plant-filters':
-        state.search = '';
-        state.filter = 'TODAS';
-        state.soilFilter = 'TODAS';
-        state.cycleFilter = 'TODAS';
-        state.verifiedFilter = 'TODAS';
-        state.plantSort = 'name_asc';
-        state.plantPage = 1;
-        if ($('#searchPlants')) $('#searchPlants').value = '';
-        if ($('#thermalFilter')) $('#thermalFilter').value = 'TODAS';
-        if ($('#soilCatalogFilter')) $('#soilCatalogFilter').value = 'TODAS';
-        if ($('#cycleCatalogFilter')) $('#cycleCatalogFilter').value = 'TODAS';
-        if ($('#verifiedCatalogFilter')) $('#verifiedCatalogFilter').value = 'TODAS';
-        if ($('#sortPlants')) $('#sortPlants').value = 'name_asc';
-        if ($('#plantResults')) $('#plantResults').innerHTML = plantResults();
+        await clearPlantFilters();
         break;
       case 'invite-member':
         inviteModal(id);
@@ -4908,35 +2715,25 @@
         go('huerto', id);
         break;
       case 'grid-view':
-        state.gridFilter.view = el.dataset.view;
-        refreshGardenGridMount();
+        setGridView(el.dataset.view);
+        break;
+      case 'garden-tab':
+        setGardenTab(el.dataset.gardenTab);
         break;
       case 'reset-grid-filters':
-        state.gridFilter = { ...state.gridFilter, row: 'TODAS', col: 'TODAS', q: '', plant: 'TODAS', stage: 'TODAS', thermal: 'TODAS', occupancy: 'TODAS' };
-        if ($('#gridSearchInput')) $('#gridSearchInput').value = '';
-        $$('[data-grid-filter]').forEach(sel => {
-          if (sel.dataset.gridFilter !== 'zoom') sel.value = 'TODAS';
-        });
-        refreshGardenGridMount();
+        resetGridFilters();
         break;
       case 'new-crop':
         cropModal(el.dataset.cell);
         break;
       case 'delete-crop':
-        confirmActionModal({
-          title: 'Liberar casilla',
-          message: '¿Deseas retirar este cultivo y dejar libre la parcela? Solo está permitido cuando no existen evidencias aprobadas.',
-          confirmLabel: 'Liberar casilla',
-          onConfirm: async () => {
-            await request(`/api/huertos/${encodeURIComponent(el.dataset.gid)}/cultivos/${encodeURIComponent(id)}`, { method: 'DELETE' });
-            closeModal();
-            toast('Casilla liberada.');
-            await render();
-          }
-        });
+        deleteCrop(id, el.dataset.gid);
+        break;
+      case 'rotate-crop':
+        rotateCropModal(id);
         break;
       case 'scroll-log':
-        document.getElementById('garden-log')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        scrollGardenLog();
         break;
       case 'crop-detail':
         cropDetailModal(id);
@@ -4945,21 +2742,31 @@
         plantDetailModal(id);
         break;
       case 'plant-page':
-        state.plantPage = Number(el.dataset.page) || 1;
-        $('#plantResults').innerHTML = plantResults();
+        await setPlantPage(el.dataset.page);
+        break;
+      case 'retry-catalog':
+        await retryCatalog();
         break;
       case 'new-activity':
         activityModal(id, el.dataset.defaultTask);
         break;
       case 'edit-activity':
-        editActivityModal(id, el.dataset.task, el.dataset.note);
+        editActivityModal(id, el.dataset.task, el.dataset.note, el.dataset.hours);
         break;
       case 'activity-tab':
-        state.activityTab = el.dataset.tab;
-        await render();
+        await setActivityTab(el.dataset.tab);
         break;
       case 'new-plant':
         plantModal();
+        break;
+      case 'propose-plant':
+        proposePlantModal();
+        break;
+      case 'approve-plant-proposal':
+        await approvePlantProposal(id);
+        break;
+      case 'reject-plant-proposal':
+        openPlantProposalRejection(id);
         break;
       case 'edit-plant':
         plantModal(id);
@@ -4973,12 +2780,10 @@
         reviewModal(id, 'observe-garden');
         break;
       case 'approve-activity':
-        await post(`/api/actividades/${encodeURIComponent(id)}/validar-maestro`, { status: 'APROBADA' }, 'PATCH');
-        toast('Evidencia aprobada y puntos acreditados.');
-        await render();
+        await approveActivity(id);
         break;
       case 'reject-activity':
-        reviewModal(id, 'reject-activity');
+        openActivityRejection(id);
         break;
       case 'toggle-suspend': {
         const currentSuspended = el.dataset.suspended === 'true';
@@ -4988,60 +2793,68 @@
         break;
       }
       case 'open-talents':
-        talentsModal();
+        await talentsModal();
         break;
       case 'open-talents-review':
-        talentsReviewModal();
+        await talentsReviewModal();
         break;
       case 'delete-talent':
-        await request(`/api/talentos/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        toast('Talento eliminado.');
-        talentsModal();
+        await deleteTalent(id);
         break;
       case 'certify-talent':
-        await post(`/api/talentos/${encodeURIComponent(id)}/validar`, { status: 'VALIDADO' }, 'PATCH');
-        toast('Saber certificado exitosamente (+25 pts).');
-        talentsReviewModal();
+        await certifyTalent(id);
         break;
       case 'reject-talent':
-        reviewModal(id, 'reject-talent');
+        openTalentRejection(id);
         break;
       case 'claim-challenge': {
-        const out = await post(`/api/retos/${encodeURIComponent(id)}/reclamar`);
-        toast(`¡Reto completado! +${out.pointsAwarded} pts acreditados.`);
-        await render();
+        await claimChallenge(id, el);
         break;
       }
       case 'new-challenge':
         newChallengeModal();
         break;
       case 'filter-forum-cat':
-        state.forumCategoryFilter = el.dataset.cat;
-        await render();
+        await setForumCategory(el.dataset.cat);
+        break;
+      case 'clear-forum-filters':
+        await clearForumFilters();
+        break;
+      case 'retry-forum-load':
+        await retryForumLoad();
         break;
       case 'new-forum-post':
         forumPostModal();
         break;
       case 'view-forum-post':
-        forumPostDetailModal(id);
+        await forumPostDetailModal(id);
         break;
       case 'delete-forum-post':
-        await request(`/api/foro/publicaciones/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        closeModal();
-        toast('Publicación eliminada.');
-        await render();
+        await deleteForumPost(id);
         break;
       case 'delete-forum-comment':
-        await request(`/api/foro/comentarios/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        forumPostDetailModal(el.dataset.pid);
-        toast('Comentario eliminado.');
+        await deleteForumComment(id, el.dataset.pid);
+        break;
+      case 'forum-tab':
+        await setForumTab(el.dataset.tab);
+        break;
+      case 'report-forum-post':
+        reportForumModal({ postId: id, targetLabel: el.dataset.label });
+        break;
+      case 'report-forum-comment':
+        reportForumModal({ commentId: id, targetLabel: el.dataset.label });
+        break;
+      case 'moderate-forum-report':
+        moderateForumReportModal(id, el.dataset.modAction);
         break;
       case 'open-warehouse':
         go('bodega', id);
         break;
       case 'switch-warehouse-tab':
-        state.warehouseTab = el.dataset.tab;
-        await render();
+        await switchWarehouseTab(el.dataset.tab);
+        break;
+      case 'clear-warehouse-filters':
+        clearWarehouseFilters();
         break;
       case 'new-warehouse-item':
         warehouseItemModal(el.dataset.cid || state.warehouseCommunityId);
@@ -5050,34 +2863,18 @@
         warehouseMovementModal(id, el.dataset.name, el.dataset.unit, Number(el.dataset.qty));
         break;
       case 'new-drying-batch':
-        dryingBatchModal(el.dataset.cid || state.warehouseCommunityId);
+        await dryingBatchModal(el.dataset.cid || state.warehouseCommunityId);
         break;
       case 'finish-drying-batch':
         finishDryingBatchModal(id);
         break;
       case 'view-trace-label':
-        traceabilityLabelModal(id, el.dataset.cid || state.warehouseCommunityId);
+        await traceabilityLabelModal(id, el.dataset.cid || state.warehouseCommunityId);
         break;
       case 'print-label':
         window.print();
         break;
     }
-  }
-
-  function refreshGardenGridMount() {
-    const mount = $('#gardenGridMount');
-    const detail = state.gardenDetail;
-    if (!mount || !detail) return;
-    mount.innerHTML = renderGardenGridOrTable(detail.garden, detail.canManageCrops);
-    const allItems = getFilteredGardenCells(detail.garden);
-    const vis = allItems.filter(x => x.visible).length;
-    const countEl = $('#gridCount');
-    if (countEl) countEl.textContent = `${vis} de ${allItems.length} parcelas visibles`;
-    $$('[data-action="grid-view"]').forEach(btn => {
-      const active = btn.dataset.view === state.gridFilter.view;
-      btn.classList.toggle('btn-success', active);
-      btn.classList.toggle('btn-outline-secondary', !active);
-    });
   }
 
   async function procesarFormulario(formEl) {
@@ -5086,33 +2883,15 @@
     const v = Object.fromEntries(fd.entries());
 
     if (key === 'register') {
-      const out = await post('/api/auth/register', v);
-      state.user = out.user;
-      state.moon = null;
-      closeModal();
-      go('resumen');
-      toast('Tu cuenta está lista. Bienvenido como Aprendiz.');
+      await registerUser(v, formEl);
       return;
     }
     if (key === 'login') {
-      const out = await post('/api/auth/login', v);
-      state.user = out.user;
-      state.moon = null;
-      closeModal();
-      go('resumen');
-      toast('Bienvenido de nuevo a Kawsapacha.');
+      await loginUser(v);
       return;
     }
     if (key === 'profile') {
-      if (!v.newPassword) {
-        delete v.newPassword;
-        delete v.currentPassword;
-      }
-      const out = await post('/api/me', v, 'PATCH');
-      state.user = out.user;
-      closeModal();
-      await render();
-      toast('Perfil actualizado.');
+      await updateProfile(v);
       return;
     }
     if (key === 'community') {
@@ -5163,44 +2942,31 @@
       return;
     }
     if (key === 'crop') {
-      await post(`/api/huertos/${encodeURIComponent(v.gardenId)}/cultivos`, v);
-      closeModal();
-      await render();
-      toast('Cultivo asignado a la parcela.');
+      await submitCrop(v);
+      return;
+    }
+    if (key === 'rotate-crop') {
+      await submitRotateCrop(v);
       return;
     }
     if (key === 'activity') {
-      if (fd.get('task') !== 'COSECHA') {
-        fd.delete('harvestPart');
-        fd.delete('harvestQuantity');
-        fd.delete('harvestUnit');
-      }
-      if (fd.get('task') !== 'RIEGO') {
-        fd.delete('irrigationType');
-      }
-      await request(`/api/cultivos/${encodeURIComponent(v.cropId)}/actividades`, { method: 'POST', body: fd });
-      closeModal();
-      await render();
-      toast('Evidencia fotográfica enviada para validación.');
+      await submitActivity(fd, v);
       return;
     }
     if (key === 'edit-activity') {
-      await post(`/api/actividades/${encodeURIComponent(v.id)}`, { task: v.task, note: v.note }, 'PATCH');
-      toast('Actividad pendiente actualizada.');
+      await editActivity(v);
+      return;
     }
     if (key === 'plant') {
-      const payload = { ...v, soils: fd.getAll('soils'), verified: fd.has('verified') };
-      if (v.id) {
-        await post(`/api/plantas/${encodeURIComponent(v.id)}`, payload, 'PUT');
-        closeModal();
-        await render();
-        toast('Ficha botánica actualizada.');
-      } else {
-        await post('/api/plantas', payload);
-        closeModal();
-        await render();
-        toast('Planta registrada en el catálogo.');
-      }
+      await submitPlant(fd, v);
+      return;
+    }
+    if (key === 'plant-proposal') {
+      await submitPlantProposal(fd, v);
+      return;
+    }
+    if (key === 'reject-plant-proposal') {
+      await rejectPlantProposal(v);
       return;
     }
     if (key === 'observe-garden') {
@@ -5208,72 +2974,52 @@
       toast('Se registró la observación del huerto.');
     }
     if (key === 'reject-activity') {
-      await post(`/api/actividades/${encodeURIComponent(v.id)}/validar-maestro`, { status: 'RECHAZADA', reviewNote: v.reason }, 'PATCH');
-      toast('Evidencia rechazada con observación técnica.');
+      await rejectActivity(v);
+      return;
     }
     if (key === 'declare-talent') {
-      await post('/api/talentos', v);
-      toast('Saber tradicional registrado para certificación.');
-      talentsModal();
+      await declareTalent(v);
       return;
     }
     if (key === 'reject-talent') {
-      await post(`/api/talentos/${encodeURIComponent(v.id)}/validar`, { status: 'RECHAZADO', reviewNote: v.reason }, 'PATCH');
-      toast('Talento marcado como no certificado.');
-      closeModal();
-      talentsReviewModal();
+      await rejectTalent(v);
       return;
     }
     if (key === 'forum-post') {
-      await post('/api/foro/publicaciones', v);
-      closeModal();
-      toast('Publicación compartida en la Asamblea.');
-      await render();
+      await createForumPost(v);
       return;
     }
     if (key === 'forum-comment') {
-      await post(`/api/foro/publicaciones/${encodeURIComponent(v.postId)}/comentarios`, { content: v.content });
-      forumPostDetailModal(v.postId);
-      toast('Comentario agregado.');
+      await createForumComment(v);
+      return;
+    }
+    if (key === 'forum-report') {
+      await submitForumReport(v);
+      return;
+    }
+    if (key === 'forum-moderate') {
+      await submitForumModeration(v);
+      if (state.screen === 'administracion') await render();
       return;
     }
     if (key === 'warehouse-item') {
-      await post(`/api/comunidades/${encodeURIComponent(v.communityId)}/bodega/items`, v);
-      closeModal();
-      toast('Insumo guardado en El Resguardo.');
-      await render();
+      await createWarehouseItem(v);
       return;
     }
     if (key === 'warehouse-movement') {
-      await post(`/api/comunidades/${encodeURIComponent(v.communityId)}/bodega/items/${encodeURIComponent(v.itemId)}/movimiento`, v);
-      closeModal();
-      toast('Movimiento registrado en inventario.');
-      await render();
+      await createWarehouseMovement(v);
       return;
     }
     if (key === 'drying-batch') {
-      await post(`/api/comunidades/${encodeURIComponent(v.communityId)}/bodega/secados`, v);
-      closeModal();
-      toast('Lote de secado postcosecha registrado.');
-      await render();
+      await createDryingBatch(v);
       return;
     }
     if (key === 'finish-drying') {
-      await post(`/api/comunidades/${encodeURIComponent(state.warehouseCommunityId)}/bodega/secados/${encodeURIComponent(v.id)}`, {
-        status: 'FINALIZADO',
-        dryWeightGrams: v.dryWeightGrams,
-        notes: v.notes
-      }, 'PATCH');
-      closeModal();
-      toast('Secado finalizado con éxito.');
-      await render();
+      await finishDryingBatch(v);
       return;
     }
     if (key === 'new-challenge') {
-      await post('/api/admin/retos', v);
-      closeModal();
-      toast('Reto agroecológico creado.');
-      await render();
+      await createChallenge(v);
       return;
     }
 
@@ -5301,10 +3047,13 @@
     }
   });
 
+  const pendingForms = new WeakSet();
   document.addEventListener('submit', async ev => {
     const f = ev.target.closest('[data-form]');
     if (!f) return;
     ev.preventDefault();
+    if (pendingForms.has(f)) return;
+    pendingForms.add(f);
     const btn = f.querySelector('button[type=submit]') || (f.id ? document.querySelector(`button[type=submit][form="${CSS.escape(f.id)}"]`) : null);
     if (btn) {
       btn.disabled = true;
@@ -5317,6 +3066,7 @@
       console.error(err);
       toast(err.message, false);
     } finally {
+      pendingForms.delete(f);
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = btn.dataset.original;
@@ -5334,11 +3084,14 @@
   }, true);
 
   document.addEventListener('input', ev => {
+    if (ev.target.id === 'forumSearchInput') {
+      setForumSearch(ev.target.value);
+    }
     if (ev.target.id === 'searchPlants') {
-      state.search = ev.target.value;
-      state.plantPage = 1;
-      const target = $('#plantResults');
-      if (target) target.innerHTML = plantResults();
+      updatePlantSearch(ev.target.value);
+    }
+    if (ev.target.id === 'activitySearchInput') {
+      updateActivitySearch(ev.target.value);
     }
     if (ev.target.id === 'searchGardens') {
       state.gardenSearch = ev.target.value;
@@ -5346,13 +3099,16 @@
       if (target) target.innerHTML = gardensResultsHtml();
     }
     if (ev.target.id === 'rankSearchInput') {
-      state.rankSearch = ev.target.value;
-      const target = $('#rankingResults');
-      if (target) target.innerHTML = rankingResultsHtml();
+      updateRankSearch(ev.target.value);
     }
     if (ev.target.id === 'gridSearchInput') {
-      state.gridFilter.q = ev.target.value;
-      refreshGardenGridMount();
+      updateGridSearch(ev.target.value);
+    }
+    if (ev.target.id === 'activeCropsSearchInput') {
+      updateActiveCropsSearch(ev.target.value);
+    }
+    if (ev.target.id === 'warehouseItemSearchInput') {
+      updateWarehouseSearch(ev.target.value);
     }
     if (ev.target.matches('.wave-input')) {
       const message = ev.target.parentElement.querySelector('.field-message');
@@ -5368,9 +3124,20 @@
   }, true);
 
   document.addEventListener('change', ev => {
+    if (ev.target.id === 'mapProvinceFilter') {
+      setMapProvince(ev.target.value);
+    }
+    if (ev.target.id === 'mapSoilFilter') {
+      setMapSoil(ev.target.value);
+    }
+    if (ev.target.id === 'activityTaskFilter') {
+      updateActivityTaskFilter(ev.target.value);
+    }
+    if (ev.target.id === 'warehouseCategoryFilter') {
+      updateWarehouseCategory(ev.target.value);
+    }
     if (ev.target.dataset.gridFilter) {
-      state.gridFilter[ev.target.dataset.gridFilter] = ev.target.value;
-      refreshGardenGridMount();
+      updateGridFilter(ev.target.dataset.gridFilter, ev.target.value);
     }
     if (ev.target.id === 'gardenStatusFilter') {
       state.gardenStatusFilter = ev.target.value;
@@ -5383,23 +3150,13 @@
       if (target) target.innerHTML = gardensResultsHtml();
     }
     if (ev.target.id === 'rankTypeFilter') {
-      state.rankTypeFilter = ev.target.value;
-      const target = $('#rankingResults');
-      if (target) target.innerHTML = rankingResultsHtml();
+      updateRankTypeFilter(ev.target.value);
     }
     if (['thermalFilter', 'soilCatalogFilter', 'cycleCatalogFilter', 'verifiedCatalogFilter', 'sortPlants'].includes(ev.target.id)) {
-      if (ev.target.id === 'thermalFilter') state.filter = ev.target.value;
-      if (ev.target.id === 'soilCatalogFilter') state.soilFilter = ev.target.value;
-      if (ev.target.id === 'cycleCatalogFilter') state.cycleFilter = ev.target.value;
-      if (ev.target.id === 'verifiedCatalogFilter') state.verifiedFilter = ev.target.value;
-      if (ev.target.id === 'sortPlants') state.plantSort = ev.target.value;
-      state.plantPage = 1;
-      const target = $('#plantResults');
-      if (target) target.innerHTML = plantResults();
+      updatePlantFilters(ev.target);
     }
     if (ev.target.name === 'task') {
-      const section = $('#harvestWrap');
-      if (section) section.style.display = ev.target.value === 'COSECHA' ? 'block' : 'none';
+      updateTaskVisibility(ev.target.value);
     }
   });
 
@@ -5421,7 +3178,7 @@
           <div class="brand-mark">${icon('exclamation-circle')}</div>
           <strong>No se pudo cargar Kawsapacha</strong>
           <p>${e(err.message)}</p>
-          <button class="btn-forest" onclick="location.reload()">Reintentar</button>
+          <button type="button" class="btn-forest" data-action="retry-load">Reintentar</button>
         </main>`;
     }
   })();

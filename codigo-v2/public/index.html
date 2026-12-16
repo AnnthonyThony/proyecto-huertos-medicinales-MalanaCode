@@ -11,15 +11,18 @@
   <link rel="stylesheet" href="/vendor/icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/css/kawsapacha-v2.css">
+  <link rel="stylesheet" href="/css/kawsapacha-v2-playable.css">
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
   <script src="/vendor/gsap/gsap.min.js" defer></script>
   <script src="/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="/vendor/lottie/lottie_svg.min.js" defer></script>
   <script src="/js/animations.js" defer></script>
-  <script src="/app.js" defer></script>
+  <script type="module" src="/js/main.js"></script>
 </head>
 <body>
   <div id="app"><div class="first-load"><div class="brand-mark"><i class="bi bi-flower1"></i></div><span>Preparando tu espacio de cultivo...</span></div></div>
   <div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content" id="modalInner"></div></div></div>
+  <div class="modal fade" id="legalDocModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content" id="legalDocModalInner"></div></div></div>
   <div class="toast-container position-fixed top-0 end-0 p-3" id="toastRoot" aria-live="polite"></div>
 </body>
 </html>
