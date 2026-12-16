@@ -1,18 +1,21 @@
-import pkg from '/root/enfa/node_modules/@playwright/test/index.js';
+import pkg from '@playwright/test';
 const { chromium } = pkg;
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
-const BASE_URL = 'https://kawsapacha.ejedigital.io';
-const ARTIFACT_DIR = '/root/.gemini/antigravity/brain/a9ac6784-f8bd-461f-8e45-d5b805f553bf';
+const BASE_URL = process.env.TEST_URL || 'https://kawsapacha.ejedigital.io';
+const ARTIFACT_DIR = process.env.ARTIFACTS_DIR || './test-artifacts';
 const SCREENSHOTS_DIR = path.join(ARTIFACT_DIR, 'v2_screenshots');
 fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
 
 // Read env for admin credentials
-const envContent = fs.readFileSync('/root/kawsapacha-mvp/.env', 'utf8');
-const adminEmail = (envContent.match(/^ADMIN_EMAIL=(.*)$/m)?.[1] || 'admin@kawsapacha.ejedigital.dev').trim();
-const adminPassword = (envContent.match(/^ADMIN_PASSWORD=(.*)$/m)?.[1] || 'xsCIiV5Z9zl7Euna').trim();
+const envContent = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
+const adminEmail = (process.env.ADMIN_EMAIL || envContent.match(/^ADMIN_EMAIL=(.*)$/m)?.[1] || 'admin@kawsapacha.ejedigital.dev').trim();
+const adminPassword = (process.env.ADMIN_PASSWORD || envContent.match(/^ADMIN_PASSWORD=(.*)$/m)?.[1] || '').trim();
+if (!adminPassword) {
+  throw new Error('Define ADMIN_PASSWORD en entorno o archivo .env local para ejecutar tests/test_v2_comprehensive.mjs.');
+}
 
 console.log('--- INICIANDO SUITE PLAYWRIGHT V2 KAWSAPACHA ---');
 console.log(`URL base: ${BASE_URL}`);

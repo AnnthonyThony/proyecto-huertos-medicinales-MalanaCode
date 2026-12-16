@@ -397,6 +397,7 @@ export function createWarehouseModule({
           <h2 style="font-size: 22px; margin: 4px 0 2px 0; color: #173d31;">${e(l.product)}</h2>
           <div style="font-size: 13px; font-style: italic; color: #555;">${e(l.scientific)}</div>
           <div style="font-size: 11px; color: #666; margin-top: 2px;">Parte: ${e(l.harvestPart)}</div>
+          ${l.thermal ? `<div class="mt-2"><span class="tag ${l.thermalCode === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${e(l.thermal)}</span></div>` : ''}
         </div>
 
         <div class="row g-2 mb-3" style="font-size: 12px;">
@@ -424,6 +425,12 @@ export function createWarehouseModule({
             <span style="color:#777; display:block; font-size:10px; text-transform:uppercase;">Origen</span>
             <strong>${e(l.parish)}, ${e(l.province)}</strong>
           </div>
+        </div>
+
+        <div class="p-2 rounded bg-light border mb-2" style="font-size: 11px; line-height: 1.45;">
+          <strong>Indicaciones (uso tradicional):</strong> ${e(l.uses || 'Pendiente de registro.')}<br>
+          <strong>Precauciones:</strong> ${e(l.cautions || 'No sustituye prescripción médica.')}<br>
+          <span style="color:#666;">Uso educativo y cultural; no sustituye diagnóstico ni tratamiento médico profesional.</span>
         </div>
 
         <div class="p-2 rounded bg-light border mb-3" style="font-size: 11px; line-height: 1.4;">

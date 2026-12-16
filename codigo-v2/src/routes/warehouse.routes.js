@@ -220,6 +220,10 @@ function registerWarehouseRoutes(app, ctx) {
         product: batch.plant.commonName,
         scientific: batch.plant.scientific,
         harvestPart: batch.plant.harvestPart || 'Hojas y sumidades floridas',
+        thermalCode: batch.plant.thermal,
+        thermal: batch.plant.thermal === 'CALIENTE' ? 'Cálida (Señalética roja)' : 'Fresca / fría (Señalética verde/blanca)',
+        uses: batch.plant.uses || 'Uso tradicional educativo y cultural (pendiente de validación clínica MSP).',
+        cautions: batch.plant.cautions || 'No sustituye diagnóstico ni prescripción médica profesional.',
         netWeight: '100 g',
         communityName: batch.community.name,
         parish: batch.community.parish || 'Parroquia Comunitaria',
@@ -235,17 +239,6 @@ function registerWarehouseRoutes(app, ctx) {
 
       res.json({ label });
     }));
-
-    // Fallbacks y manejo de errores
-
-    app.use(errorHandler);
-
-    const PORT = Number(process.env.PORT || 3000);
-    if (require.main === module) {
-      app.listen(PORT, '0.0.0.0', () => console.log(`Kawsapacha MVP disponible en puerto ${PORT}`));
-    }
-
-    module.exports = { registerWarehouseRoutes };
   }
 }
 

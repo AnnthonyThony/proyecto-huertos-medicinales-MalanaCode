@@ -169,11 +169,11 @@ export function createSourcesModule({ e, cap, icon, pageHead, showModal }) {
             <div class="d-grid gap-2 small">
               <div class="p-2 rounded-3 border bg-paper">
                 <span class="tag tag-hot me-2">Señalética roja</span>
-                <strong>Plantas cálidas:</strong> producen efectos de calor en el cuerpo según la cosmovisión andina (ej. romero, ruda, orégano, manzanilla).
+                <strong>Plantas cálidas:</strong> producen efectos de calor en el cuerpo según la cosmovisión andina (ej. romero, ruda, orégano, hierbaluisa, cedrón).
               </div>
               <div class="p-2 rounded-3 border bg-paper">
                 <span class="tag tag-cold me-2">Señalética verde / blanca</span>
-                <strong>Plantas frías o frescas:</strong> producen efectos de frescura (ej. llantén, sábila, menta, toronjil, caléndula).
+                <strong>Plantas frías o frescas:</strong> producen efectos de frescura (ej. manzanilla, llantén, sábila, menta, toronjil, caléndula).
               </div>
             </div>
           </article>

@@ -17,7 +17,7 @@
 1. **Registro de cuenta con rol Usuario y nivel Aprendiz:**  
    **Dado que** el voluntario abre el modal de acceso pulsando el botón «Ingresar / Registrarse» en la barra superior y selecciona la pestaña «Crear Cuenta»,  
    **Cuando** completa los campos «Nombre y Apellido», «Correo electrónico», «Contraseña» (mínimo 8 caracteres), «Fecha de nacimiento», «Género» y «Talentos certificados», marca las 3 casillas de aceptación de términos, datos personales y reglas del foro (HU-009) y pulsa el botón «Registrarse en Kawsapacha» (POST /api/auth/register),  
-   **Entonces** el sistema guarda el usuario con contraseña cifrada (bcrypt), rol USUARIO, nivel APRENDIZ y 0 puntos, emite la cookie HttpOnly kawsapacha_token y muestra su barra de sesión activa con el distintivo «APRENDIZ · 0 pts». **[ESCENARIO IDEAL]**
+   **Entonces** el sistema guarda el usuario con contraseña cifrada (bcrypt), rol USUARIO, nivel APRENDIZ y 0 puntos, emite la cookie HttpOnly kawsapacha_session y muestra su barra de sesión activa con el distintivo «APRENDIZ · 0 pts». **[ESCENARIO IDEAL]**
 
 2. **Inicio de sesión y habilitación de funciones por rol global:**  
    **Dado que** un usuario registrado abre el modal en la pestaña «Iniciar Sesión»,  
@@ -66,7 +66,7 @@
 
 2. **Invitación de colaboradores con perfiles de permisos granulares:**  
    **Dado que** el propietario abre la gestión de su comunidad e ingresa el correo de un usuario registrado en el formulario de invitación,  
-   **Cuando** elige el perfil «Colaborador agrícola», envía la invitación (POST /api/comunidades/:id/invitaciones) y el usuario invitado pulsa el botón «Aceptar» en su bandeja de «Invitaciones Pendientes» (POST /api/invitaciones/:id/aceptar),  
+   **Cuando** elige el perfil «Colaborador agrícola», envía la invitación (POST /api/comunidades/:id/invitaciones) y el usuario invitado pulsa el botón «Aceptar» en su bandeja de «Invitaciones Pendientes» (PATCH /api/invitaciones/:id/responder con `{ "action": "ACEPTAR" }`),  
    **Entonces** el sistema cambia la invitación a ACEPTADA, registra los permisos en CommunityMember, lista la comunidad en «Compartidas Conmigo (Colaborador)» y el rol global del invitado sigue siendo USUARIO (no se transfiere el ownerId). **[ESCENARIO IDEAL]**
 
 3. **Asistente usable en cualquier dispositivo:**  
@@ -157,7 +157,7 @@
 2. **Recomendación instantánea de especies según el tipo de suelo:**  
    **Dado que** el usuario se encuentra en el Paso 3 («Suelo, Agua y Abono») del configurador o visualiza su huerto activo,  
    **Cuando** selecciona un tipo de suelo en el desplegable de suelos (ej. «Arcilloso» o «Arenoso»),  
-   **Entonces** el sistema consulta GET /api/plantas/recomendadas?suelo=... y muestra las especies recomendadas por la Tabla 1 del MSP 2017 para ese suelo (arcilloso: menta y toronjil; arenoso: salvia, romero y lavanda). **[ESCENARIO IDEAL]**
+   **Entonces** el sistema consulta GET /api/plantas?soil=... y muestra las especies recomendadas por la Tabla 1 del MSP 2017 para ese suelo (arcilloso: menta y toronjil; arenoso: salvia, romero y lavanda). **[ESCENARIO IDEAL]**
 
 3. **Asistente adaptable a cualquier dispositivo:**  
    **Dado que** el usuario abre el configurador desde un celular de 360 px, una tableta o una computadora,  
@@ -172,7 +172,7 @@
 **Tareas de implementación:**
 
 1. Diseñar la tabla Garden en Prisma con campos geográficos, agronómicos y dimensiones de matriz (gridRows, gridCols) (2 horas).
-2. Codificar validateGardenPayload y los endpoints POST /api/huertos y GET /api/plantas/recomendadas (3,5 horas).
+2. Codificar validateGardenPayload y los endpoints POST /api/huertos y GET /api/plantas?soil=... (3,5 horas).
 3. Construir el asistente de 3 pasos con vista previa de recomendaciones (4 horas).
 4. Probar valores límite de área (0, 1, 400, 401 m²) y coordenadas en tests/domain.test.js y test_wizards_clean.mjs (2,5 horas).
 5. Ampliar el tipo de cerca a 5 valores manteniendo compatibilidad con los huertos ya registrados (SI/NO) (1 hora).

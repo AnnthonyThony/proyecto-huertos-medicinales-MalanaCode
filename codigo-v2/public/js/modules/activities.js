@@ -5,6 +5,45 @@ const ACTIVITY_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const WRITABLE_TASKS = [...TASKS];
 const WRITABLE_TASK_OPTIONS = WRITABLE_TASKS.map(task => [task, TASK_LABELS[task] || task]);
 
+export function evaluateLunarMatch(task, phaseId, harvestPart = '') {
+  if (!task || !phaseId) return false;
+  if (task === 'PREPARACION') return phaseId === 'YANA_KILLA';
+  if (task === 'SIEMBRA' || task === 'RIEGO' || task === 'CUIDADO' || task === 'BANO_PLANTAS') {
+    return phaseId === 'WINAK_KILLA' || phaseId === 'PURA_KILLA';
+  }
+  if (task === 'LIMPIEZA' || task === 'SECADO' || task === 'EMPAQUETADO') {
+    return phaseId === 'WANUK_KILLA';
+  }
+  if (task === 'COSECHA') {
+    const parte = String(harvestPart).toUpperCase();
+    if (parte.includes('RAIZ') || parte.includes('RAÍZ') || parte.includes('TUBERCULO') ||
+        parte.includes('TUBÉRCULO') || parte.includes('SEMILLA') || parte === 'RAICES_SEMILLAS') {
+      return phaseId === 'WANUK_KILLA';
+    }
+    return phaseId === 'WINAK_KILLA' || phaseId === 'PURA_KILLA';
+  }
+  return false;
+}
+
+function recommendedLunarPhases(task, harvestPart = '') {
+  if (task === 'PREPARACION') return 'Yana Killa (Luna oscura)';
+  if (task === 'SIEMBRA' || task === 'RIEGO' || task === 'CUIDADO' || task === 'BANO_PLANTAS') {
+    return 'Wiñak Killa (Luna creciente) o Pura Killa (Luna llena)';
+  }
+  if (task === 'LIMPIEZA' || task === 'SECADO' || task === 'EMPAQUETADO') {
+    return 'Wañuk Killa (Luna menguante)';
+  }
+  if (task === 'COSECHA') {
+    const parte = String(harvestPart).toUpperCase();
+    if (parte.includes('RAIZ') || parte.includes('RAÍZ') || parte.includes('TUBERCULO') ||
+        parte.includes('TUBÉRCULO') || parte.includes('SEMILLA') || parte === 'RAICES_SEMILLAS') {
+      return 'Wañuk Killa (Luna menguante) para raíces y semillas';
+    }
+    return 'Wiñak Killa (creciente) o Pura Killa (llena) para hojas y flores';
+  }
+  return 'Según calendario lunar andino';
+}
+
 export function validateActivityPhoto(files) {
   if (!files?.length || (files.length === 1 && !files[0]?.name)) {
     return 'Adjunta una fotografía real de la labor agrícola antes de enviar la evidencia.';
@@ -222,6 +261,7 @@ export function createActivitiesModule({
             </div>
             <div class="d-grid gap-3">
               ${select('Labor agrícola (8 labores MSP + riego)', 'task', WRITABLE_TASK_OPTIONS, initTask)}
+              <div id="lunarMatchAlert" class="p-2 rounded-3 border small" role="status" aria-live="polite"></div>
 
               <div>
                 <label class="field-label" for="f_hoursWorked">Horas trabajadas (opcional · 0.25 a 12 h)</label>
@@ -294,6 +334,31 @@ export function createActivitiesModule({
       ],
       onInit: (modalEl, formEl) => {
         const taskSelect = formEl.querySelector('#f_task');
+        const harvestPartInput = formEl.querySelector('#f_harvestPart');
+        const lunarAlert = formEl.querySelector('#lunarMatchAlert');
+        const updateLunarAlert = () => {
+          if (!lunarAlert || !taskSelect) return;
+          const t = taskSelect.value;
+          const partVal = harvestPartInput?.value || c?.plant?.harvestPart || '';
+          const moon = state.moon || {};
+          const moonId = moon.id || '';
+          const moonLabel = moon.name ? `${moon.name} (${moon.subtitle || ''})` : 'Reloj lunar';
+          const optimal = evaluateLunarMatch(t, moonId, partVal);
+          const taskLabel = TASK_LABELS[t] || t;
+          if (!moonId) {
+            lunarAlert.className = 'p-2 rounded-3 border small bg-light text-muted';
+            lunarAlert.innerHTML = `${icon('moon-stars')} Orientación lunar pendiente de sincronización. La labor se registrará normalmente.`;
+            return;
+          }
+          if (optimal) {
+            lunarAlert.className = 'p-2 rounded-3 border small bg-success-subtle border-success-subtle text-success-emphasis';
+            lunarAlert.innerHTML = `<strong>${icon('moon-stars')} Fase propicia (${e(moonLabel)}):</strong> La labor <strong>${e(taskLabel)}</strong> coincide con el calendario lunar MSP 2017 y recibirá <strong>bonificación ×1,25</strong> al aprobarse.`;
+          } else {
+            const rec = recommendedLunarPhases(t, partVal);
+            lunarAlert.className = 'p-2 rounded-3 border small bg-warning-subtle border-warning-subtle text-warning-emphasis';
+            lunarAlert.innerHTML = `<strong>${icon('moon-stars')} Aviso lunar (${e(moonLabel)}):</strong> Según el MSP 2017, <strong>${e(taskLabel)}</strong> es óptima en <strong>${e(rec)}</strong>. Puedes registrarla igualmente con factor <strong>×1,00</strong> (orientación educativa no bloqueante).`;
+          }
+        };
         if (taskSelect) {
           taskSelect.addEventListener('change', () => {
             const t = taskSelect.value;
@@ -301,8 +366,13 @@ export function createActivitiesModule({
             const har = formEl.querySelector('#harvestWrap');
             if (irr) irr.style.display = t === 'RIEGO' ? '' : 'none';
             if (har) har.style.display = t === 'COSECHA' ? '' : 'none';
+            updateLunarAlert();
           });
         }
+        if (harvestPartInput) {
+          harvestPartInput.addEventListener('input', updateLunarAlert);
+        }
+        updateLunarAlert();
         const inp = formEl.querySelector('#activityPhoto');
         const wrap = formEl.querySelector('#activityPhotoPreview');
         const img = wrap?.querySelector('img');

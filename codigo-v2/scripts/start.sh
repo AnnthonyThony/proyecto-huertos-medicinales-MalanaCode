@@ -11,4 +11,5 @@ const db = new PrismaClient();
 " | grep -q NEED_BASELINE && npx prisma migrate resolve --applied 00000000000000_baseline_v1 || true
 npx prisma migrate deploy
 node prisma/seed.js
+node prisma/seed_v2.js
 exec node src/server.js
