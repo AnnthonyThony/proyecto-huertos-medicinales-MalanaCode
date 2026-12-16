@@ -13,6 +13,7 @@ const botanicalCatalog = [
     family: 'Asteraceae',
     thermal: 'FRIA',
     cycle: 'CORTO',
+    cycleMonths: 3,
     minAltitude: 1200,
     maxAltitude: 3400,
     soils: ['LIMOSO', 'MARGOSO'],
@@ -30,6 +31,7 @@ const botanicalCatalog = [
     family: 'Poaceae',
     thermal: 'CALIENTE',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 0,
     maxAltitude: 2200,
     soils: ['ARENOSO', 'MARGOSO', 'LIMOSO'],
@@ -47,6 +49,7 @@ const botanicalCatalog = [
     family: 'Lamiaceae',
     thermal: 'FRIA',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 800,
     maxAltitude: 3200,
     soils: ['LIMOSO', 'ARCILLOSO', 'MARGOSO'],
@@ -64,6 +67,7 @@ const botanicalCatalog = [
     family: 'Lamiaceae',
     thermal: 'CALIENTE',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 1000,
     maxAltitude: 3200,
     soils: ['ARENOSO', 'MARGOSO', 'GREDOSO'],
@@ -81,6 +85,7 @@ const botanicalCatalog = [
     family: 'Asteraceae',
     thermal: 'FRIA',
     cycle: 'CORTO',
+    cycleMonths: 3,
     minAltitude: 1000,
     maxAltitude: 3300,
     soils: ['MARGOSO', 'LIMOSO', 'ARENOSO'],
@@ -98,6 +103,7 @@ const botanicalCatalog = [
     family: 'Lamiaceae',
     thermal: 'FRIA',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 1200,
     maxAltitude: 3200,
     soils: ['LIMOSO', 'MARGOSO', 'ARCILLOSO'],
@@ -115,6 +121,7 @@ const botanicalCatalog = [
     family: 'Rutaceae',
     thermal: 'CALIENTE',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 1200,
     maxAltitude: 3300,
     soils: ['ARENOSO', 'MARGOSO', 'GREDOSO'],
@@ -132,6 +139,7 @@ const botanicalCatalog = [
     family: 'Lamiaceae',
     thermal: 'CALIENTE',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 1000,
     maxAltitude: 3200,
     soils: ['ARENOSO', 'MARGOSO', 'GREDOSO'],
@@ -149,6 +157,7 @@ const botanicalCatalog = [
     family: 'Plantaginaceae',
     thermal: 'FRIA',
     cycle: 'CORTO',
+    cycleMonths: 3,
     minAltitude: 0,
     maxAltitude: 3600,
     soils: ['ARCILLOSO', 'LIMOSO', 'MARGOSO', 'PANTANOSO'],
@@ -166,6 +175,7 @@ const botanicalCatalog = [
     family: 'Asphodelaceae',
     thermal: 'FRIA',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 0,
     maxAltitude: 2500,
     soils: ['ARENOSO', 'GREDOSO', 'MARGOSO'],
@@ -183,6 +193,7 @@ const botanicalCatalog = [
     family: 'Piperaceae',
     thermal: 'CALIENTE',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 0,
     maxAltitude: 2600,
     soils: ['LIMOSO', 'MARGOSO', 'ARCILLOSO'],
@@ -200,6 +211,7 @@ const botanicalCatalog = [
     family: 'Verbenaceae',
     thermal: 'CALIENTE',
     cycle: 'LARGO',
+    cycleMonths: 6,
     minAltitude: 1000,
     maxAltitude: 3100,
     soils: ['MARGOSO', 'LIMOSO', 'ARENOSO'],
@@ -226,17 +238,26 @@ async function main() {
             soils: { create: soils.map(soil => ({ soil })) }
           }
         });
-      } else if (!existing.imageUrl) {
-        await db.plant.update({
-          where: { id: existing.id },
-          data: {
+      } else {
+        const updateData = {};
+        if (!existing.imageUrl) {
+          Object.assign(updateData, {
             imageUrl: data.imageUrl,
             imageAttribution: data.imageAttribution,
             imageLicense: data.imageLicense,
             imageSource: data.imageSource,
             botanicalNotes: existing.botanicalNotes || data.botanicalNotes
-          }
-        });
+          });
+        }
+        if (existing.cycle === 'LARGO' && existing.cycleMonths === 3 && data.cycleMonths === 6) {
+          updateData.cycleMonths = 6;
+        }
+        if (Object.keys(updateData).length) {
+          await db.plant.update({
+            where: { id: existing.id },
+            data: updateData
+          });
+        }
       }
     }
   }

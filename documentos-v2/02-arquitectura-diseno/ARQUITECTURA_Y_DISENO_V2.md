@@ -322,7 +322,7 @@ Esto permite **solo 1 cultivo activo por casilla**, manteniendo múltiples culti
 - **Prevención de errores:** separación visual de contextos (MSP vs comunidad; catálogo general vs mini-catálogo/historial) y etiquetas explícitas de estado/ciclo/cerca.
 - **Accesibilidad e inclusión (ISO/IEC 25010):** contraste WCAG AA, foco visible, objetivos táctiles mínimos, responsive en 4 dispositivos y soporte de tema claro/oscuro.
 
-### 3.2 Doble personalidad visual (retroalimentacin profesora / Audio V1)
+### 3.2 Doble personalidad visual (retroalimentación profesora / Audio V1)
 La retroalimentación de V1 indicó que el panel MSP funciona bien en formato formal, pero la experiencia comunitaria debía sentirse más "jugable". Por eso V2 define dos modos visuales explícitos (mismo producto, distinta personalidad según contexto):
 
 #### 3.2.1 Modo MSP (formal / institucional) - `body.kp-mode-msp`
@@ -363,7 +363,7 @@ El tablero 2D debe mostrar el progreso fenológico **directamente en la casilla*
 
 **Resultado esperado:** el usuario identifica en segundos en qué fase está cada planta y qué casillas están listas para cosecha/rotación.
 
-### 3.4 Representacin visual de tipo de huerto y tipo de cerca
+### 3.4 Representación visual de tipo de huerto y tipo de cerca
 Se diferencia visualmente el cerramiento del huerto en el tablero 2D (sobre `.garden-plot-shell`) para mejorar comprensión del contexto físico del huerto.
 
 | Cerca (valor) | Clase CSS | Compatibilidad | Tratamiento visual |
@@ -432,8 +432,8 @@ Para responder al audio de V1, se separa claramente la consulta del catálogo ge
 
 ---
 
-## 5. Anexos (pendientes)
-- [ ] Exportar este documento a `ARQUITECTURA_Y_DISENO_V2.pdf`
-- [ ] Incluir diagramas exportados en alta resolución (si se requiere)
-- [ ] Capturas/bocetos de UI (modo MSP vs Comunidad, cercas, ciclo, mapa)
-- [ ] Registrar uso de IA en `DECLARACION_USO_IA_V2.md` (coordinar con PM)
+## 5. Anexos y estado de cierre
+- [x] Exportar este documento a `ARQUITECTURA_Y_DISENO_V2.pdf`
+- [x] Diagramas Mermaid integrados en arquitectura y modelo ER V2
+- [x] Mecanismos UI implementados (modo MSP vs Comunidad, cercas, ciclo 25%–100%, mapa Ecuador, mini-catálogo e historial)
+- [ ] Confirmar herramienta exacta de IA de Ángel Barahona en `DECLARACION_USO_IA_V2.md` (coordinación con PM)

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 // Helper to parse .env without external dependencies
 function loadEnv(filePath) {
+  if (!fs.existsSync(filePath)) return {};
   const content = fs.readFileSync(filePath, 'utf8');
   const env = {};
   for (const line of content.split('\n')) {
@@ -21,9 +22,10 @@ function loadEnv(filePath) {
   return env;
 }
 
-const env = loadEnv('/root/kawsapacha-mvp/.env');
-const BASE_URL = 'https://kawsapacha.ejedigital.io';
-const HOST_HEADER = 'kawsapacha.ejedigital.io';
+const envFile = process.env.ENV_FILE || (fs.existsSync('.env') ? '.env' : '');
+const env = { ...(envFile ? loadEnv(envFile) : {}), ...process.env };
+const BASE_URL = (process.env.TEST_URL || 'https://kawsapacha.ejedigital.io').replace(/\/+$/, '');
+const HOST_HEADER = new URL(BASE_URL).host;
 
 console.log('--- INICIANDO SUITE DE PRUEBAS END-TO-END DE PRODUCCIÓN (KAWSAPACHA) ---');
 console.log(`Destino: ${BASE_URL} con encabezado Host: ${HOST_HEADER}`);
@@ -218,7 +220,10 @@ async function runTests() {
       password: pass,
       birthDate: '1995-04-12',
       gender: 'Femenino',
-      talents: 'Agricultura tradicional y manejo de compost'
+      talents: 'Agricultura tradicional y manejo de compost',
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      acceptedForumRules: true
     });
     logTest('Autenticación', 'Registro de nuevo usuario voluntario 1', res.status === 201 && res.body.user.role === 'VOLUNTARIO', u1Email);
     user1Data = res.body.user;
@@ -233,7 +238,10 @@ async function runTests() {
       password: pass,
       birthDate: '1998-09-20',
       gender: 'Masculino',
-      talents: 'Bio-riego y semillas nativas'
+      talents: 'Bio-riego y semillas nativas',
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      acceptedForumRules: true
     });
     logTest('Autenticación', 'Registro de nuevo usuario voluntario 2', res.status === 201 && res.body.user.role === 'VOLUNTARIO', u2Email);
     user2Data = res.body.user;

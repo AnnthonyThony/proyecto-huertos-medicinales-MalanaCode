@@ -5,29 +5,25 @@ function registerGamificationRoutes(app, ctx) {
     res.json({ points: user.points, level: user.level });
   }));
     app.get('/api/ranking', wrap(async (req, res) => {
-      if (req.query.status) {
-        const st = option(req.query.status, ['PENDIENTE', 'ACTIVO', 'OBSERVADO'], 'Estado');
-        where = { AND: [where, { status: st }] };
-      }
-
       const gardens = await prisma.garden.findMany({
         where: { status: 'ACTIVO' },
         include: {
           community: { select: { id: true, name: true, type: true } },
-          crops: { select: { id: true, activities: { where: { status: 'APROBADA' }, select: { pointsAwarded: true } } } }
+          crops: { select: { id: true, active: true, activities: { where: { status: 'APROBADA' }, select: { pointsAwarded: true } } } }
         }
       });
 
       const ranking = gardens.map(g => {
         const pts = g.crops.reduce((s, c) => s + c.activities.reduce((a, x) => a + x.pointsAwarded, 0), 0);
+        const activeCrops = g.crops.filter(c => c.active !== false).length;
         return {
           id: g.id,
           name: g.name,
           community: g.community.name,
           type: g.community.type,
-          activeCrops: g.crops.length,
+          activeCrops,
           approvedPoints: pts,
-          score: rankingScore(pts, g.crops.length)
+          score: rankingScore(pts, activeCrops)
         };
       }).filter(g => g.activeCrops > 0)
         .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'es'))
