@@ -50,7 +50,17 @@ class Client {
   async register(name, email, password) {
     const res = await this.req('/api/auth/register', {
       method: 'POST',
-      body: { name, email, password, birthDate: '1995-05-15', gender: 'OTRO', talents: 'Cuidado de hierbas' }
+      body: {
+        name,
+        email,
+        password,
+        birthDate: '1995-05-15',
+        gender: 'OTRO',
+        talents: 'Cuidado de hierbas',
+        acceptedTerms: true,
+        acceptedPrivacy: true,
+        acceptedForumRules: true
+      }
     });
     if (res.ok) this.user = res.data.user;
     return res;

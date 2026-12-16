@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 
 const BASE_URL = process.env.BASE_URL || 'https://kawsapacha.ejedigital.io';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@kawsapacha.ejedigital.dev';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 
 async function req(urlPath, options = {}) {
   const url = `${BASE_URL}${urlPath}`;
@@ -35,16 +37,30 @@ async function runConcurrencyAudit() {
   console.log('Objetivo:', BASE_URL);
   console.log('===============================================================\n');
 
+  if (!ADMIN_PASSWORD) {
+    throw new Error('Define la variable de entorno ADMIN_PASSWORD antes de ejecutar tests/test_audit_concurrency.mjs.');
+  }
+
   // 1. Logins
-  const admin = await login('admin@kawsapacha.ejedigital.dev', 'xsCIiV5Z9zl7Euna');
+  const admin = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
   let user;
   try {
     user = await login('colaborador_test_v2@kawsapacha.local', 'ClaveSegura2026*');
   } catch {
     const regRes = await req('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name: 'Colaborador V2 Test', email: 'colaborador_test_v2@kawsapacha.local', password: 'ClaveSegura2026*' })
+      body: JSON.stringify({
+        name: 'Colaborador V2 Test',
+        email: 'colaborador_test_v2@kawsapacha.local',
+        password: 'ClaveSegura2026*',
+        acceptedTerms: true,
+        acceptedPrivacy: true,
+        acceptedForumRules: true
+      })
     });
+    if (regRes.status !== 201) {
+      throw new Error(`No se pudo registrar usuario de prueba: HTTP ${regRes.status}`);
+    }
     user = await login('colaborador_test_v2@kawsapacha.local', 'ClaveSegura2026*');
   }
 
