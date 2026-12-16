@@ -2,9 +2,9 @@
 
 > **Instrucciones de uso para Anthony Minayo (PM):**
 > 1. Copia y pega cada sección en la **plantilla oficial de Word de la EPN** conservando estilos institucionales, encabezados y tabla de contenidos automática.
-> 2. Antes de exportar a `documentos-v2/00-gestion-proyecto/Proyecto-Version2-MalanaCode.pdf` (entrega: **17 de diciembre de 2026**), completa únicamente los **3 marcadores explícitos `[COMPLETAR ...]`**:
->    - El enlace público del video demostrativo (tras grabarlo el 16-dic).
->    - Las herramientas exactas de IA confirmadas por los 5 compañeros en la Sección 6.
+> 2. Antes de exportar a `documentos-v2/00-gestion-proyecto/Proyecto-Version2-MalanaCode.pdf` (entrega: **17 de diciembre de 2026**), completa únicamente los **3 pendientes explícitos**:
+>    - El enlace público del video demostrativo en la Sección 1.
+>    - La herramienta exacta de IA confirmada por **María Alquinga** en la Sección 4 (y su cita si aplica en la Sección 6).
 >    - Los conteos reales de ejecución QA de los 45 casos tras el cierre de Regresión de María Alquinga en la Sección 2.3.
 
 ---
@@ -96,12 +96,12 @@ La documentación V2 está centralizada en `documentos-v2/` por rol (`00-gestion
 
 | Integrante | Rol | Herramienta(s) de IA | Uso específico realizado | Revisión y validación humana |
 | :--- | :--- | :--- | :--- | :--- |
-| **Anthony Minayo** | Gestor del Proyecto | Antigravity (Gemini) | Planificación V2, Contrato Compartido, auditoría de PRs, corrección de inconsistencias de integración (`139ccc7`), guías de despliegue VPS y borrador del informe final. | Revisión manual de código y documentación, ejecución de `node --check` (42/42) y `npm test` (14/14), control de ramas y coordinación del equipo. |
-| **Nayia Cóndor** | Analista | `[COMPLETAR]` | Apoyo en resumen MSP 2017, textos legales V2 (LOPDP/Foro/Términos), matriz ISO/IEC 25010:2023 (9×40) y redacción Gherkin `HU-001..HU-018`. | Contraste directo contra Lineamientos MSP 2017, LOPDP, norma ISO 25010 y plantilla Word EPN. |
-| **Ángel Barahona** | Diseñador | `[COMPLETAR]` | Apoyo en hoja de estilos modular `kawsapacha-v2-playable.css` y diagramas Mermaid de `ARQUITECTURA_Y_DISENO_V2`. | Verificación manual de contraste AA, modo claro/oscuro, 4 breakpoints, CSP sin URLs externas y exportación PDF. |
-| **Mateo Yaguari** | Programador Backend | `[COMPLETAR]` | Apoyo en migraciones SQL aditivas Prisma, modularización por capas en `src/` y pruebas unitarias de dominio. | Revisión línea por línea, validación contra PostgreSQL 16 local (`prisma validate`, `migrate status`, `npm test`, concurrencia HTTP). |
-| **Lenin Jerez** | Programador Frontend | `[COMPLETAR]` | Apoyo en modularización de `public/js/modules/`, corrección de `P-015`, limpieza CSP y documentación frontend. | Revisión de código, verificación de sintaxis `node --check` y comprobación en navegador. |
-| **María Alquinga** | Tester (QA) | `[COMPLETAR]` | Apoyo en diseño de 45 casos de prueba (`P-001..P-031`, `PC-001..PC-014`), reporte de defectos y script `test_iso25010_v2.mjs`. | Diseño crítico de regresión V1 y ejecución real manual/automatizada con evidencias capturadas en la app desplegada. |
+| **Anthony Minayo** | Gestor del Proyecto | Antigravity (Gemini) | Planificación V2, Contrato Compartido, auditoría de PRs, corrección de inconsistencias de integración (`139ccc7` y `9851416`), guías de despliegue VPS y borrador del informe final. | Revisión manual de código y documentación, ejecución de `node --check` (50/50) y `npm test` (14/14), control de ramas y coordinación del equipo. |
+| **Nayia Cóndor** | Analista | Claude | Apoyo en redacción/estructuración del resumen MSP 2017, textos legales V2 (LOPDP/Foro/Términos), matriz ISO/IEC 25010:2023 (9×40) y criterios Gherkin `HU-001..HU-018`. | Contraste directo contra Lineamientos MSP 2017 y V1, corrección de actores `HU-001..HU-007`, revisión de 40 subcaracterísticas y trazabilidad RNF/HU/pruebas, exportación Word/PDF y commits/PR manuales. |
+| **Ángel Barahona** | Diseñador | OpenCode | Organización de `ARQUITECTURA_Y_DISENO_V2` y estructuración de `kawsapacha-v2-playable.css` conforme al contrato compartido V2. | Revisión manual de clases/rutas/campos contra contrato V2, arquitectura 3 capas, ER V2 y compatibilidad V1→V2, tildes/ortografía, coherencia de diagramas Mermaid y exportación del PDF. |
+| **Mateo Yaguari** | Programador Backend | ChatGPT y OpenAI Codex | Análisis del contrato V2, funcionalidades backend, migraciones Prisma, modularización, pruebas automatizadas, corrección de errores y documentación técnica. | Revisión de requisitos asignados, resultados de validaciones, cumplimiento del contrato compartido y verificación manual de commits y PR en GitHub. |
+| **Lenin Jerez** | Programador Frontend | ChatGPT y OpenAI Codex | ChatGPT: análisis de requisitos, planificación de refactorización, revisión de código, defectos, documentación y pruebas. OpenAI Codex: implementación, modularización frontend, corrección de errores y verificaciones locales. | Revisión de diffs antes de commits, verificación UI en navegador/DevTools, sintaxis JS (`npm run check` / `npm test`), revisión HTTP/consola/CSP, control de alcance de archivos, commits/PR manuales y revisión documental. |
+| **María Alquinga** | Tester (QA) | `[COMPLETAR CON HERRAMIENTA DE IA DE MARÍA]` | Apoyo en diseño de 45 casos de prueba (`P-001..P-031`, `PC-001..PC-014`), reporte de defectos y script `test_iso25010_v2.mjs`. | Diseño crítico de regresión V1 y ejecución real manual/automatizada con evidencias capturadas en la app desplegada. |
 
 ---
 
@@ -134,4 +134,7 @@ La documentación V2 está centralizada en `documentos-v2/` por rol (`00-gestion
 15. Bootstrap Team y GreenSock, *Bootstrap 5.3 Documentation* y *GSAP 3 Documentation*, 2025–2026. [En línea]. Disponible en: https://getbootstrap.com y https://gsap.com
 16. Docker, Inc., *Docker Compose Documentation*, 2025–2026. [En línea]. Disponible en: https://docs.docker.com/compose/
 17. Wikimedia Commons, *Colección de fotografías botánicas bajo licencias Creative Commons (CC0, CC BY, CC BY-SA)*, atribuciones detalladas en `codigo-v2/public/assets/ATTRIBUTION.json`.
-18. Google DeepMind / Antigravity, *Asistente de desarrollo basado en modelos Gemini* (herramienta de IA declarada en la Sección 4), 2026. `[AGREGAR CITA DE OTRAS HERRAMIENTAS DE IA QUE CONFIRMEN LOS INTEGRANTES]`
+18. Google DeepMind / Antigravity, *Asistente de desarrollo basado en modelos Gemini* (herramienta declarada en la Sección 4), 2026.
+19. Anthropic, *Claude* (asistente de IA utilizado para apoyo de análisis y estructuración documental declarado en la Sección 4), 2026. [En línea]. Disponible en: https://claude.ai
+20. OpenAI, *ChatGPT* y *OpenAI Codex* (herramientas de IA utilizadas para apoyo de desarrollo backend/frontend declaradas en la Sección 4), 2026. [En línea]. Disponible en: https://openai.com
+21. Anomaly / SST, *OpenCode* (asistente de IA utilizado para apoyo de diseño y documentación de arquitectura declarado en la Sección 4), 2026. [En línea]. Disponible en: https://opencode.ai `[AGREGAR CITA ADICIONAL SI MARÍA REPORTA OTRA HERRAMIENTA]`
