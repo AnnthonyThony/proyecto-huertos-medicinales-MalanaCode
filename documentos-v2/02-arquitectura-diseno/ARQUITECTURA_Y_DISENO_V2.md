@@ -436,4 +436,4 @@ Para responder al audio de V1, se separa claramente la consulta del catálogo ge
 - [x] Exportar este documento a `ARQUITECTURA_Y_DISENO_V2.pdf`
 - [x] Diagramas Mermaid integrados en arquitectura y modelo ER V2
 - [x] Mecanismos UI implementados (modo MSP vs Comunidad, cercas, ciclo 25%–100%, mapa Ecuador, mini-catálogo e historial)
-- [ ] Confirmar herramienta exacta de IA de Ángel Barahona en `DECLARACION_USO_IA_V2.md` (coordinación con PM)
+- [x] Herramienta exacta de IA de Ángel Barahona reportada al coordinador/PM (OpenCode; este chat) para consolidación en `DECLARACION_USO_IA_V2.md`
