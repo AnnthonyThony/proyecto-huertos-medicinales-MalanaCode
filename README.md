@@ -20,7 +20,7 @@ proyecto-huertos-medicinales-MalanaCode/
 ├── documentos-v1/                 # Documentación, plantillas y retroalimentación de Versión 1
 ├── codigo-v2/                     # Código fuente activo Versión 2 (modular y desplegable)
 │   ├── prisma/                    # Esquema PostgreSQL, migraciones versionadas y seeds
-│   ├── public/                    # Frontend (HTML5, CSS3, assets y js/modules/)
+│   ├── public/                    # Frontend (HTML5, CSS3 con kawsapacha-v2-playable.css, assets y 11 módulos en js/modules/)
 │   ├── scripts/                   # Scripts de arranque, configuración y respaldo
 │   ├── src/                       # Backend Express modular por capas:
 │   │   ├── config/                # Variables de entorno, Prisma, CSP/Helmet
@@ -41,7 +41,7 @@ proyecto-huertos-medicinales-MalanaCode/
 │   ├── .env.example               # Variables de entorno requeridas (sin secretos)
 │   └── package.json               # Dependencias y scripts V2
 ├── documentos-v2/                 # Documentación Versión 2 organizada por rol
-│   ├── 00-gestion-proyecto/       # Plan de trabajo, declaración de IA, guión video, informe PDF
+│   ├── 00-gestion-proyecto/       # Plan V2, acta de alineación, guía PR/VPS, declaración IA, guión video e informe final
 │   ├── 01-analisis-requisitos/    # Matriz ISO/IEC 25010:2023, HUs V2, textos legales y fuentes
 │   ├── 02-arquitectura-diseno/    # Arquitectura modular V2, modelo ER V2 y guía UI/UX
 │   ├── 03-herramientas-tecnologias/ # Stack actualizado, guía de refactorización y API V2
@@ -143,13 +143,14 @@ El contenedor `app` ejecuta automáticamente `scripts/start.sh` (migraciones Pri
 Ejecutar siempre dentro de `codigo-v2/` antes de abrir un Pull Request:
 
 ```bash
-# 1. Verificación de sintaxis estricta
+# 1. Verificación de sintaxis estricta (42 archivos JS de backend, frontend y seed)
 npm run check
 
-# 2. Pruebas unitarias de dominio (ciclo lunar, permisos, niveles, ranking)
+# 2. Pruebas unitarias de dominio (14 pruebas: ciclo lunar, permisos, niveles, cercas, bono horas, ranking)
 npm test
 
-# 3. Pruebas de integración y seguridad (con servidor activo)
+# 3. Suite automatizada ISO/IEC 25010:2023 y pruebas de integración (con servidor activo)
+TEST_URL=http://localhost:3000 node tests/quality/test_iso25010_v2.mjs
 node tests/test_roles_permissions.mjs
 node tests/test_v2_functional.mjs
 node tests/test_audit_concurrency.mjs
