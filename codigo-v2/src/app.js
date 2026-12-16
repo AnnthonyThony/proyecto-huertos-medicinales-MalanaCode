@@ -27,6 +27,7 @@ const {
   CHALLENGE_CATEGORIES,
   CHALLENGE_TARGET_TYPES,
   INVENTORY_CATEGORIES,
+  FENCE_TYPES,
   INVENTORY_MOVEMENT_TYPES,
   DRYING_STATUSES,
   MOON,
@@ -50,9 +51,6 @@ fs.mkdirSync(plantUploadDir, { recursive: true });
 app.disable('x-powered-by');
 /* security headers are configured in src/config/security.js */
 app.use(securityHeaders);
-app.use(express.json({ limit: '90kb' }));
-app.use(cookieParser());
-
 app.use(express.json({ limit: '90kb' }));
 app.use(cookieParser());
 
@@ -175,16 +173,19 @@ const optionalAuth = autenticacionOpcional;
 
 const requerirAutenticacion = envolverControlador(async (req, res, next) => {
   req.user = await identificarUsuario(req);
-  if (!req.user) lanzarError(401, 'Inicia sesión para continuar.');
+  if (!req.user) lanzarError(401, 'Tu sesión ha expirado o no has iniciado sesión. Ingresa nuevamente.');
   if (req.user.suspended) lanzarError(403, 'Tu cuenta ha sido suspendida. Comunícate con el administrador.');
   next();
 });
 const requireAuth = requerirAutenticacion;
 
-const requerirAdministrador = (req) => {
+const requerirAdministrador = (req, res, next) => {
   if (!req.user || req.user.role !== 'ADMINISTRADOR') {
-    lanzarError(403, 'Solo el administrador del sistema puede realizar esta acción.');
+    const err = new ApiError(403, 'No tienes permisos suficientes para realizar esta acción.');
+    if (typeof next === 'function') return next(err);
+    throw err;
   }
+  if (typeof next === 'function') return next();
 };
 const requireAdmin = requerirAdministrador;
 
@@ -304,6 +305,9 @@ const plantFields = body => {
       minAltitude: minAlt,
       maxAltitude: maxAlt,
       cycle: option(body.cycle, ['CORTO', 'LARGO'], 'Ciclo'),
+      cycleMonths: body.cycleMonths !== '' && body.cycleMonths != null
+        ? integer(body.cycleMonths, 1, 36, 'Duración del ciclo (meses)')
+        : (body.cycle === 'LARGO' ? 6 : 3),
       thermal: option(body.thermal, ['CALIENTE', 'FRIA'], 'Cualidad térmica'),
       imageUrl: urlOrEmpty(body.imageUrl),
       imageThumbUrl: urlOrEmpty(body.imageThumbUrl),
@@ -453,15 +457,18 @@ const incrementChallengeProgress = challengeService;
 
 const storage = multer.diskStorage({
   destination: uploadDir,
-  filename: (req, file, cb) => cb(null, crypto.randomUUID() + (file.mimetype === 'image/png' ? '.png' : '.jpg'))
+  filename: (req, file, cb) => {
+    const ext = file.mimetype === 'image/png' ? '.png' : file.mimetype === 'image/webp' ? '.webp' : '.jpg';
+    cb(null, crypto.randomUUID() + ext);
+  }
 });
 
 const upload = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, cb) => {
-    if (!['image/png', 'image/jpeg'].includes(file.mimetype)) {
-      return cb(new ApiError(400, 'Solo se admiten fotos JPG o PNG.'));
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.mimetype)) {
+      return cb(new ApiError(400, 'Solo se admiten fotos en formato JPG, PNG o WEBP.'));
     }
     cb(null, true);
   }
@@ -477,11 +484,15 @@ function checkImageSignature(file) {
   }
   const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   const jpg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  return file.mimetype === 'image/png' ? png : jpg;
+  const webp = bytes.subarray(0, 4).toString('ascii') === 'RIFF' && bytes.subarray(8, 12).toString('ascii') === 'WEBP';
+  if (file.mimetype === 'image/png') return png;
+  if (file.mimetype === 'image/jpeg') return jpg;
+  if (file.mimetype === 'image/webp') return webp;
+  return false;
 }
 
 
-const routeContext = { path, fs, crypto, express, multer, sharp, bcrypt, jwt, errorHandler, env, prisma, securityHeaders, cookieParser, auth, auditService, challengeService, imageService, app, uploadDir, plantUploadDir, ApiError, lanzarError, fail, envolverControlador, wrap, NOMBRE_COOKIE, cookieName, opcionesCookie, cookieOptions, usuarioPublico, publicUser, validarCadena, str, validarOpcion, option, validarNumero, number, validarEntero, integer, validarUrlOArchivo, urlOrEmpty, normalizarCorreo, emailNormalize, generarTokenUsuario, tokenFor, identificarUsuario, identify, autenticacionOpcional, optionalAuth, requerirAutenticacion, requireAuth, requerirAdministrador, requireAdmin, registrarAuditoria, logAudit, resolverAccesoComunidad, resolveCommunityAccess, authLimit, upload, uploadPlant, checkImageSignature, plantFields, incrementChallengeProgressLegacy, incrementChallengeProgress, SOILS, TASKS, MAX_GARDEN_ROWS, MAX_GARDEN_COLS, MAX_GARDEN_CELLS, IRRIGATION_TYPES, VALID_IRRIGATION, TALENT_CATEGORIES, TALENT_STATUSES, CHALLENGE_CATEGORIES, CHALLENGE_TARGET_TYPES, INVENTORY_CATEGORIES, INVENTORY_MOVEMENT_TYPES, DRYING_STATUSES, MOON, ALL_PERMISSIONS, PRESET_PROFILES, moonPhase, moonUpcoming, evaluateLunar, calcularBonoHoras, levelForPoints, rankingScore };
+const routeContext = { path, fs, crypto, express, multer, sharp, bcrypt, jwt, errorHandler, env, prisma, securityHeaders, cookieParser, auth, auditService, challengeService, imageService, app, uploadDir, plantUploadDir, ApiError, lanzarError, fail, envolverControlador, wrap, NOMBRE_COOKIE, cookieName, opcionesCookie, cookieOptions, usuarioPublico, publicUser, validarCadena, str, validarOpcion, option, validarNumero, number, validarEntero, integer, validarUrlOArchivo, urlOrEmpty, normalizarCorreo, emailNormalize, generarTokenUsuario, tokenFor, identificarUsuario, identify, autenticacionOpcional, optionalAuth, requerirAutenticacion, requireAuth, requerirAdministrador, requireAdmin, registrarAuditoria, logAudit, resolverAccesoComunidad, resolveCommunityAccess, authLimit, upload, uploadPlant, checkImageSignature, plantFields, incrementChallengeProgressLegacy, incrementChallengeProgress, SOILS, TASKS, MAX_GARDEN_ROWS, MAX_GARDEN_COLS, MAX_GARDEN_CELLS, IRRIGATION_TYPES, VALID_IRRIGATION, TALENT_CATEGORIES, TALENT_STATUSES, CHALLENGE_CATEGORIES, CHALLENGE_TARGET_TYPES, INVENTORY_CATEGORIES, FENCE_TYPES, INVENTORY_MOVEMENT_TYPES, DRYING_STATUSES, MOON, ALL_PERMISSIONS, PRESET_PROFILES, moonPhase, moonUpcoming, evaluateLunar, calcularBonoHoras, levelForPoints, rankingScore };
 
 const { registerAuthRoutes } = require('./routes/auth.routes');
 const { registerCommunityRoutes } = require('./routes/communities.routes');
@@ -507,12 +518,6 @@ registerAdminRoutes(app, routeContext);
 registerSystemRoutes(app, routeContext);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 app.use(errorHandler);
-
-if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => console.log(`Kawsapacha MVP disponible en puerto ${PORT}`));
-}
-
-module.exports = { app, prisma };
 
 const PORT = Number(process.env.PORT || 3000);
 if (require.main === module) {

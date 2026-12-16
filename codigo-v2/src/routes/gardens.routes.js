@@ -1,19 +1,21 @@
 function registerGardenRoutes(app, ctx) {
   with (ctx) {
+  const SOIL_TIPS = {
+    ARCILLOSO: ['Airear surcos y añadir materia orgánica para evitar encharcamientos (MSP 2017).'],
+    LIMOSO: ['Conservar humedad moderada y cubrir con mantillo natural para evitar costra superficial.'],
+    ARENOSO: ['Incorporar compost o humus y programar riegos ligeros más frecuentes.'],
+    MARGOSO: ['Suelo equilibrado ideal; mantener drenaje y aporte periódico de materia orgánica.'],
+    GREDOSO: ['Corregir acidez y mejorar drenaje con abono orgánico antes de la siembra.'],
+    PANTANOSO: ['Construir camellones elevados y zanjas de drenaje para especies tolerantes a humedad.']
+  };
+
   app.get('/api/huertos/mapa', optionalAuth, wrap(async (req, res) => {
     const where = { status: req.query.status ? option(req.query.status, ['PENDIENTE', 'ACTIVO', 'OBSERVADO'], 'Estado') : 'ACTIVO' };
     if (req.query.province) where.province = str(req.query.province, 'Provincia', 80);
-    if (req.query.soil) where.soil = str(req.query.soil, 'Suelo', 30);
+    if (req.query.soil) where.soil = option(req.query.soil, SOILS, 'Suelo');
     const gardens = await prisma.garden.findMany({ where, include: { community: { select: { name: true } }, _count: { select: { crops: { where: { active: true } } } } }, orderBy: { createdAt: 'desc' }, take: 200 });
     res.json({ gardens: gardens.map(g => ({ id: g.id, name: g.name, communityName: g.community.name, province: g.province, parish: g.parish, latitude: g.latitude, longitude: g.longitude, area: g.area, architecture: g.architecture, fence: g.fence, soil: g.soil, status: g.status, activeCropsCount: g._count.crops })) });
   }));
-    app.get('/__legacy/api/huertos/mapa', optionalAuth, wrap(async (req, res) => {
-      const where = { status: req.query.status ? option(req.query.status, ['PENDIENTE', 'ACTIVO', 'OBSERVADO'], 'Estado') : 'ACTIVO' };
-      if (req.query.province) where.province = str(req.query.province, 'Provincia', 80);
-      if (req.query.soil) where.soil = option(req.query.soil, SOILS, 'Suelo');
-      const gardens = await prisma.garden.findMany({ where, include: { community: { select: { name: true } }, _count: { select: { crops: { where: { active: true } } } } }, orderBy: { createdAt: 'desc' }, take: 200 });
-      res.json({ gardens: gardens.map(g => ({ id: g.id, name: g.name, communityName: g.community.name, province: g.province, parish: g.parish, latitude: g.latitude, longitude: g.longitude, area: g.area, architecture: g.architecture, fence: g.fence, soil: g.soil, status: g.status, activeCropsCount: g._count.crops })) });
-    }));
 
 
     app.get('/api/huertos', optionalAuth, wrap(async (req, res) => {
@@ -52,7 +54,7 @@ function registerGardenRoutes(app, ctx) {
         include: {
           community: { select: { id: true, name: true, ownerId: true } },
           createdBy: { select: { id: true, name: true } },
-          _count: { select: { crops: true } }
+          _count: { select: { crops: { where: { active: true } } } }
         },
         orderBy: { createdAt: 'desc' },
         take: 100
@@ -96,7 +98,7 @@ function registerGardenRoutes(app, ctx) {
           area,
           orientation: option(req.body.orientation || 'NORTE', ['NORTE', 'SUR', 'ESTE', 'OESTE'], 'Orientación'),
           architecture: option(req.body.architecture || 'TIERRA', ['TIERRA', 'VERTICAL', 'COLGANTE', 'PISO'], 'Tipología'),
-          fence: option(req.body.fence || 'NO', ['SI', 'NO'], 'Cerramiento'),
+          fence: option(req.body.fence || 'NINGUNA', Object.keys(FENCE_TYPES), 'Cerramiento'),
           soil: option(req.body.soil, SOILS, 'Suelo'),
           irrigation: option(req.body.irrigation || 'GOTEO', VALID_IRRIGATION, 'Riego'),
           fertilizer: option(req.body.fertilizer || 'COMPOST', ['COMPOST', 'HUMUS', 'ORGANICO', 'NINGUNO'], 'Abono'),
@@ -121,7 +123,7 @@ function registerGardenRoutes(app, ctx) {
 
 
     app.patch('/api/huertos/:id', requireAuth, wrap(async (req, res) => {
-      const garden = await prisma.garden.findUnique({ where: { id: req.params.id }, include: { crops: { select: { cell: true } } } });
+      const garden = await prisma.garden.findUnique({ where: { id: req.params.id }, include: { crops: { where: { active: true }, select: { cell: true } } } });
       if (!garden) fail(404, 'Huerto no encontrado.');
       const access = await resolveCommunityAccess(garden.communityId, req.user, 'EDIT_GARDENS');
 
@@ -135,7 +137,7 @@ function registerGardenRoutes(app, ctx) {
       if (req.body.area !== undefined && req.body.area !== '') data.area = number(req.body.area, 1, 400, 'Área');
       if (req.body.orientation) data.orientation = option(req.body.orientation, ['NORTE', 'SUR', 'ESTE', 'OESTE'], 'Orientación');
       if (req.body.architecture) data.architecture = option(req.body.architecture, ['TIERRA', 'VERTICAL', 'COLGANTE', 'PISO'], 'Tipología');
-      if (req.body.fence) data.fence = option(req.body.fence, ['SI', 'NO'], 'Cerramiento');
+      if (req.body.fence) data.fence = option(req.body.fence, Object.keys(FENCE_TYPES), 'Cerramiento');
       if (req.body.irrigation) data.irrigation = option(req.body.irrigation, VALID_IRRIGATION, 'Riego');
       if (req.body.fertilizer) data.fertilizer = option(req.body.fertilizer, ['COMPOST', 'HUMUS', 'ORGANICO', 'NINGUNO'], 'Abono');
       if (req.body.description !== undefined) data.description = str(req.body.description, 'Descripción', 400, true) || null;
@@ -297,7 +299,7 @@ function registerGardenRoutes(app, ctx) {
         isMember,
         userPermissions: userPerms,
         archivedCropsCount,
-        soilRecommendations: garden.soil === 'MARGOSO' ? ['Mantener drenaje y materia orgánica.'] : []
+        soilRecommendations: SOIL_TIPS[garden.soil] || []
       });
     }));
 
@@ -336,21 +338,24 @@ function registerGardenRoutes(app, ctx) {
         fail(403, 'Permiso denegado: se requiere VIEW_STATS.');
       }
 
+      const activeCrops = garden.crops.filter(c => c.active !== false);
       const totalCells = garden.rows * garden.cols;
-      const occupiedCells = garden.crops.length;
+      const occupiedCells = activeCrops.length;
       const freeCells = Math.max(0, totalCells - occupiedCells);
       const stages = { PREPARACION: 0, SIEMBRA: 0, CRECIMIENTO: 0, COSECHA: 0 };
       const thermal = { CALIENTE: 0, FRIA: 0 };
       const activitiesByStatus = { PENDIENTE: 0, APROBADA: 0, RECHAZADA: 0 };
-      const activitiesByTask = { PREPARACION: 0, SIEMBRA: 0, RIEGO: 0, CUIDADO: 0, COSECHA: 0 };
+      const activitiesByTask = Object.fromEntries(TASKS.map(t => [t, 0]));
       let lunarOptimalCount = 0;
       let totalActivities = 0;
       let totalApprovedPoints = 0;
       const contributorMap = new Map();
 
-      for (const c of garden.crops) {
+      for (const c of activeCrops) {
         if (stages[c.stage] !== undefined) stages[c.stage]++;
         if (thermal[c.plant.thermal] !== undefined) thermal[c.plant.thermal]++;
+      }
+      for (const c of garden.crops) {
         for (const a of c.activities) {
           totalActivities++;
           if (activitiesByStatus[a.status] !== undefined) activitiesByStatus[a.status]++;

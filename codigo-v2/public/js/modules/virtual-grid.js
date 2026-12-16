@@ -34,7 +34,7 @@ const STAGE_PROGRESS = Object.freeze({
 });
 
 export function createVirtualGridModule({
-  $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select,
+  $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select, form,
   openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
   activityCard, request, post, playAchievement
 }) {
@@ -301,15 +301,113 @@ export function createVirtualGridModule({
                       ${Number.isInteger(cycleMonths) && cycleMonths > 0 ? `<span class="kp-cycle-badge badge text-bg-light">Ciclo estimado: ${e(cycleMonths)} ${cycleMonths === 1 ? 'mes' : 'meses'}</span>` : ''}
                     </div>
                     ${renderGrowthIndicator(crop.stage)}
-                    <div class="small text-muted mt-2">
+                    <div class="small text-muted mt-2 mb-3">
                       ${crop.createdAt ? `<div>Registrado: ${e(shortDate(crop.createdAt))}</div>` : ''}
                       ${crop.technique ? `<div>Técnica: ${e(cap(crop.technique))}</div>` : ''}
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-forest mt-auto align-self-start" data-action="crop-detail" data-id="${e(crop.id)}">Consultar cultivo</button>
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                      <button type="button" class="btn btn-sm btn-outline-forest" data-action="crop-detail" data-id="${e(crop.id)}">Consultar cultivo</button>
+                      ${state.gardenDetail?.canManageCrops ? `<button type="button" class="kp-rotate-btn btn-sm" data-action="rotate-crop" data-id="${e(crop.id)}">${icon('arrow-repeat')} Finalizar ciclo / Rotar</button>` : ''}
+                    </div>
                   </article>
                 </div>`;
             }).join('')}
           </div>`}`;
+  }
+
+  function renderHistoryCatalog() {
+    const history = state.gardenHistory || [];
+    if (!history.length) {
+      return '<div class="garden-log-empty">Aún no existen ciclos finalizados en este huerto. Cuando coseches y pulses «Finalizar ciclo / Rotar casilla», el cultivo se archivará aquí conservando sus evidencias y puntos.</div>';
+    }
+    return `
+      <p class="small text-muted mb-3">${history.length} ${history.length === 1 ? 'ciclo archivado' : 'ciclos archivados'} (todas las evidencias y puntos se conservan intactos).</p>
+      <div class="row row-cols-1 row-cols-md-2 g-3">
+        ${history.map(crop => {
+          const plant = crop.plant || {};
+          const approvedCount = crop._count?.activities ?? 0;
+          return `
+            <div class="col">
+              <article class="kp-history-card h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <div>
+                    <span class="badge text-bg-secondary font-monospace me-1">Casilla ${e(crop.cell)}</span>
+                    <span class="tag ${plant.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${plant.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca / fría'}</span>
+                  </div>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">${icon('check2-circle')} ${e(approvedCount)} evidencias</span>
+                </div>
+                <h3 class="kp-history-title h6 mt-2">${e(plant.commonName || 'Especie archivada')}</h3>
+                <p class="kp-history-meta fst-italic mb-2">${e(plant.scientific || '')}</p>
+                <div class="small text-muted">
+                  <div>${icon('calendar-check')} Finalizado: <strong>${e(shortDate(crop.finishedAt))}</strong></div>
+                  <div>${icon('layers')} Técnica: ${e(cap(crop.technique))} · Propagación: ${e(cap(crop.propagation))}</div>
+                  ${crop.rotationNote ? `<div class="mt-1 fst-italic">«${e(crop.rotationNote)}»</div>` : ''}
+                </div>
+              </article>
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function rotateCropModal(cropId) {
+    const g = state.gardenDetail?.garden;
+    const c = g?.crops?.find(x => x.id === cropId);
+    if (!g || !c) return;
+    const recommended = (state.plants || []).filter(p => p.soils?.some(s => s.soil === g.soil) && p.id !== c.plantId);
+    const others = (state.plants || []).filter(p => !recommended.some(r => r.id === p.id));
+    const plantOptions = [
+      ['', 'Solo archivar ciclo y dejar la casilla libre'],
+      ...recommended.map(p => [p.id, `★ ${p.commonName} (${p.scientific}) — Recomendada para suelo ${cap(g.soil)}`]),
+      ...others.map(p => [p.id, `${p.commonName} (${p.scientific})`])
+    ];
+
+    form(
+      'rotate-crop',
+      `<input type="hidden" name="gardenId" value="${e(g.id)}">
+       <input type="hidden" name="cropId" value="${e(c.id)}">
+       <div class="p-3 rounded-3 bg-paper border mb-3 small">
+         <strong>Casilla ${e(c.cell)} · ${e(c.plant.commonName)}</strong>
+         <p class="mb-0 text-muted mt-1">Al finalizar este ciclo, todas las evidencias fotográficas y puntos acreditados se conservarán intactos en el <strong>Historial de Ciclos Cosechados</strong>.</p>
+       </div>
+       <div class="mb-3">
+         <label class="field-label" for="f_rotationNote">Nota de cierre o cosecha (opcional)</label>
+         <textarea id="f_rotationNote" name="rotationNote" class="form-control" rows="2" maxlength="500" placeholder="Ej.: Cosecha finalizada satisfactoriamente en luna menguante..."></textarea>
+       </div>
+       <div class="mb-3">
+         ${select('¿Deseas sembrar una nueva especie en esta misma casilla?', 'replacementPlantId', plantOptions, '')}
+       </div>
+       <div class="form-grid mb-2">
+         ${select('Técnica de siembra (si reemplazas)', 'technique', ['SURCOS', 'TERRAZAS', 'CAMELLONES', 'RECIPIENTES'], 'SURCOS')}
+         ${select('Propagación (si reemplazas)', 'propagation', ['SEMILLAS', 'ESTACAS', 'ESQUEJES', 'PLANTULAS'], 'SEMILLAS')}
+       </div>
+       <div>
+         <label class="field-label" for="f_rot_notes">Notas para el nuevo ciclo (opcional)</label>
+         <input id="f_rot_notes" name="notes" type="text" class="form-control" maxlength="300" placeholder="Ej.: Rotación recomendada para descansar el suelo">
+       </div>`,
+      'Finalizar ciclo y confirmar',
+      'md',
+      `Finalizar ciclo / Rotar casilla ${c.cell}`,
+      g.name
+    );
+  }
+
+  async function submitRotateCrop(values) {
+    const payload = {
+      rotationNote: values.rotationNote || ''
+    };
+    if (values.replacementPlantId) {
+      payload.replacement = {
+        plantId: values.replacementPlantId,
+        technique: values.technique || 'SURCOS',
+        propagation: values.propagation || 'SEMILLAS',
+        notes: values.notes || ''
+      };
+    }
+    const out = await post(`/api/huertos/${encodeURIComponent(values.gardenId)}/cultivos/${encodeURIComponent(values.cropId)}/rotar`, payload);
+    closeModal();
+    toast(out.message || 'Ciclo finalizado y archivado correctamente.');
+    playAchievement('crop-seeded');
+    await render();
   }
 
   function setGardenTab(tab) {
@@ -325,6 +423,8 @@ export function createVirtualGridModule({
       }
       if (button) {
         button.setAttribute('aria-pressed', name === tab ? 'true' : 'false');
+        button.setAttribute('aria-selected', name === tab ? 'true' : 'false');
+        button.classList.toggle('active', name === tab);
         button.classList.toggle('btn-forest', name === tab);
         button.classList.toggle('btn-outline-forest', name !== tab);
       }
@@ -418,9 +518,9 @@ export function createVirtualGridModule({
         <div>
           <div class="panel">
             <nav class="kp-garden-tabs d-flex gap-2 flex-wrap mb-3" aria-label="Vistas del huerto">
-              <button type="button" id="garden-tab-board" class="btn fw-semibold ${gardenTab === 'board' ? 'btn-forest' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="board" aria-controls="garden-panel-board" aria-pressed="${gardenTab === 'board'}">Tablero 2D (Espejo Digital)</button>
-              <button type="button" id="garden-tab-catalog" class="btn fw-semibold ${gardenTab === 'catalog' ? 'btn-forest' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="catalog" aria-controls="garden-panel-catalog" aria-pressed="${gardenTab === 'catalog'}">Mis Plantas Activas del Huerto</button>
-              <button type="button" id="garden-tab-history" class="btn fw-semibold ${gardenTab === 'history' ? 'btn-forest' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="history" aria-controls="garden-panel-history" aria-pressed="${gardenTab === 'history'}">Historial de Ciclos Cosechados</button>
+              <button type="button" id="garden-tab-board" class="btn fw-semibold ${gardenTab === 'board' ? 'btn-forest active' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="board" aria-controls="garden-panel-board" aria-pressed="${gardenTab === 'board'}" aria-selected="${gardenTab === 'board'}">Tablero 2D (Espejo Digital)</button>
+              <button type="button" id="garden-tab-catalog" class="btn fw-semibold ${gardenTab === 'catalog' ? 'btn-forest active' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="catalog" aria-controls="garden-panel-catalog" aria-pressed="${gardenTab === 'catalog'}" aria-selected="${gardenTab === 'catalog'}">Mis Plantas Activas (${(g.crops || []).length})</button>
+              <button type="button" id="garden-tab-history" class="btn fw-semibold ${gardenTab === 'history' ? 'btn-forest active' : 'btn-outline-forest'}" data-action="garden-tab" data-garden-tab="history" aria-controls="garden-panel-history" aria-pressed="${gardenTab === 'history'}" aria-selected="${gardenTab === 'history'}">Historial de Ciclos (${(state.gardenHistory || []).length})</button>
             </nav>
             <section id="garden-panel-board" role="region" aria-labelledby="garden-tab-board" ${gardenTab !== 'board' ? 'hidden class="d-none"' : ''}>
             <div class="section-heading mt-0 mb-3">
@@ -483,7 +583,7 @@ export function createVirtualGridModule({
             </section>
             <section id="garden-panel-history" role="region" aria-labelledby="garden-tab-history" ${gardenTab !== 'history' ? 'hidden class="d-none"' : ''}>
               <h2 class="card-title mb-2">Historial de Ciclos Cosechados</h2>
-              <p class="kp-inline-notice mb-0">La consulta del historial de ciclos está pendiente de integración con el servidor. Los cultivos en etapa de cosecha aún pertenecen al huerto activo.</p>
+              <div id="gardenHistoryMount">${renderHistoryCatalog()}</div>
             </section>
           </div>
 
@@ -718,7 +818,8 @@ export function createVirtualGridModule({
 
     const footerActions = `
       <div class="d-flex justify-content-between align-items-center w-100 gap-2 flex-wrap">
-        <div>
+        <div class="d-flex gap-2 flex-wrap">
+          ${canEditCrop ? `<button type="button" class="kp-rotate-btn btn-sm" data-action="rotate-crop" data-id="${e(c.id)}">${icon('arrow-repeat')} Finalizar ciclo / Rotar</button>` : ''}
           ${canEditCrop && approvedActivities.length === 0 ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete-crop" data-id="${e(c.id)}" data-gid="${e(c.gardenId)}">${icon('trash')} Liberar casilla</button>` : ''}
         </div>
         <div class="d-flex gap-2">
@@ -901,7 +1002,7 @@ export function createVirtualGridModule({
   }
 
   return { renderParcelCell, getFilteredGardenCells, renderGardenGridOrTable, gardenPage,
-    cropModal, cropDetailModal, refreshGardenGridMount, setGridView, resetGridFilters,
-    updateGridSearch, updateGridFilter, renderActiveCropsCatalog, setGardenTab,
-    updateActiveCropsSearch, deleteCrop, scrollGardenLog, submitCrop };
+    cropModal, cropDetailModal, rotateCropModal, submitRotateCrop, refreshGardenGridMount,
+    setGridView, resetGridFilters, updateGridSearch, updateGridFilter, renderActiveCropsCatalog,
+    setGardenTab, updateActiveCropsSearch, deleteCrop, scrollGardenLog, submitCrop };
 }

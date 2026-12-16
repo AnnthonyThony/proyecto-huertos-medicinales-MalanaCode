@@ -24,6 +24,32 @@ export function createAuthModule({
               ${select('Género', 'gender', [['', 'Seleccionar'], ['FEMENINO', 'Femenino'], ['MASCULINO', 'Masculino'], ['OTRO', 'Otro'], ['PREFIERO_NO_DECIR', 'Prefiero no indicar']])}
             </div>
             ${field('Talentos o conocimientos ancestrales', 'talents', 'text', '')}
+            <fieldset class="mt-2 p-3 rounded-3 bg-paper border">
+              <legend class="small fw-bold mb-2">Consentimientos obligatorios (Versión 2.0)</legend>
+              <div class="d-grid gap-2 small">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="f_acceptedTerms" name="acceptedTerms" value="true">
+                  <label class="form-check-label" for="f_acceptedTerms">
+                    Acepto los <strong>Términos y Condiciones de Uso</strong> de Kawsapacha.
+                    <button type="button" class="link-inline small ms-1" data-action="open-legal-doc" data-doc="terms">Leer documento</button>
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="f_acceptedPrivacy" name="acceptedPrivacy" value="true">
+                  <label class="form-check-label" for="f_acceptedPrivacy">
+                    Acepto la <strong>Política de Uso y Protección de Datos Personales (LOPDP)</strong>.
+                    <button type="button" class="link-inline small ms-1" data-action="open-legal-doc" data-doc="privacy">Leer documento</button>
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="f_acceptedForumRules" name="acceptedForumRules" value="true">
+                  <label class="form-check-label" for="f_acceptedForumRules">
+                    Acepto las <strong>Reglas de Participación en el Foro «La Asamblea»</strong>.
+                    <button type="button" class="link-inline small ms-1" data-action="open-legal-doc" data-doc="forum">Leer documento</button>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
           ` : ''}
         </div>
       </form>`;
@@ -74,8 +100,15 @@ export function createAuthModule({
     );
   }
 
-  async function registerUser(values) {
-    const out = await post('/api/auth/register', values);
+  async function registerUser(values, formEl) {
+    const acceptedTerms = formEl ? Boolean(formEl.querySelector('input[name="acceptedTerms"]')?.checked) : values.acceptedTerms === 'true' || values.acceptedTerms === true;
+    const acceptedPrivacy = formEl ? Boolean(formEl.querySelector('input[name="acceptedPrivacy"]')?.checked) : values.acceptedPrivacy === 'true' || values.acceptedPrivacy === true;
+    const acceptedForumRules = formEl ? Boolean(formEl.querySelector('input[name="acceptedForumRules"]')?.checked) : values.acceptedForumRules === 'true' || values.acceptedForumRules === true;
+    if (!acceptedTerms || !acceptedPrivacy || !acceptedForumRules) {
+      throw new Error('Debes aceptar los términos y condiciones, la política de uso de datos personales y las reglas de participación del foro para registrarte.');
+    }
+    const payload = { ...values, acceptedTerms: true, acceptedPrivacy: true, acceptedForumRules: true };
+    const out = await post('/api/auth/register', payload);
     state.user = out.user;
     state.moon = null;
     closeModal();

@@ -15,9 +15,9 @@ function registerActivityRoutes(app, ctx) {
           if (!access.permissions.includes('UPLOAD_EVIDENCE') && !access.isOwner && !access.isAdmin) {
             fail(403, 'No tienes permiso para subir evidencias fotográficas (UPLOAD_EVIDENCE).');
           }
-          if (!checkImageSignature(req.file)) fail(400, 'El archivo no es una imagen JPG o PNG válida.');
+          if (!checkImageSignature(req.file)) fail(400, 'El archivo no corresponde a una imagen JPG, PNG o WEBP válida.');
         } else {
-          fail(400, 'Adjunta una foto JPG o PNG (máximo 5 MB).');
+          fail(400, 'Adjunta una fotografía en formato JPG, PNG o WEBP (máximo 5 MB).');
         }
 
         const task = option(req.body.task, TASKS, 'Tipo de actividad');
@@ -136,6 +136,11 @@ function registerActivityRoutes(app, ctx) {
       const data = {};
       if (req.body.note) data.note = str(req.body.note, 'Descripción', 600);
       if (req.body.task) data.task = option(req.body.task, TASKS, 'Tipo de actividad');
+      if (req.body.hoursWorked !== undefined) {
+        data.hoursWorked = req.body.hoursWorked === '' || req.body.hoursWorked === null
+          ? null
+          : number(req.body.hoursWorked, 0.25, 12, 'Horas trabajadas');
+      }
 
       const updated = await prisma.activity.update({ where: { id: activity.id }, data });
       res.json({ activity: updated });
@@ -189,7 +194,13 @@ function registerActivityRoutes(app, ctx) {
             where: { id: updatedUser.id },
             data: { level: levelForPoints(updatedUser.points) }
           });
-          const stage = current.task === 'COSECHA' ? 'COSECHA' : current.task === 'SIEMBRA' ? 'SIEMBRA' : ['RIEGO', 'CUIDADO'].includes(current.task) ? 'CRECIMIENTO' : null;
+          const stage = current.task === 'COSECHA'
+            ? 'COSECHA'
+            : current.task === 'SIEMBRA'
+              ? 'SIEMBRA'
+              : ['RIEGO', 'CUIDADO', 'BANO_PLANTAS'].includes(current.task)
+                ? 'CRECIMIENTO'
+                : null;
           if (stage) await tx.crop.update({ where: { id: current.cropId }, data: { stage } });
 
           await incrementChallengeProgress(tx, current.volunteerId, 'ACTIVITIES_APPROVED', 1);

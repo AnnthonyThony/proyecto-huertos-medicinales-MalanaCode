@@ -1,9 +1,9 @@
 import { state, TASKS, TASK_LABELS } from './state.js';
 
-const ACTIVITY_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png'];
+const ACTIVITY_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const ACTIVITY_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
-const V2_ONLY_TASKS = new Set(['BANO_PLANTAS', 'LIMPIEZA', 'SECADO', 'EMPAQUETADO']);
-const WRITABLE_TASKS = TASKS.filter(task => !V2_ONLY_TASKS.has(task));
+const WRITABLE_TASKS = [...TASKS];
+const WRITABLE_TASK_OPTIONS = WRITABLE_TASKS.map(task => [task, TASK_LABELS[task] || task]);
 
 export function validateActivityPhoto(files) {
   if (!files?.length || (files.length === 1 && !files[0]?.name)) {
@@ -17,10 +17,10 @@ export function validateActivityPhoto(files) {
     return 'La fotografía seleccionada está vacía. Selecciona otra imagen.';
   }
   if (!ACTIVITY_PHOTO_MIME_TYPES.includes(photo.type)) {
-    return 'Selecciona una fotografía en formato JPG o PNG.';
+    return 'Selecciona una fotografía en formato JPG, PNG o WEBP.';
   }
   if (photo.size > ACTIVITY_PHOTO_MAX_BYTES) {
-    return 'La fotografía supera el tamaño máximo permitido de 5 MB. Reduce su tamaño o selecciona otra imagen JPG o PNG.';
+    return 'La fotografía supera el tamaño máximo permitido de 5 MB. Reduce su tamaño o selecciona otra imagen (JPG, PNG o WEBP).';
   }
   return null;
 }
@@ -190,7 +190,7 @@ export function createActivitiesModule({
               <button type="button" class="btn btn-sm btn-outline-danger" data-action="reject-activity" data-id="${e(a.id)}">${icon('x-lg')} Rechazar</button>
             ` : ''}
             ${allowEdit ? `
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-activity" data-id="${e(a.id)}" data-task="${e(a.task)}" data-note="${e(a.note)}">${icon('pencil')} Editar</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="edit-activity" data-id="${e(a.id)}" data-task="${e(a.task)}" data-note="${e(a.note)}" data-hours="${e(a.hoursWorked ?? '')}">${icon('pencil')} Editar</button>
             ` : ''}
           </div>
         </div>
@@ -221,7 +221,13 @@ export function createActivitiesModule({
               <span>${icon('geo-alt')} Casilla <strong>${e(c?.cell || '')}</strong></span>
             </div>
             <div class="d-grid gap-3">
-              ${select('Labor agrícola', 'task', WRITABLE_TASKS, initTask)}
+              ${select('Labor agrícola (8 labores MSP + riego)', 'task', WRITABLE_TASK_OPTIONS, initTask)}
+
+              <div>
+                <label class="field-label" for="f_hoursWorked">Horas trabajadas (opcional · 0.25 a 12 h)</label>
+                <input type="number" id="f_hoursWorked" name="hoursWorked" class="form-control" min="0.25" max="12" step="0.25" placeholder="Ej.: 1.5">
+                <div class="tiny-note text-muted mt-1">${icon('clock')} Bono comunitario al aprobar: +2 pts por hora completa (tope +8 pts por jornada).</div>
+              </div>
 
               <div id="irrigationWrap" style="${initTask === 'RIEGO' ? '' : 'display:none'}">
                 ${select('Tipo de riego aplicado', 'irrigationType', [
@@ -275,7 +281,7 @@ export function createActivitiesModule({
           subtitle: 'Adjunta una fotografía real de la labor',
           html: `
             <div class="mb-3">
-              <label class="field-label" for="activityPhoto">Fotografía real de evidencia (JPG/PNG, máx. 5 MB)</label>
+              <label class="field-label" for="activityPhoto">Fotografía real de evidencia (JPG, PNG o WEBP · máx. 5 MB)</label>
               <input class="form-control" id="activityPhoto" name="photo" type="file" accept="${ACTIVITY_PHOTO_MIME_TYPES.join(',')}" capture="environment" required>
               <div id="activityPhotoPreview" class="mt-2 d-none text-center p-2 bg-light border rounded-3">
                 <img src="" alt="Vista previa de evidencia" class="modal-photo-preview border rounded-3" style="max-height: 190px; object-fit: contain;">
@@ -352,9 +358,9 @@ export function createActivitiesModule({
     });
   }
 
-  function editActivityModal(id, task, note) {
+  function editActivityModal(id, task, note, hoursWorked = '') {
     if (!WRITABLE_TASKS.includes(task)) {
-      toast('Esta labor todavía no se puede editar desde el formulario actual.', false);
+      toast('Labor agrícola no reconocida para edición.', false);
       return;
     }
     form(
@@ -362,7 +368,11 @@ export function createActivitiesModule({
       `<input type="hidden" name="id" value="${e(id)}">
        <p class="modal-intro mb-3">Corrige los datos de tu actividad pendiente antes de ser revisada.</p>
        <div class="d-grid gap-3">
-         ${select('Labor agrícola', 'task', WRITABLE_TASKS, task)}
+         ${select('Labor agrícola', 'task', WRITABLE_TASK_OPTIONS, task)}
+         <div>
+           <label class="field-label" for="editActivityHours">Horas trabajadas (opcional · 0.25 a 12 h)</label>
+           <input id="editActivityHours" class="form-control" type="number" name="hoursWorked" min="0.25" max="12" step="0.25" value="${e(hoursWorked || '')}" placeholder="Ej.: 2">
+         </div>
          <div>
            <label class="field-label" for="editActivityNote">Descripción de la labor</label>
            <textarea id="editActivityNote" class="form-control" name="note" rows="3" required maxlength="600">${e(note)}</textarea>
@@ -426,6 +436,15 @@ export function createActivitiesModule({
     const photoError = validateActivityPhoto(formData.getAll('photo'));
     if (photoError) throw new Error(photoError);
     if (!WRITABLE_TASKS.includes(formData.get('task'))) throw new Error('Selecciona una de las labores agrícolas disponibles.');
+    const rawHours = String(formData.get('hoursWorked') || '').trim();
+    if (!rawHours) {
+      formData.delete('hoursWorked');
+    } else {
+      const h = Number(rawHours);
+      if (!Number.isFinite(h) || h < 0.25 || h > 12) {
+        throw new Error('Horas trabajadas: ingresa un valor entre 0.25 y 12 horas.');
+      }
+    }
     if (formData.get('task') !== 'COSECHA') {
       formData.delete('harvestPart');
       formData.delete('harvestQuantity');
@@ -443,7 +462,20 @@ export function createActivitiesModule({
 
   async function editActivity(values) {
     if (!WRITABLE_TASKS.includes(values.task)) throw new Error('Selecciona una de las labores agrícolas disponibles.');
-    await post(`/api/actividades/${encodeURIComponent(values.id)}`, { task: values.task, note: values.note }, 'PATCH');
+    const payload = { task: values.task, note: values.note };
+    if (values.hoursWorked !== undefined) {
+      const raw = String(values.hoursWorked).trim();
+      if (!raw) {
+        payload.hoursWorked = null;
+      } else {
+        const h = Number(raw);
+        if (!Number.isFinite(h) || h < 0.25 || h > 12) {
+          throw new Error('Horas trabajadas: ingresa un valor entre 0.25 y 12 horas.');
+        }
+        payload.hoursWorked = h;
+      }
+    }
+    await post(`/api/actividades/${encodeURIComponent(values.id)}`, payload, 'PATCH');
     closeModal();
     toast('Actividad pendiente actualizada.');
     await refreshAfterActivityWrite();

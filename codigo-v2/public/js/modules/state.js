@@ -16,6 +16,10 @@ export const state = {
   gardenDetail: null,
   gardenStats: null,
   gardenActivities: [],
+  gardenHistory: [],
+  mapGardens: [],
+  adminPlantProposals: [],
+  adminForumReports: [],
   screen: 'inicio',
   gardenId: null,
   filter: 'TODAS',
@@ -109,19 +113,18 @@ export const TALENT_STATUS_LABELS = {
 };
 export const INVENTORY_CATEGORIES = {
   HERRAMIENTAS: 'Herramientas y Equipamiento',
-  IMPLEMENTOS: 'Implementos',
+  IMPLEMENTOS: 'Implementos y Equipos Auxiliares',
   SEMILLAS: 'Semillas y Material Genético',
   ABONOS: 'Abonos y Biopreparados'
 };
-// Vista temporal compatible con el selector de bodega V1.
-export const INVENTORY_CATEGORIES_V1 = Object.fromEntries(
-  Object.entries(INVENTORY_CATEGORIES).filter(([category]) => category !== 'IMPLEMENTOS')
-);
+// Mantiene compatibilidad con referencias existentes usando las 4 categorías oficiales V2.
+export const INVENTORY_CATEGORIES_V1 = INVENTORY_CATEGORIES;
 
 export const AUDIT_ACTION_LABELS = {
   USER_REGISTERED: 'Cuenta registrada',
   USER_LOGIN: 'Inicio de sesión',
   PROFILE_UPDATED: 'Perfil actualizado',
+  USER_PROFILE_UPDATED: 'Perfil actualizado',
   USER_SUSPENDED: 'Usuario suspendido',
   USER_REACTIVATED: 'Usuario reactivado',
   COMMUNITY_CREATED: 'Comunidad creada',
@@ -140,13 +143,20 @@ export const AUDIT_ACTION_LABELS = {
   CROP_CREATED: 'Cultivo asignado',
   CROP_UPDATED: 'Cultivo actualizado',
   CROP_DELETED: 'Casilla liberada',
+  CROP_ROTATED: 'Ciclo rotado y archivado',
   ACTIVITY_REGISTERED: 'Actividad registrada',
   ACTIVITY_UPDATED: 'Actividad editada',
   ACTIVITY_REVIEWED: 'Evidencia revisada',
+  ACTIVITY_VALIDATED: 'Evidencia validada',
   PLANT_CREATED: 'Planta registrada',
   PLANT_UPDATED: 'Planta actualizada',
   PLANT_DELETED: 'Planta eliminada',
-  PLANT_IMAGE_UPLOADED: 'Fotografía botánica subida'
+  PLANT_PROPOSAL_CREATED: 'Propuesta de planta enviada',
+  PLANT_PROPOSAL_REVIEWED: 'Propuesta de planta revisada (MSP)',
+  PLANT_IMAGE_UPLOADED: 'Fotografía botánica subida',
+  FORUM_POST_CREATED: 'Publicación creada en foro',
+  FORUM_REPORT_CREATED: 'Reporte de foro creado',
+  FORUM_REPORT_REVIEWED: 'Moderación de foro aplicada'
 };
 
 export const ARCH_IMAGES = {

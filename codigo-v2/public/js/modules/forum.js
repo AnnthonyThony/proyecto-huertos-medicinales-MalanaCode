@@ -17,6 +17,7 @@ export function createForumModule({
   let searchTimer = null;
   let detailRequestId = 0;
   let activePost = null;
+  let forumTab = 'posts';
 
   const onForumRoute = () => (globalThis.location?.hash.replace(/^#/, '').split('/')[0] || state.screen) === 'asamblea';
   const inForum = () => state.screen === 'asamblea' && onForumRoute() && Boolean(document.getElementById('forumPage'));
@@ -157,9 +158,13 @@ export function createForumModule({
     const loadId = ++forumLoadId;
     const categoriesPromise = request('/api/foro/categorias');
     const postsPromise = loadForumPosts(false);
+    const reportsPromise = state.user?.role === 'ADMINISTRADOR'
+      ? request('/api/admin/foro/reportes').catch(() => ({ reports: [] }))
+      : Promise.resolve({ reports: [] });
     const postRequestId = postsRequestId;
-    const [categoriesResult, postsResult] = await Promise.allSettled([categoriesPromise, postsPromise]);
+    const [categoriesResult, postsResult, reportsResult] = await Promise.allSettled([categoriesPromise, postsPromise, reportsPromise]);
     if (loadId !== forumLoadId || postRequestId !== postsRequestId || state.screen !== 'asamblea' || !onForumRoute()) return null;
+    if (reportsResult.status === 'fulfilled') state.adminForumReports = reportsResult.value.reports || [];
     if (categoriesResult.status === 'fulfilled') state.forumCategories = categoriesResult.value.categories || [];
     else {
       state.forumCategories = [];
@@ -170,7 +175,47 @@ export function createForumModule({
     return categoriesResult.status === 'fulfilled' && postsResult.status === 'fulfilled' && postsResult.value;
   }
 
+  function moderationReportsHtml() {
+    const reports = state.adminForumReports || [];
+    if (!reports.length) {
+      return '<div class="p-4 text-center text-muted bg-paper border rounded-3">No existen reportes ciudadanos pendientes ni históricos en La Asamblea.</div>';
+    }
+    return `
+      <div class="d-grid gap-3">
+        ${reports.map(r => {
+          const isPost = Boolean(r.postId);
+          const snippet = isPost ? (r.post?.title || 'Publicación eliminada') : (r.comment?.content || 'Comentario eliminado');
+          const pending = r.status === 'PENDIENTE';
+          return `
+            <article class="panel border rounded-3 p-3">
+              <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-2">
+                <div>
+                  <span class="badge ${pending ? 'text-bg-warning' : r.status === 'RESUELTO' ? 'text-bg-success' : 'text-bg-secondary'}">${e(r.status)}</span>
+                  <span class="badge text-bg-light border ms-1">${isPost ? 'Publicación' : 'Comentario'}</span>
+                </div>
+                <span class="tiny-note text-muted">${e(shortDate(r.createdAt))} · Reportado por <strong>${e(r.reporter?.name || 'Usuario')}</strong></span>
+              </div>
+              <p class="small fw-semibold mb-1 text-break">${e(snippet)}</p>
+              <p class="small text-muted mb-2"><strong>Motivo del reporte:</strong> ${e(r.reason)}</p>
+              ${r.reviewNote ? `<p class="tiny-note text-forest mb-2"><strong>Resolución MSP:</strong> ${e(r.reviewNote)}</p>` : ''}
+              ${pending ? `
+                <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                  <button type="button" class="btn btn-sm btn-outline-warning" data-action="moderate-forum-report" data-id="${e(r.id)}" data-mod-action="OCULTAR">${icon('eye-slash')} Ocultar</button>
+                  ${isPost ? `<button type="button" class="btn btn-sm btn-outline-secondary" data-action="moderate-forum-report" data-id="${e(r.id)}" data-mod-action="CERRAR_HILO">${icon('lock')} Cerrar hilo</button>` : ''}
+                  <button type="button" class="btn btn-sm btn-outline-danger" data-action="moderate-forum-report" data-id="${e(r.id)}" data-mod-action="ELIMINAR">${icon('trash')} Eliminar</button>
+                  <button type="button" class="btn btn-sm btn-outline-success" data-action="moderate-forum-report" data-id="${e(r.id)}" data-mod-action="DESCARTAR">${icon('check2')} Descartar</button>
+                </div>
+              ` : ''}
+            </article>`;
+        }).join('')}
+      </div>`;
+  }
+
   function forumPage() {
+    const isAdmin = state.user?.role === 'ADMINISTRADOR';
+    const pendingCount = (state.adminForumReports || []).filter(r => r.status === 'PENDIENTE').length;
+    if (!isAdmin && forumTab === 'moderation') forumTab = 'posts';
+
     return `
       <section id="forumPage">
         <div class="section-heading">
@@ -181,16 +226,117 @@ export function createForumModule({
           </div>
           <button type="button" class="btn btn-forest btn-sm" data-action="new-forum-post">${icon('pencil-square')} Nueva publicación</button>
         </div>
-        <div class="d-flex gap-2 flex-wrap mt-3 mb-3">
-          <label class="visually-hidden" for="forumSearchInput">Buscar publicaciones por título o contenido</label>
-          <input id="forumSearchInput" type="search" class="form-control" style="max-width:400px" maxlength="100" value="${e(filters.search)}" placeholder="Buscar por título o contenido">
-          <button type="button" class="btn btn-sm btn-outline-forest" data-action="clear-forum-filters">Limpiar filtros</button>
+
+        <div class="alert alert-success bg-paper border d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 px-3 mt-3 mb-3 small" role="note">
+          <span>${icon('shield-check')} <strong>Convivencia intercultural:</strong> respeta las reglas de participación, no prescribas tratamientos clínicos y reporta cualquier contenido inapropiado.</span>
+          <button type="button" class="btn btn-sm btn-outline-forest" data-action="open-legal-doc" data-doc="forum">${icon('file-text')} Reglas del foro</button>
         </div>
-        <div id="forumCategories" class="d-flex gap-2 flex-wrap mb-3 pb-2 border-bottom" role="group" aria-label="Filtrar por categoría">
-          ${categoryButtonsHtml()}
-        </div>
-        <div id="forumResults">${forumResultsHtml()}</div>
+
+        ${isAdmin ? `
+          <div class="d-flex gap-2 mb-3">
+            <button type="button" class="btn btn-sm ${forumTab === 'posts' ? 'btn-forest' : 'btn-outline-forest'}" data-action="forum-tab" data-tab="posts">${icon('chat-left-text')} Publicaciones</button>
+            <button type="button" class="btn btn-sm ${forumTab === 'moderation' ? 'btn-forest' : 'btn-outline-forest'}" data-action="forum-tab" data-tab="moderation">${icon('flag')} Moderación del Foro ${pendingCount ? `<span class="badge text-bg-warning ms-1">${pendingCount}</span>` : ''}</button>
+          </div>
+        ` : ''}
+
+        ${forumTab === 'moderation' && isAdmin ? `
+          <div id="forumModerationMount">${moderationReportsHtml()}</div>
+        ` : `
+          <div class="d-flex gap-2 flex-wrap mt-2 mb-3">
+            <label class="visually-hidden" for="forumSearchInput">Buscar publicaciones por título o contenido</label>
+            <input id="forumSearchInput" type="search" class="form-control" style="max-width:400px" maxlength="100" value="${e(filters.search)}" placeholder="Buscar por título o contenido">
+            <button type="button" class="btn btn-sm btn-outline-forest" data-action="clear-forum-filters">Limpiar filtros</button>
+          </div>
+          <div id="forumCategories" class="d-flex gap-2 flex-wrap mb-3 pb-2 border-bottom" role="group" aria-label="Filtrar por categoría">
+            ${categoryButtonsHtml()}
+          </div>
+          <div id="forumResults">${forumResultsHtml()}</div>
+        `}
       </section>`;
+  }
+
+  async function setForumTab(tab) {
+    if (!['posts', 'moderation'].includes(tab)) return;
+    forumTab = tab;
+    if (tab === 'moderation' && state.user?.role === 'ADMINISTRADOR') {
+      const data = await request('/api/admin/foro/reportes');
+      state.adminForumReports = data.reports || [];
+    }
+    const pageEl = document.getElementById('forumPage');
+    if (pageEl) pageEl.outerHTML = forumPage();
+  }
+
+  function reportForumModal({ postId = '', commentId = '', targetLabel = '' }) {
+    if (!state.user) {
+      toast('Inicia sesión para reportar contenido inapropiado.', false);
+      return;
+    }
+    form(
+      'forum-report',
+      `<input type="hidden" name="postId" value="${e(postId)}">
+       <input type="hidden" name="commentId" value="${e(commentId)}">
+       <p class="modal-intro mb-3">Tu reporte sobre <strong>${e(targetLabel || 'este contenido')}</strong> es confidencial y será revisado por el Administrador MSP.</p>
+       <div>
+         <label class="field-label" for="f_report_reason">Motivo del reporte (mínimo 8 caracteres)</label>
+         <textarea id="f_report_reason" name="reason" class="form-control" rows="3" required minlength="8" maxlength="1000" placeholder="Describe qué regla del foro incumple este contenido..."></textarea>
+       </div>`,
+      'Enviar reporte confidencial',
+      'sm',
+      'Reportar contenido del foro'
+    );
+  }
+
+  async function submitForumReport(values) {
+    const reason = String(values.reason || '').trim();
+    if (reason.length < 8) {
+      throw new Error('Motivo: ingresa al menos 8 caracteres para detallar el reporte.');
+    }
+    const payload = { reason };
+    if (values.postId) payload.postId = values.postId;
+    else if (values.commentId) payload.commentId = values.commentId;
+    await post('/api/foro/reportes', payload);
+    closeModal();
+    toast('Reporte enviado al Administrador MSP para revisión.');
+  }
+
+  function moderateForumReportModal(reportId, modAction) {
+    const actionLabels = {
+      OCULTAR: 'Ocultar contenido',
+      CERRAR_HILO: 'Cerrar hilo',
+      ELIMINAR: 'Eliminar definitivamente',
+      DESCARTAR: 'Descartar reporte'
+    };
+    form(
+      'forum-moderate',
+      `<input type="hidden" name="reportId" value="${e(reportId)}">
+       <input type="hidden" name="action" value="${e(modAction)}">
+       <p class="modal-intro mb-3">Acción seleccionada: <strong>${e(actionLabels[modAction] || modAction)}</strong>. Quedará registrada en la bitácora de auditoría.</p>
+       <div>
+         <label class="field-label" for="f_mod_note">Nota de moderación</label>
+         <textarea id="f_mod_note" name="reviewNote" class="form-control" rows="3" required maxlength="500" placeholder="Justificación de la decisión tomada..."></textarea>
+       </div>`,
+      actionLabels[modAction] || 'Aplicar decisión',
+      'sm',
+      'Moderación MSP — La Asamblea'
+    );
+  }
+
+  async function submitForumModeration(values) {
+    await post(`/api/admin/foro/reportes/${encodeURIComponent(values.reportId)}`, {
+      action: values.action,
+      reviewNote: values.reviewNote
+    }, 'PATCH');
+    closeModal();
+    toast('Decisión de moderación aplicada y auditada.');
+    if (state.user?.role === 'ADMINISTRADOR') {
+      const data = await request('/api/admin/foro/reportes').catch(() => ({ reports: [] }));
+      state.adminForumReports = data.reports || [];
+    }
+    if (inForum()) {
+      await loadForum();
+      const pageEl = document.getElementById('forumPage');
+      if (pageEl) pageEl.outerHTML = forumPage();
+    }
   }
 
   async function setForumCategory(categoryId) {
@@ -266,6 +412,7 @@ export function createForumModule({
           </div>
           <div class="d-flex align-items-center gap-2">
             <span class="tiny-note text-muted">${e(shortDate(c.createdAt))}</span>
+            ${state.user ? `<button type="button" class="btn btn-sm btn-link text-warning-emphasis p-0" data-action="report-forum-comment" data-id="${e(c.id)}" data-label="comentario de ${e(c.author?.name || 'Autor')}" title="Reportar comentario" aria-label="Reportar comentario de ${e(c.author?.name || 'Autor')}">${icon('flag')}</button>` : ''}
             ${(c.authorId === state.user?.id || isAdmin) ? `<button type="button" class="btn btn-sm btn-link text-danger p-0" data-action="delete-forum-comment" data-id="${e(c.id)}" data-pid="${e(p.id)}" title="Eliminar comentario" aria-label="Eliminar comentario de ${e(c.author?.name || 'Autor')}">${icon('trash')}</button>` : ''}
           </div>
         </div>
@@ -305,8 +452,11 @@ export function createForumModule({
         ${commentForm}
       </div>`;
     const footerHtml = `
-      <div class="d-flex justify-content-between w-100 align-items-center">
-        <div>${(isAuthor || isAdmin) ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete-forum-post" data-id="${e(p.id)}" aria-label="Eliminar publicación ${e(p.title)}">${icon('trash')} Eliminar publicación</button>` : ''}</div>
+      <div class="d-flex justify-content-between w-100 align-items-center flex-wrap gap-2">
+        <div class="d-flex gap-2 flex-wrap">
+          ${state.user ? `<button type="button" class="btn btn-sm btn-outline-warning" data-action="report-forum-post" data-id="${e(p.id)}" data-label="${e(p.title)}">${icon('flag')} Reportar</button>` : ''}
+          ${(isAuthor || isAdmin) ? `<button type="button" class="btn btn-sm btn-outline-danger" data-action="delete-forum-post" data-id="${e(p.id)}" aria-label="Eliminar publicación ${e(p.title)}">${icon('trash')} Eliminar publicación</button>` : ''}
+        </div>
         <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Cerrar</button>
       </div>`;
     return { html, footerHtml };
@@ -442,6 +592,7 @@ export function createForumModule({
 
   return { forumPage, loadForum, leaveForum, invalidateForumDetail, forumPostModal,
     forumPostDetailModal, setForumCategory, setForumSearch, clearForumFilters,
-    retryForumLoad, deleteForumPost, deleteForumComment, createForumPost,
-    createForumComment };
+    retryForumLoad, setForumTab, reportForumModal, submitForumReport,
+    moderateForumReportModal, submitForumModeration, moderationReportsHtml,
+    deleteForumPost, deleteForumComment, createForumPost, createForumComment };
 }

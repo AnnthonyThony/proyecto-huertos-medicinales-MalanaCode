@@ -182,7 +182,15 @@ function registerForumRoutes(app, ctx) {
 
     app.get('/api/admin/foro/reportes', requireAuth, wrap(async (req, res) => {
       requireAdmin(req);
-      const reports = await prisma.forumReport.findMany({ include: { reporter: { select: { id: true, name: true } }, post: { select: { id: true, title: true } }, comment: { select: { id: true, content: true } } }, orderBy: { createdAt: 'desc' } });
+      const reports = await prisma.forumReport.findMany({
+        include: {
+          reporter: { select: { id: true, name: true, email: true } },
+          reviewedBy: { select: { id: true, name: true } },
+          post: { select: { id: true, title: true, hidden: true, closed: true, author: { select: { id: true, name: true } } } },
+          comment: { select: { id: true, content: true, hidden: true, postId: true, author: { select: { id: true, name: true } } } }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
       res.json({ reports });
     }));
 
@@ -193,16 +201,27 @@ function registerForumRoutes(app, ctx) {
       const reviewNote = str(req.body.reviewNote, 'Nota de revisión', 500, true) || null;
       const report = await prisma.forumReport.findUnique({ where: { id: req.params.id } });
       if (!report || report.status !== 'PENDIENTE') fail(404, 'Reporte pendiente no encontrado.');
-      await prisma.$transaction(async tx => {
+      const reviewedAt = new Date();
+      const targetStatus = action === 'DESCARTAR' ? 'DESCARTADO' : 'RESUELTO';
+
+      const updated = await prisma.$transaction(async tx => {
+        if (action === 'ELIMINAR') {
+          if (report.postId) await tx.forumPost.delete({ where: { id: report.postId } });
+          if (report.commentId) await tx.forumComment.delete({ where: { id: report.commentId } });
+          // El borrado del post o comentario elimina el reporte por onDelete: Cascade.
+          return { ...report, status: targetStatus, reviewedById: req.user.id, reviewNote, reviewedAt };
+        }
         if (report.postId && action === 'OCULTAR') await tx.forumPost.update({ where: { id: report.postId }, data: { hidden: true, hiddenReason: reviewNote } });
         if (report.commentId && action === 'OCULTAR') await tx.forumComment.update({ where: { id: report.commentId }, data: { hidden: true, hiddenReason: reviewNote } });
         if (report.postId && action === 'CERRAR_HILO') await tx.forumPost.update({ where: { id: report.postId }, data: { closed: true } });
-        if (report.postId && action === 'ELIMINAR') await tx.forumPost.delete({ where: { id: report.postId } });
-        if (report.commentId && action === 'ELIMINAR') await tx.forumComment.delete({ where: { id: report.commentId } });
+        return tx.forumReport.update({
+          where: { id: report.id },
+          data: { status: targetStatus, reviewedById: req.user.id, reviewNote, reviewedAt }
+        });
       });
-      const updated = await prisma.forumReport.update({ where: { id: report.id }, data: { status: action === 'DESCARTAR' ? 'DESCARTADO' : 'RESUELTO', reviewedById: req.user.id, reviewNote, reviewedAt: new Date() } });
-      await logAudit({ userId: req.user.id, action: 'FORUM_REPORT_REVIEWED', entityType: 'FORUM_REPORT', entityId: updated.id, details: { action }, req });
-      res.json({ report: updated });
+
+      await logAudit({ userId: req.user.id, action: 'FORUM_REPORT_REVIEWED', entityType: 'FORUM_REPORT', entityId: report.id, details: { action, reviewNote, postId: report.postId, commentId: report.commentId }, req });
+      res.json({ report: updated, deletedTarget: action === 'ELIMINAR' });
     }));
 
     // --- BODEGA COMUNITARIA E INVENTARIO: EL RESGUARDO ---

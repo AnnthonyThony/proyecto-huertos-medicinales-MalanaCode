@@ -7,6 +7,7 @@ import { createGamificationModule } from './js/modules/gamification.js';
 import { createForumModule } from './js/modules/forum.js';
 import { createWarehouseModule } from './js/modules/warehouse.js';
 import { createSourcesModule } from './js/modules/sources.js';
+import { createMapEcuadorModule } from './js/modules/map-ecuador.js';
 import {
   state,
   ROLES,
@@ -120,19 +121,23 @@ import {
     if (!state.user) {
       return [
         ['inicio', 'house', 'Inicio'],
+        ['mapa', 'geo-alt', 'Mapa Ecuador'],
         ['plantas', 'flower2', 'Catálogo botánico'],
-        ['ranking', 'trophy', 'Ranking justo']
+        ['ranking', 'trophy', 'Ranking justo'],
+        ['saberes', 'book', 'Saberes y fuentes']
       ];
     }
     const items = [
       ['resumen', 'grid-1x2', 'Resumen'],
+      ['mapa', 'geo-alt', 'Mapa Ecuador'],
       ['comunidades', 'people', 'Comunidades'],
       ['plantas', 'flower2', 'Catálogo de plantas'],
       ['huertos', 'grid-3x3-gap', 'Mis huertos'],
       ['actividades', 'journal-check', 'Bitácora y validaciones'],
       ['retos', 'trophy', 'Misiones y retos'],
       ['asamblea', 'chat-dots', 'La Asamblea'],
-      ['ranking', 'award', 'Ranking justo']
+      ['ranking', 'award', 'Ranking justo'],
+      ['saberes', 'book', 'Saberes y fuentes']
     ];
     if (state.user.role === 'ADMINISTRADOR') {
       items.push(['administracion', 'shield-lock', 'Administración']);
@@ -146,7 +151,7 @@ import {
     else location.hash = next;
   }
 
-  const communityScreens = new Set(['resumen', 'huertos', 'huerto', 'retos', 'actividades', 'asamblea', 'bodega']);
+  const communityScreens = new Set(['resumen', 'mapa', 'huertos', 'huerto', 'retos', 'actividades', 'asamblea', 'bodega', 'saberes']);
 
   function applyVisualPersonality(screen) {
     document.body.classList.toggle('kp-mode-community', communityScreens.has(screen));
@@ -185,8 +190,10 @@ import {
             </a>
             <div class="public-nav-links">
               <a href="#inicio" data-nav="inicio">Inicio</a>
+              <a href="#mapa" data-nav="mapa">Mapa Ecuador</a>
               <a href="#plantas" data-nav="plantas">Catálogo</a>
               <a href="#ranking" data-nav="ranking">Ranking</a>
+              <a href="#saberes" data-nav="saberes">Saberes y fuentes</a>
               <a href="/documentacion" target="_blank">Docs</a>
               ${themeControl()}
               <button type="button" class="btn-outline-forest" data-action="auth-login">Ingresar ${icon('arrow-right')}</button>
@@ -207,24 +214,28 @@ import {
                 <h4>Navegación</h4>
                 <div class="footer-links">
                   <a href="#inicio" data-nav="inicio">Página principal</a>
+                  <a href="#mapa" data-nav="mapa">Mapa del Ecuador</a>
                   <a href="#plantas" data-nav="plantas">Catálogo botánico</a>
                   <a href="#ranking" data-nav="ranking">Ranking justo</a>
+                  <a href="#saberes" data-nav="saberes">Saberes ancestrales y fuentes</a>
                   <button type="button" data-action="auth-register">Crear cuenta</button>
                   <button type="button" data-action="auth-login">Iniciar sesión</button>
                 </div>
               </div>
               <div>
-                <h4>Transparencia y créditos</h4>
+                <h4>Transparencia y marco legal</h4>
                 <div class="footer-links">
-                  <a href="/documentacion" target="_blank">Documentación técnica V1</a>
+                  <a href="/documentacion" target="_blank">Documentación técnica V2</a>
                   <button type="button" data-action="open-credits">Créditos y licencias de imágenes</button>
-                  <button type="button" data-action="open-legal">Alcance y aviso legal</button>
+                  <button type="button" data-action="open-legal-doc" data-doc="terms">Términos y condiciones</button>
+                  <button type="button" data-action="open-legal-doc" data-doc="privacy">Política de datos personales (LOPDP)</button>
+                  <button type="button" data-action="open-legal-doc" data-doc="forum">Reglas del foro</button>
                 </div>
               </div>
             </footer>
             <div class="public-footer">
-              <span>Kawsapacha · Tierra & Comunidad · Sistema Web V1</span>
-              <span>Sin aval institucional no autorizado · Fotografías botánicas con licencias libres verificadas</span>
+              <span>Kawsapacha · Tierra & Comunidad · Sistema Web V2 (ISO/IEC 25010:2023)</span>
+              <span>Información educativa MSP 2017 · Fotografías botánicas con licencias libres verificadas</span>
             </div>
           </div>
         </div>`;
@@ -254,8 +265,8 @@ import {
             `).join('')}
           </nav>
           <div class="side-bottom">
-            <strong>Kawsapacha · V1</strong>
-            ${state.user.role === 'ADMINISTRADOR' ? '<span class="badge bg-success-subtle text-success border border-success-subtle mt-1 mb-2 d-inline-block">Rol: Administrador Global</span>' : '<span class="text-secondary d-block mt-1 mb-2">Rol: Usuario</span>'}
+            <strong>Kawsapacha · V2</strong>
+            ${state.user.role === 'ADMINISTRADOR' ? '<span class="badge bg-success-subtle text-success border border-success-subtle mt-1 mb-2 d-inline-block">Rol: Administrador MSP</span>' : '<span class="text-secondary d-block mt-1 mb-2">Rol: Usuario</span>'}
             <button type="button" class="nav-link-custom side-logout mt-1" data-action="open-profile">${icon('person-circle')} Mi perfil</button>
             <button type="button" class="nav-link-custom side-logout mt-1" data-action="logout">${icon('box-arrow-left')} Cerrar sesión</button>
           </div>
@@ -280,7 +291,7 @@ import {
           <main class="content">
             ${renderPendingInvitationsNotice()}
             ${inner}
-            <p class="foot-disclaimer">Kawsapacha · Tierra & Comunidad · Gobernanza comunitaria, espejo digital 2D y trazabilidad agroecológica. <button type="button" class="link-inline small ms-2" data-action="open-credits">Créditos de imágenes</button></p>
+            <p class="foot-disclaimer">Kawsapacha V2 · Tierra & Comunidad · Gobernanza comunitaria, espejo digital 2D y trazabilidad agroecológica. <button type="button" class="link-inline small ms-2" data-nav="saberes">Saberes y fuentes</button> <button type="button" class="link-inline small ms-2" data-action="open-credits">Créditos de imágenes</button></p>
           </main>
         </div>
       </div>`;
@@ -1096,9 +1107,64 @@ import {
     const logs = state.auditLogs || [];
     const pendingGardens = (state.gardens || []).filter(g => g.status !== 'ACTIVO');
     const pendingActivities = (state.activities || []).filter(a => a.status === 'PENDIENTE');
+    const pendingProposals = state.adminPlantProposals || [];
+    const pendingReports = (state.adminForumReports || []).filter(r => r.status === 'PENDIENTE');
 
     return `
-      ${pageHead('Gobernanza', 'Panel de Administración', 'Validación de huertos, revisión de evidencias, control de usuarios y registro de auditoría.')}
+      ${pageHead('Gobernanza MSP', 'Panel de Administración', 'Validación de huertos, autorización de propuestas de plantas, moderación del foro, evidencias, usuarios y auditoría.')}
+
+      <!-- Propuestas Comunitarias de Plantas (MSP) -->
+      <div class="panel mb-5">
+        <div class="section-heading mt-0 mb-3">
+          <div>
+            <h2>${icon('flower2')} Propuestas comunitarias de plantas (MSP)</h2>
+            <p>Revisa las especies propuestas por la comunidad y autoriza su publicación en el Catálogo General o recházalas con motivo técnico.</p>
+          </div>
+          <span class="tag tag-pending">${pendingProposals.length} pendientes</span>
+        </div>
+        ${pendingProposals.length ? `
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 kp-responsive-table">
+              <thead><tr class="table-light"><th>Especie propuesta</th><th>Cualidad y ciclo</th><th>Propuesta por</th><th>Suelos</th><th>Acciones</th></tr></thead>
+              <tbody>
+                ${pendingProposals.map(p => `
+                  <tr>
+                    <td data-label="Especie">
+                      <strong>${e(p.commonName)}</strong>
+                      <div class="small fst-italic text-muted">${e(p.scientific)}</div>
+                      ${p.uses ? `<div class="tiny-note text-muted text-break">${e(p.uses.slice(0, 140))}</div>` : ''}
+                    </td>
+                    <td data-label="Cualidad">
+                      <span class="tag ${p.thermal === 'CALIENTE' ? 'tag-hot' : 'tag-cold'}">${p.thermal === 'CALIENTE' ? 'Cálida' : 'Fresca'}</span>
+                      <div class="tiny-note mt-1">Ciclo ${e(cap(p.cycle))}${p.cycleMonths ? ` (${e(p.cycleMonths)} m)` : ''}</div>
+                    </td>
+                    <td data-label="Propuesta por"><div><strong>${e(p.proposedBy?.name || 'Comunidad')}</strong><div class="tiny-note">${e(p.proposedBy?.email || '')}</div></div></td>
+                    <td data-label="Suelos"><small>${e((p.soils || []).map(s => cap(s.soil)).join(', ') || 'General')}</small></td>
+                    <td data-label="Acciones">
+                      <div class="d-flex flex-wrap gap-1 justify-content-end">
+                        <button type="button" class="btn btn-sm btn-success" data-action="approve-plant-proposal" data-id="${e(p.id)}">${icon('check-lg')} Autorizar y publicar</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-action="reject-plant-proposal" data-id="${e(p.id)}">${icon('x-lg')} Rechazar</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '<div class="p-3 bg-light rounded-3 text-muted small">No hay propuestas comunitarias de plantas pendientes de autorización.</div>'}
+      </div>
+
+      <!-- Moderación del Foro -->
+      <div class="panel mb-5">
+        <div class="section-heading mt-0 mb-3">
+          <div>
+            <h2>${icon('flag')} Moderación del foro «La Asamblea»</h2>
+            <p>Atiende los reportes ciudadanos ocultando, cerrando hilos, eliminando contenido o descartando reportes con registro en auditoría.</p>
+          </div>
+          <span class="tag ${pendingReports.length ? 'tag-pending' : 'tag-neutral'}">${pendingReports.length} pendientes</span>
+        </div>
+        ${moderationReportsHtml()}
+      </div>
 
       <!-- Validación de Huertos -->
       <div class="panel mb-5">
@@ -1275,13 +1341,18 @@ import {
       state.sharedCommunities = c.shared || [];
       state.gardens = g.gardens || [];
     }
+    if (screen === 'mapa') {
+      await loadMapGardens();
+    }
     if (screen === 'huerto') {
-      const [detail, activities] = await Promise.all([
+      const [detail, activities, historyRes] = await Promise.all([
         request(`/api/huertos/${encodeURIComponent(id)}/virtual-grid`),
-        request(`/api/actividades?gardenId=${encodeURIComponent(id)}`).catch(() => ({ activities: [] }))
+        request(`/api/actividades?gardenId=${encodeURIComponent(id)}`).catch(() => ({ activities: [] })),
+        request(`/api/huertos/${encodeURIComponent(id)}/cultivos/historial`).catch(() => ({ crops: [] }))
       ]);
       state.gardenDetail = detail;
       state.gardenActivities = activities.activities || [];
+      state.gardenHistory = historyRes.crops || [];
       if (detail.canViewStats) {
         state.gardenStats = (await request(`/api/huertos/${encodeURIComponent(id)}/estadisticas`).catch(() => ({ stats: null }))).stats;
       } else {
@@ -1297,16 +1368,20 @@ import {
       state.rank = (await request('/api/ranking')).ranking;
     }
     if (screen === 'administracion') {
-      const [u, l, g, a] = await Promise.all([
+      const [u, l, g, a, prop, rep] = await Promise.all([
         request('/api/admin/usuarios'),
         request('/api/admin/auditoria'),
         request('/api/huertos'),
-        request('/api/actividades?status=PENDIENTE')
+        request('/api/actividades?status=PENDIENTE'),
+        request('/api/admin/plantas/propuestas').catch(() => ({ plants: [] })),
+        request('/api/admin/foro/reportes').catch(() => ({ reports: [] }))
       ]);
       state.adminUsers = u.users;
       state.auditLogs = l.logs;
       state.gardens = g.gardens;
       state.activities = a.activities;
+      state.adminPlantProposals = prop.plants || [];
+      state.adminForumReports = rep.reports || [];
     }
     if (screen === 'retos') {
       const r = await request('/api/retos');
@@ -1322,6 +1397,7 @@ import {
 
     const content = {
       inicio: landing,
+      mapa: mapPage,
       resumen: dashboard,
       comunidades: communitiesPage,
       plantas: catalogPage,
@@ -1329,6 +1405,7 @@ import {
       huerto: gardenPage,
       actividades: activitiesPage,
       ranking: rankingPage,
+      saberes: sourcesPage,
       administracion: adminPage,
       retos: challengesPage,
       asamblea: forumPage,
@@ -1345,14 +1422,16 @@ import {
       applyVisualPersonality(screen);
       const titleMap = {
         resumen: 'Resumen',
+        mapa: 'Mapa del Ecuador',
         comunidades: 'Comunidades',
         plantas: 'Catálogo botánico',
         huertos: 'Huertos',
         huerto: 'Huerto virtual',
         actividades: 'Bitácora',
         ranking: 'Ranking',
+        saberes: 'Saberes y fuentes',
         inicio: 'Tierra & Comunidad',
-        administracion: 'Administración',
+        administracion: 'Administración MSP',
         retos: 'Misiones y retos',
         asamblea: 'La Asamblea',
         bodega: 'El Resguardo'
@@ -1386,8 +1465,21 @@ import {
 
   const appModalEl = $('#appModal');
   if (appModalEl) {
-    appModalEl.addEventListener('hide.bs.modal', () => invalidateForumDetail());
+    appModalEl.addEventListener('hide.bs.modal', () => {
+      if (document.activeElement && appModalEl.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      invalidateForumDetail();
+    });
     appModalEl.addEventListener('hidden.bs.modal', resetScrollLocks);
+  }
+  const legalModalEl = $('#legalDocModal');
+  if (legalModalEl) {
+    legalModalEl.addEventListener('hide.bs.modal', () => {
+      if (document.activeElement && legalModalEl.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+    });
   }
 
   function mostrarModal(title, html, opts = false) {
@@ -1412,7 +1504,10 @@ import {
   }
   const showModal = mostrarModal;
 
-  const { creditsModal } = createSourcesModule({ e, cap, showModal });
+  const { creditsModal, openLegalDocModal, sourcesPage } = createSourcesModule({ e, cap, icon, pageHead, showModal });
+  const { mapPage, loadMapGardens, setMapProvince, setMapSoil, clearMapFilters, selectMapGarden, closeMapPopup } = createMapEcuadorModule({
+    $, e, cap, icon, fmt, pageHead, status, empty, request
+  });
 
   function cerrarModal() {
     const el = $('#appModal');
@@ -1648,9 +1743,10 @@ import {
   const openWizardModal = abrirAsistentePorPasos;
 
   const { catalogPage, loadCatalog, leaveCatalog, retryCatalog, plantDetailModal, plantModal,
+    proposePlantModal, submitPlantProposal, approvePlantProposal, openPlantProposalRejection, rejectPlantProposal,
     clearPlantFilters, setPlantPage, updatePlantSearch, updatePlantFilters, submitPlant } = createCatalogModule({
-    e, cap, icon, pageHead, empty, kvGrid, field, select,
-    showModal, openWizardModal, closeModal, render, toast, request, post, $
+    e, cap, icon, pageHead, empty, kvGrid, field, select, form,
+    showModal, openWizardModal, closeModal, reviewModal, render, toast, request, post, $
   });
 
   function confirmActionModal({ title, message, confirmLabel = 'Confirmar', onConfirm }) {
@@ -1694,7 +1790,8 @@ import {
 
   const { forumPage, loadForum, leaveForum, invalidateForumDetail, forumPostModal,
     forumPostDetailModal, setForumCategory, setForumSearch, clearForumFilters,
-    retryForumLoad,
+    retryForumLoad, setForumTab, reportForumModal, submitForumReport,
+    moderateForumReportModal, submitForumModeration, moderationReportsHtml,
     deleteForumPost, deleteForumComment, createForumPost, createForumComment } = createForumModule({
     e, icon, initial, shortDate, field, select, form, showModal, closeModal,
     toast, request, post
@@ -1717,11 +1814,11 @@ import {
     openWizardModal, closeModal, reviewModal, render, toast, request, post, playAchievement
   });
 
-  const { gardenPage, cropModal, cropDetailModal, refreshGardenGridMount,
+  const { gardenPage, cropModal, cropDetailModal, rotateCropModal, submitRotateCrop, refreshGardenGridMount,
     setGridView, resetGridFilters, updateGridSearch, updateGridFilter,
     setGardenTab, updateActiveCropsSearch,
     deleteCrop, scrollGardenLog, submitCrop } = createVirtualGridModule({
-    $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select,
+    $, $$, e, cap, icon, fmt, shortDate, status, empty, kvGrid, select, form,
     openWizardModal, showModal, closeModal, confirmActionModal, render, toast,
     activityCard, request, post, playAchievement
   });
@@ -2171,7 +2268,13 @@ import {
             <div class="form-grid">
               ${select('Tipología del huerto', 'architecture', [['TIERRA', 'En tierra / surcos'], ['VERTICAL', 'Huerto vertical'], ['PISO', 'En recipientes / piso'], ['COLGANTE', 'Huerto colgante']], existing?.architecture || 'TIERRA')}
               ${select('Orientación solar', 'orientation', ['NORTE', 'SUR', 'ESTE', 'OESTE'], existing?.orientation || 'NORTE')}
-              ${select('Cerramiento protector', 'fence', [['SI', 'Sí cuenta con cerca'], ['NO', 'Sin cerramiento']], existing?.fence || 'NO')}
+              ${select('Cerramiento protector', 'fence', [
+                ['CERCA_VIVA', 'Cerca viva (seto vegetal)'],
+                ['MADERA', 'Cerca de madera'],
+                ['MALLA', 'Malla protectora'],
+                ['PIEDRA', 'Pircado de piedra'],
+                ['NINGUNA', 'Sin cerramiento']
+              ], existing?.fence === 'SI' ? 'MADERA' : existing?.fence === 'NO' ? 'NINGUNA' : (existing?.fence || 'CERCA_VIVA'))}
               ${select('Tipo de suelo', 'soil', SOILS, defaultSoil, 'gardenSoilSelect')}
               ${select('Sistema de riego', 'irrigation', [
                 ['RIO', 'Río (Superficial por gravedad o bombeo)'],
@@ -2457,7 +2560,11 @@ import {
        </div>`,
       'Registrar observación',
       'sm',
-      type === 'observe-garden' ? 'Observar huerto' : 'Rechazar evidencia'
+      type === 'observe-garden'
+        ? 'Observar huerto'
+        : type === 'reject-plant-proposal'
+          ? 'Rechazar propuesta de planta'
+          : 'Rechazar evidencia'
     );
   }
 
@@ -2501,7 +2608,22 @@ import {
         await creditsModal();
         break;
       case 'open-legal':
-        legalModal();
+        openLegalDocModal('terms');
+        break;
+      case 'open-legal-doc':
+        openLegalDocModal(el.dataset.doc || 'terms');
+        break;
+      case 'select-map-garden':
+        selectMapGarden(id);
+        break;
+      case 'close-map-popup':
+        closeMapPopup();
+        break;
+      case 'clear-map-filters':
+        await clearMapFilters();
+        break;
+      case 'retry-map':
+        await loadMapGardens();
         break;
       case 'auth-login':
         authModal('login');
@@ -2607,6 +2729,9 @@ import {
       case 'delete-crop':
         deleteCrop(id, el.dataset.gid);
         break;
+      case 'rotate-crop':
+        rotateCropModal(id);
+        break;
       case 'scroll-log':
         scrollGardenLog();
         break;
@@ -2626,13 +2751,22 @@ import {
         activityModal(id, el.dataset.defaultTask);
         break;
       case 'edit-activity':
-        editActivityModal(id, el.dataset.task, el.dataset.note);
+        editActivityModal(id, el.dataset.task, el.dataset.note, el.dataset.hours);
         break;
       case 'activity-tab':
         await setActivityTab(el.dataset.tab);
         break;
       case 'new-plant':
         plantModal();
+        break;
+      case 'propose-plant':
+        proposePlantModal();
+        break;
+      case 'approve-plant-proposal':
+        await approvePlantProposal(id);
+        break;
+      case 'reject-plant-proposal':
+        openPlantProposalRejection(id);
         break;
       case 'edit-plant':
         plantModal(id);
@@ -2701,6 +2835,18 @@ import {
       case 'delete-forum-comment':
         await deleteForumComment(id, el.dataset.pid);
         break;
+      case 'forum-tab':
+        await setForumTab(el.dataset.tab);
+        break;
+      case 'report-forum-post':
+        reportForumModal({ postId: id, targetLabel: el.dataset.label });
+        break;
+      case 'report-forum-comment':
+        reportForumModal({ commentId: id, targetLabel: el.dataset.label });
+        break;
+      case 'moderate-forum-report':
+        moderateForumReportModal(id, el.dataset.modAction);
+        break;
       case 'open-warehouse':
         go('bodega', id);
         break;
@@ -2737,7 +2883,7 @@ import {
     const v = Object.fromEntries(fd.entries());
 
     if (key === 'register') {
-      await registerUser(v);
+      await registerUser(v, formEl);
       return;
     }
     if (key === 'login') {
@@ -2799,6 +2945,10 @@ import {
       await submitCrop(v);
       return;
     }
+    if (key === 'rotate-crop') {
+      await submitRotateCrop(v);
+      return;
+    }
     if (key === 'activity') {
       await submitActivity(fd, v);
       return;
@@ -2809,6 +2959,14 @@ import {
     }
     if (key === 'plant') {
       await submitPlant(fd, v);
+      return;
+    }
+    if (key === 'plant-proposal') {
+      await submitPlantProposal(fd, v);
+      return;
+    }
+    if (key === 'reject-plant-proposal') {
+      await rejectPlantProposal(v);
       return;
     }
     if (key === 'observe-garden') {
@@ -2833,6 +2991,15 @@ import {
     }
     if (key === 'forum-comment') {
       await createForumComment(v);
+      return;
+    }
+    if (key === 'forum-report') {
+      await submitForumReport(v);
+      return;
+    }
+    if (key === 'forum-moderate') {
+      await submitForumModeration(v);
+      if (state.screen === 'administracion') await render();
       return;
     }
     if (key === 'warehouse-item') {
@@ -2957,6 +3124,12 @@ import {
   }, true);
 
   document.addEventListener('change', ev => {
+    if (ev.target.id === 'mapProvinceFilter') {
+      setMapProvince(ev.target.value);
+    }
+    if (ev.target.id === 'mapSoilFilter') {
+      setMapSoil(ev.target.value);
+    }
     if (ev.target.id === 'activityTaskFilter') {
       updateActivityTaskFilter(ev.target.value);
     }

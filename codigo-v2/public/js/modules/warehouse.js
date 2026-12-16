@@ -234,8 +234,7 @@ export function createWarehouseModule({
          ${field('Nombre del insumo', 'name', 'text', 'required maxlength="120" placeholder="Ej.: Azadón andino, Semillas de Manzanilla, Compost maduro"')}
        </div>
        <div class="mb-3">
-         ${select('Categoría de insumo', 'category', Object.entries(INVENTORY_CATEGORIES_V1))}
-          <p class="kp-inline-notice mt-2 mb-0">Los implementos existentes pueden consultarse en el inventario. Su registro estará disponible cuando el servidor admita esta categoría.</p>
+         ${select('Categoría de insumo', 'category', Object.entries(INVENTORY_CATEGORIES))}
        </div>
        <div class="row g-2 mb-3">
          <div class="col-6">
@@ -492,8 +491,8 @@ export function createWarehouseModule({
 
   async function createWarehouseItem(v) {
     const cid = selectedWarehouseCommunity(v.communityId);
-    if (!Object.hasOwn(INVENTORY_CATEGORIES_V1, v.category)) {
-      throw new Error('El registro de implementos aún no está disponible. Selecciona una categoría admitida por el servidor.');
+    if (!Object.hasOwn(INVENTORY_CATEGORIES, v.category)) {
+      throw new Error('Selecciona una categoría válida de bodega (Herramientas, Implementos, Semillas o Abonos).');
     }
     await post(`/api/comunidades/${encodeURIComponent(cid)}/bodega/items`, v);
     closeModal();

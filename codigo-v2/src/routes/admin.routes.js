@@ -1,6 +1,6 @@
 function registerAdminRoutes(app, ctx) {
   with (ctx) {
-  app.get('/api/admin/backend/status', requireAuth, requireAdmin, wrap(async (req, res) => res.json({ ok: true, service: 'backend-v2' })));
+  app.get('/api/admin/backend/status', requireAuth, auth.requireAdmin, wrap(async (req, res) => res.json({ ok: true, service: 'backend-v2' })));
     app.get('/api/admin/usuarios', requireAuth, wrap(async (req, res) => {
       requireAdmin(req);
       const users = await prisma.user.findMany({

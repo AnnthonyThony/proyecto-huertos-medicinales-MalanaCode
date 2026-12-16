@@ -10,8 +10,8 @@ export function plantThumb(p) {
 }
 
 export function createCatalogModule({
-  e, cap, icon, pageHead, empty, kvGrid, field, select,
-  showModal, openWizardModal, closeModal, render, toast, request, post, $
+  e, cap, icon, pageHead, empty, kvGrid, field, select, form,
+  showModal, openWizardModal, closeModal, reviewModal, render, toast, request, post, $
 }) {
   const catalog = { plants: [], total: 0, pages: 1, status: 'idle', error: '' };
   let catalogRequestId = 0;
@@ -179,8 +179,12 @@ export function createCatalogModule({
 
   function catalogPage() {
     const isAdmin = state.user?.role === 'ADMINISTRADOR';
+    const actions = [
+      state.user ? `<button type="button" class="btn btn-outline-forest btn-sm" data-action="propose-plant">${icon('send-plus')} Proponer nueva planta al MSP</button>` : '',
+      isAdmin ? `<button type="button" class="btn-forest" data-action="new-plant">${icon('plus-lg')} Agregar planta</button>` : ''
+    ].filter(Boolean).join('');
     const header = state.user
-      ? pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas con fotografías, pisos altitudinales y compatibilidad de suelos.', isAdmin ? `<button type="button" class="btn-forest" data-action="new-plant">${icon('plus-lg')} Agregar planta</button>` : '')
+      ? pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas con fotografías, pisos altitudinales y compatibilidad de suelos. Las propuestas comunitarias pasan por validación MSP.', actions)
       : `<section class="public-content public-section">${pageHead('La tierra', 'Catálogo botánico medicinal', 'Fichas de referencia botánica y cultural. Los datos clínicos no validados se muestran claramente como pendientes.')}`;
 
     return `
@@ -343,6 +347,7 @@ export function createCatalogModule({
               ${field('Familia botánica', 'family', 'text', `value="${e(p?.family || '')}"`)}
               ${select('Cualidad térmica', 'thermal', ['FRIA', 'CALIENTE'], p?.thermal || 'FRIA')}
               ${select('Ciclo', 'cycle', ['CORTO', 'LARGO'], p?.cycle || 'CORTO')}
+              ${field('Duración estimada (meses)', 'cycleMonths', 'number', `min="1" max="36" value="${e(p?.cycleMonths ?? (p?.cycle === 'LARGO' ? 6 : 3))}"`)}
               ${field('Altitud mínima (m)', 'minAltitude', 'number', `value="${e(p?.minAltitude ?? '')}"`)}
               ${field('Altitud máxima (m)', 'maxAltitude', 'number', `value="${e(p?.maxAltitude ?? '')}"`)}
             </div>
@@ -617,6 +622,71 @@ export function createCatalogModule({
     await loadCatalog();
   }
 
+  function proposePlantModal() {
+    if (!state.user) {
+      toast('Inicia sesión para proponer nuevas plantas medicinales al catálogo MSP.', false);
+      return;
+    }
+    form(
+      'plant-proposal',
+      `<p class="modal-intro mb-3">Tu propuesta quedará en estado <strong>Pendiente</strong> hasta que un Administrador MSP valide su taxonomía y usos antes de publicarla en el catálogo general.</p>
+       <div class="form-grid mb-2">
+         ${field('Nombre común', 'commonName', 'text', 'required maxlength="100"')}
+         ${field('Nombre científico', 'scientific', 'text', 'required maxlength="130"')}
+         ${field('Familia botánica', 'family', 'text', 'maxlength="100"')}
+         ${select('Cualidad térmica', 'thermal', [['FRIA', 'Fresca / fría'], ['CALIENTE', 'Cálida']], 'FRIA')}
+         ${select('Tipo de ciclo', 'cycle', [['CORTO', 'Ciclo corto'], ['LARGO', 'Ciclo largo']], 'CORTO')}
+         ${field('Duración estimada (meses)', 'cycleMonths', 'number', 'min="1" max="36" value="3"')}
+       </div>
+       <div class="mb-2">
+         <label class="field-label">Suelos compatibles (Tabla 1 MSP 2017)</label>
+         <div class="d-flex gap-3 flex-wrap">
+           ${SOILS.map(s => `<label class="form-check-label small"><input class="form-check-input me-1" type="checkbox" name="soils" value="${s}" ${s === 'MARGOSO' ? 'checked' : ''}> ${e(cap(s))}</label>`).join('')}
+         </div>
+       </div>
+       <div class="mb-2">
+         <label class="field-label" for="f_prop_uses">Usos medicinales tradicionales</label>
+         <textarea id="f_prop_uses" name="uses" class="form-control" rows="2" maxlength="800" required placeholder="Usos comunitarios y preparación tradicional..."></textarea>
+       </div>
+       <div>
+         <label class="field-label" for="f_prop_cautions">Precauciones y contraindicaciones</label>
+         <textarea id="f_prop_cautions" name="cautions" class="form-control" rows="2" maxlength="800" placeholder="Advertencias de consumo o manejo..."></textarea>
+       </div>`,
+      'Enviar propuesta al MSP',
+      'lg',
+      'Proponer nueva planta medicinal',
+      'Validación técnica comunitaria'
+    );
+  }
+
+  async function submitPlantProposal(formData, values) {
+    const payload = { ...values, soils: formData.getAll('soils') };
+    const out = await post('/api/plantas/propuestas', payload);
+    closeModal();
+    toast(out.message || 'Propuesta enviada al Administrador MSP para validación técnica.');
+    if (state.screen === 'administracion') await render();
+  }
+
+  async function approvePlantProposal(id) {
+    const out = await post(`/api/admin/plantas/${encodeURIComponent(id)}/autorizar`, { decision: 'APROBADA' }, 'PATCH');
+    toast(out.message || 'Propuesta autorizada y publicada en el catálogo.');
+    await render();
+  }
+
+  function openPlantProposalRejection(id) {
+    reviewModal(id, 'reject-plant-proposal');
+  }
+
+  async function rejectPlantProposal(values) {
+    const out = await post(`/api/admin/plantas/${encodeURIComponent(values.id)}/autorizar`, {
+      decision: 'RECHAZADA',
+      reviewNote: values.reason
+    }, 'PATCH');
+    closeModal();
+    toast(out.message || 'Propuesta rechazada con observación.');
+    await render();
+  }
+
   async function submitPlant(formData, values) {
     const payload = { ...values, soils: formData.getAll('soils'), verified: formData.has('verified') };
     const editing = Boolean(values.id);
@@ -637,6 +707,7 @@ export function createCatalogModule({
   }
 
   return { plantResults, catalogPage, loadCatalog, leaveCatalog, retryCatalog, plantDetailModal, plantModal,
+    proposePlantModal, submitPlantProposal, approvePlantProposal, openPlantProposalRejection, rejectPlantProposal,
     clearPlantFilters, setPlantPage, updatePlantSearch, updatePlantFilters, submitPlant,
     filteredSortedPlants, plantCard };
 }
