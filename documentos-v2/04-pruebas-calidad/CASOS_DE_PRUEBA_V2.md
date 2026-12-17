@@ -19,51 +19,51 @@
 
 | ID | Bloque | Título | Trazabilidad (HU / ISO 25010:2023) | Ciclo 1 (14-dic-2026) | Regresión (15-dic-2026) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P-001` | A (V1→V2) | Registro exitoso con 3 consentimientos y perfil inicial Aprendiz | HU-001, HU-009 | Pendiente | Pendiente |
-| `P-002` | A (V1→V2) | Inicio de sesión y visibilidad de Moderación/Administración por rol | HU-001 | Pendiente | Pendiente |
-| `P-003` | A (V1→V2) | Rechazo de correo duplicado y de acceso administrativo no autorizado | HU-001 | Pendiente | Pendiente |
-| `P-004` | A (V1→V2) | Creación de comunidad con asistente de tres pasos y propietario | HU-002 | Pendiente | Pendiente |
-| `P-005` | A (V1→V2) | Invitar y aceptar colaborador agrícola con permisos granulares | HU-002 | Pendiente | Pendiente |
-| `P-006` | A (V1→V2)* | Bloqueo de nombre de comunidad repetido y gestión ajena por colaborador | HU-002 | Pendiente | Pendiente |
-| `P-007` | A (V1→V2) | Alta de especie caliente con señalética roja y suelo compatible | HU-003 | Pendiente | Pendiente |
-| `P-008` | A (V1→V2) | Filtros combinados por cualidad térmica, suelo y texto en catálogo | HU-003 | Pendiente | Pendiente |
-| `P-009` | A (V1→V2) | Rechazo de altitud mínima superior a máxima en catálogo | HU-003 | Pendiente | Pendiente |
-| `P-010` | A (V1→V2)* | Registro completo de huerto en asistente, estado PENDIENTE y cuadrícula | HU-004 | Pendiente | Pendiente |
-| `P-011` | A (V1→V2)* | Recomendaciones por suelo Arcilloso vs. Arenoso contra Tabla 1 MSP 2017 | HU-004 | Pendiente | Pendiente |
-| `P-012` | A (V1→V2) | Rechazo de superficie 0 o 450 m² sin perder selecciones | HU-004 | Pendiente | Pendiente |
-| `P-013` | A (V1→V2) | Plantar una especie en casilla disponible del huerto virtual 2D | HU-005 | Pendiente | Pendiente |
-| `P-014` | A (V1→V2) | Visualización fenológica y filtros del tablero 2D (escritorio y móvil) | HU-005 | Pendiente | Pendiente |
-| `P-015` | A (V1→V2)* | Corrección de `selectedPlant` y rechazo HTTP 409 en casilla ocupada | HU-005 | Pendiente | Pendiente |
-| `P-016` | A (V1→V2)* | Evidencia agrícola en fase lunar óptima con factor 1.25x | HU-006 | Pendiente | Pendiente |
-| `P-017` | A (V1→V2) | Registro fuera de fase lunar con advertencia educativa y factor 1.00 | HU-006 | Pendiente | Pendiente |
-| `P-018` | A (V1→V2)* | Bloqueo de evidencia ausente, >5 MB (mensaje claro) o PDF renombrado | HU-006, HU-016 | Pendiente | Pendiente |
-| `P-019` | A (V1→V2) | Aprobación de evidencia y actualización de puntos, nivel y ranking PRJ | HU-007 | Pendiente | Pendiente |
-| `P-020` | A (V1→V2) | Aprobación de huerto por Administrador MSP y publicación en ranking | HU-007 | Pendiente | Pendiente |
-| `P-021` | A (V1→V2) | Bloqueo de autovalidación y rechazo sin observación obligatoria | HU-007 | Pendiente | Pendiente |
-| `P-022` | B (Func. V2) | Mapa interactivo del Ecuador con huertos, filtros y ficha emergente | HU-008 | Pendiente | Pendiente |
-| `P-023` | B (Func. V2) | Validación estricta de los 3 consentimientos obligatorios en registro | HU-009 | Pendiente | Pendiente |
-| `P-024` | B (Func. V2) | Registro de las 8 labores MSP + horas trabajadas (0.25–12 h) | HU-010 | Pendiente | Pendiente |
-| `P-025` | B (Func. V2) | Huerto virtual 2D con tipo de huerto, cerca específica y ciclo de crecimiento | HU-011 | Pendiente | Pendiente |
-| `P-026` | B (Func. V2) | Gamificación integral: horas, misiones/retos, niveles, insignias y PRJ | HU-012 | Pendiente | Pendiente |
-| `P-027` | B (Func. V2) | Foro «La Asamblea» con reportes, moderación MSP y AuditLog | HU-013 | Pendiente | Pendiente |
-| `P-028` | B (Func. V2) | Bodega «El Resguardo» con 4 categorías (incl. IMPLEMENTOS) y etiqueta 100 g | HU-014 | Pendiente | Pendiente |
-| `P-029` | B (Func. V2) | Enseñanza de saberes ancestrales, usos medicinales y fuentes oficiales | HU-015 | Pendiente | Pendiente |
-| `P-030` | B (Func. V2) | Propuesta comunitaria de plantas y autorización por Administrador MSP | HU-017 | Pendiente | Pendiente |
-| `P-031` | B (Func. V2) | Mini-catálogo dinámico del huerto y rotación de ciclos con historial | HU-018 | Pendiente | Pendiente |
-| `PC-001` | C (ISO 25010) | Operabilidad del flujo principal de extremo a extremo | Interacción — Operabilidad | Pendiente | Pendiente |
-| `PC-002` | C (ISO 25010) | Protección contra errores y conservación de datos en 4 formularios | Interacción — Protección contra errores | Pendiente | Pendiente |
-| `PC-003` | C (ISO 25010) | Doble personalidad visual y enfoque «jugable» comunitario vs. Admin MSP | Interacción — Involucramiento | Pendiente | Pendiente |
-| `PC-004` | C (ISO 25010) | Inclusividad: modo claro/oscuro, legibilidad/contraste y teclado (`Tab`) | Interacción — Inclusividad | Pendiente | Pendiente |
-| `PC-005` | C (ISO 25010) | Ausencia de fallos y cero errores no controlados (`Uncaught`) en consola | Fiabilidad — Ausencia de fallos | Pendiente | Pendiente |
-| `PC-006` | C (ISO 25010) | Disponibilidad de `/api/health` y estabilidad ante recargas sucesivas | Fiabilidad — Disponibilidad | Pendiente | Pendiente |
-| `PC-007` | C (ISO 25010) | Confidencialidad: cookie `HttpOnly`, HTTPS y cero exposición de claves | Seguridad — Confidencialidad | Pendiente | Pendiente |
-| `PC-008` | C (ISO 25010) | Integridad: anti-autovalidación, firma binaria de imagen y stock no negativo | Seguridad — Integridad | Pendiente | Pendiente |
-| `PC-009` | C (ISO 25010) | Autenticidad y autorización RBAC: rechazo HTTP 403 en rutas restringidas | Seguridad — Autenticidad | Pendiente | Pendiente |
-| `PC-010` | C (ISO 25010) | Modularidad arquitectónica del backend (`src/`) y frontend (`js/modules/`) | Mantenibilidad — Modularidad | Pendiente | Pendiente |
-| `PC-011` | C (ISO 25010) | Analizabilidad del código refactorizado en 3 módulos muestreados | Mantenibilidad — Analizabilidad | Pendiente | Pendiente |
-| `PC-012` | C (ISO 25010) | Capacidad para ser probado: ejecución de `npm run check`, `npm test` y QA | Mantenibilidad — Testabilidad | Pendiente | Pendiente |
-| `PC-013` | C (ISO 25010) | Adaptabilidad multi-dispositivo en 4 resoluciones (1920, 1366, 768, 390 px) | Flexibilidad — Adaptabilidad | Pendiente | Pendiente |
-| `PC-014` | C (ISO 25010) | Compatibilidad multi-navegador (≥2 navegadores) y escalabilidad visual | Flexibilidad — Adaptabilidad/Escalabilidad | Pendiente | Pendiente |
+| `P-001` | A (V1→V2) | Registro exitoso con 3 consentimientos y perfil inicial Aprendiz | HU-001, HU-009 | Aprobado | No requerida |
+| `P-002` | A (V1→V2) | Inicio de sesión y visibilidad de Moderación/Administración por rol | HU-001 | Aprobado | No requerida |
+| `P-003` | A (V1→V2) | Rechazo de correo duplicado y de acceso administrativo no autorizado | HU-001 | Aprobado | No requerida |
+| `P-004` | A (V1→V2) | Creación de comunidad con asistente de tres pasos y propietario | HU-002 | Aprobado | No requerida |
+| `P-005` | A (V1→V2) | Invitar y aceptar colaborador agrícola con permisos granulares | HU-002 | Aprobado | No requerida |
+| `P-006` | A (V1→V2)* | Bloqueo de nombre de comunidad repetido y gestión ajena por colaborador | HU-002 | Aprobado | No requerida |
+| `P-007` | A (V1→V2) | Alta de especie caliente con señalética roja y suelo compatible | HU-003 | Aprobado | No requerida |
+| `P-008` | A (V1→V2) | Filtros combinados por cualidad térmica, suelo y texto en catálogo | HU-003 | Aprobado | No requerida |
+| `P-009` | A (V1→V2) | Rechazo de altitud mínima superior a máxima en catálogo | HU-003 | Aprobado | No requerida |
+| `P-010` | A (V1→V2)* | Registro completo de huerto en asistente, estado PENDIENTE y cuadrícula | HU-004 | Aprobado | No requerida |
+| `P-011` | A (V1→V2)* | Recomendaciones por suelo Arcilloso vs. Arenoso contra Tabla 1 MSP 2017 | HU-004 | Aprobado | No requerida |
+| `P-012` | A (V1→V2) | Rechazo de superficie 0 o 450 m² sin perder selecciones | HU-004 | Aprobado | No requerida |
+| `P-013` | A (V1→V2) | Plantar una especie en casilla disponible del huerto virtual 2D | HU-005 | Aprobado | No requerida |
+| `P-014` | A (V1→V2) | Visualización fenológica y filtros del tablero 2D (escritorio y móvil) | HU-005 | Aprobado | No requerida |
+| `P-015` | A (V1→V2)* | Corrección de `selectedPlant` y rechazo HTTP 409 en casilla ocupada | HU-005 | Aprobado | No requerida |
+| `P-016` | A (V1→V2)* | Evidencia agrícola en fase lunar óptima con factor 1.25x | HU-006 | Aprobado | No requerida |
+| `P-017` | A (V1→V2) | Registro fuera de fase lunar con advertencia educativa y factor 1.00 | HU-006 | Aprobado | No requerida |
+| `P-018` | A (V1→V2)* | Bloqueo de evidencia ausente, >5 MB (mensaje claro) o PDF renombrado | HU-006, HU-016 | Aprobado | No requerida |
+| `P-019` | A (V1→V2) | Aprobación de evidencia y actualización de puntos, nivel y ranking PRJ | HU-007 | Aprobado | No requerida |
+| `P-020` | A (V1→V2) | Aprobación de huerto por Administrador MSP y publicación en ranking | HU-007 | Aprobado | No requerida |
+| `P-021` | A (V1→V2) | Bloqueo de autovalidación y rechazo sin observación obligatoria | HU-007 | Aprobado | No requerida |
+| `P-022` | B (Func. V2) | Mapa interactivo del Ecuador con huertos, filtros y ficha emergente | HU-008 | Aprobado (con obs. `BUG-001`) | No requerida |
+| `P-023` | B (Func. V2) | Validación estricta de los 3 consentimientos obligatorios en registro | HU-009 | Aprobado | No requerida |
+| `P-024` | B (Func. V2) | Registro de las 8 labores MSP + horas trabajadas (0.25–12 h) | HU-010 | Aprobado | No requerida |
+| `P-025` | B (Func. V2) | Huerto virtual 2D con tipo de huerto, cerca específica y ciclo de crecimiento | HU-011 | Aprobado | No requerida |
+| `P-026` | B (Func. V2) | Gamificación integral: horas, misiones/retos, niveles, insignias y PRJ | HU-012 | Aprobado | No requerida |
+| `P-027` | B (Func. V2) | Foro «La Asamblea» con reportes, moderación MSP y AuditLog | HU-013 | Aprobado | No requerida |
+| `P-028` | B (Func. V2) | Bodega «El Resguardo» con 4 categorías (incl. IMPLEMENTOS) y etiqueta 100 g | HU-014 | Aprobado | No requerida |
+| `P-029` | B (Func. V2) | Enseñanza de saberes ancestrales, usos medicinales y fuentes oficiales | HU-015 | Aprobado | No requerida |
+| `P-030` | B (Func. V2) | Propuesta comunitaria de plantas y autorización por Administrador MSP | HU-017 | Aprobado | No requerida |
+| `P-031` | B (Func. V2) | Mini-catálogo dinámico del huerto y rotación de ciclos con historial | HU-018 | Aprobado | No requerida |
+| `PC-001` | C (ISO 25010) | Operabilidad del flujo principal de extremo a extremo | Interacción — Operabilidad | Aprobado | No requerida |
+| `PC-002` | C (ISO 25010) | Protección contra errores y conservación de datos en 4 formularios | Interacción — Protección contra errores | Aprobado | No requerida |
+| `PC-003` | C (ISO 25010) | Doble personalidad visual y enfoque «jugable» comunitario vs. Admin MSP | Interacción — Involucramiento | Aprobado | No requerida |
+| `PC-004` | C (ISO 25010) | Inclusividad: modo claro/oscuro, legibilidad/contraste y teclado (`Tab`) | Interacción — Inclusividad | Aprobado (con obs. `BUG-003`/`BUG-004`) | No requerida |
+| `PC-005` | C (ISO 25010) | Ausencia de fallos y cero errores no controlados (`Uncaught`) en consola | Fiabilidad — Ausencia de fallos | Aprobado | No requerida |
+| `PC-006` | C (ISO 25010) | Disponibilidad de `/api/health` y estabilidad ante recargas sucesivas | Fiabilidad — Disponibilidad | Aprobado | No requerida |
+| `PC-007` | C (ISO 25010) | Confidencialidad: cookie `HttpOnly`, HTTPS y cero exposición de claves | Seguridad — Confidencialidad | Aprobado | No requerida |
+| `PC-008` | C (ISO 25010) | Integridad: anti-autovalidación, firma binaria de imagen y stock no negativo | Seguridad — Integridad | Aprobado | No requerida |
+| `PC-009` | C (ISO 25010) | Autenticidad y autorización RBAC: rechazo HTTP 403 en rutas restringidas | Seguridad — Autenticidad | Aprobado | No requerida |
+| `PC-010` | C (ISO 25010) | Modularidad arquitectónica del backend (`src/`) y frontend (`js/modules/`) | Mantenibilidad — Modularidad | Aprobado | No requerida |
+| `PC-011` | C (ISO 25010) | Analizabilidad del código refactorizado en 3 módulos muestreados | Mantenibilidad — Analizabilidad | Aprobado | No requerida |
+| `PC-012` | C (ISO 25010) | Capacidad para ser probado: ejecución de `npm run check`, `npm test` y QA | Mantenibilidad — Testabilidad | Aprobado | No requerida |
+| `PC-013` | C (ISO 25010) | Adaptabilidad multi-dispositivo en 4 resoluciones (1920, 1366, 768, 390 px) | Flexibilidad — Adaptabilidad | Reprobado (`BUG-002`) | Pendiente fix `BUG-002` |
+| `PC-014` | C (ISO 25010) | Compatibilidad multi-navegador (≥2 navegadores) y escalabilidad visual | Flexibilidad — Adaptabilidad/Escalabilidad | Aprobado | No requerida |
 
 *\* Casos marcados con asterisco corresponden a los 6 casos problemáticos de V1 corregidos rigurosamente para V2.*
 
@@ -96,7 +96,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-001_registro_aprendiz.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y API en https://kawsapacha.ejedigital.io con cuenta nueva `qa.visual.maria.2026121701@epn.edu.ec` marcando los 3 consentimientos. HTTP 201, cuenta creada con `role=USUARIO`, `level=APRENDIZ`, `points=0`, sin exponer contraseña en JSON y cookie `kawsapacha_session` emitida con `HttpOnly; Secure; SameSite=Lax`. | Reprobado ( ) / Aprobado (X) | `evidencias/P-001_registro_aprendiz.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Solo si Ciclo 1 fue Reprobado; de lo contrario: No requerida]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-001_regresion.png` |
 
 ---
@@ -124,7 +124,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-002_login_usuario.png`, `evidencias/P-002_login_admin.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en producción con cuenta `USUARIO` (sin acceso a `Administración`) y con cuenta `ADMINISTRADOR` (`Administración del prototipo · Administrador · Oficial`), comprobando el despliegue del espacio de trabajo y la pestaña `Administración` exclusiva del rol `ADMINISTRADOR`. | Reprobado ( ) / Aprobado (X) | `evidencias/P-001_registro_aprendiz.png`, `evidencias/P-002_login_admin.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-002_regresion.png` |
 
 ---
@@ -151,7 +151,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-003_correo_duplicado.png`, `evidencias/P-003_acceso_403.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en producción: registro con correo duplicado rechazado con HTTP 409 (`Ya existe un registro duplicado o la casilla seleccionada ya está ocupada.`) sin duplicar cuenta; petición de `USUARIO` a `GET /api/admin/plantas/propuestas` rechazada con HTTP 403 (`No tienes permisos suficientes para realizar esta acción.`). | Reprobado ( ) / Aprobado (X) | Verificado en `test_iso25010_v2.mjs` y API producción |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-003_regresion.png` |
 
 ---
@@ -178,7 +178,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-004_crear_comunidad.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y API: se creó `Comunidad QA Visual 2026` (Barrial, tel `0987654321`) con asistente de 3 pasos; HTTP 201, `ownerId` asignado al creador y visible bajo `Mis comunidades (Propietario)` con controles de Bodega, Integrantes e Invitar. | Reprobado ( ) / Aprobado (X) | `evidencias/P-004_crear_comunidad.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-004_regresion.png` |
 
 ---
@@ -205,7 +205,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-005_invitacion_aceptada.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en producción: invitación enviada con perfil `AGRICULTURAL_COLLABORATOR` (HTTP 201), listada en bandeja de invitaciones pendientes (`1`) y aceptada por el colaborador (`PATCH /api/invitaciones/:id/responder`, HTTP 200: `Te has unido a Comunidad QA Maria...`) sin transferir `ownerId`. | Reprobado ( ) / Aprobado (X) | Verificado en suite funcional sobre producción |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-005_regresion.png` |
 
 ---
@@ -234,7 +234,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-006_nombre_duplicado.png`, `evidencias/P-006_colaborador_403.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Corrección V1 verificada en producción: intento de crear comunidad con nombre exacto duplicado rechazado con HTTP 409; colaborador invitado intentando enviar invitaciones en comunidad ajena rechazado con HTTP 403 (`Solo el propietario de la comunidad o el administrador pueden enviar invitaciones.`). | Reprobado ( ) / Aprobado (X) | Verificado en producción (V1-H01 cerrado) |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-006_regresion.png` |
 
 ---
@@ -261,7 +261,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-007_alta_planta_caliente.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado como `ADMINISTRADOR` registrando la especie real `Tipo andino (Sunfo)` (`Minthostachys mollis · Lamiaceae`) con cualidad `CALIENTE`, `1500 – 3400 m s. n. m.`, ciclo largo (6 meses), foto botánica real y suelos `Limoso · Arenoso · Margoso`. Publicada con señalética roja `Cálida` y `Estado de ficha: aprobada`. | Reprobado ( ) / Aprobado (X) | `evidencias/P-007_alta_planta_caliente.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-007_regresion.png` |
 
 ---
@@ -289,7 +289,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-008_filtros_catalogo.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome sobre `#plantas`: filtros combinados `Frescas / frías` + `Suelo Arcilloso` + texto `menta` redujeron de 15 especies a `1 especie coincidente` (`Menta`, `Mentha × piperita`). Al limpiar filtros se restauraron las 15 especies completas. | Reprobado ( ) / Aprobado (X) | `evidencias/P-008_filtros_catalogo.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-008_regresion.png` |
 
 ---
@@ -315,7 +315,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-009_altitud_invalida.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado como `ADMINISTRADOR` ingresando altitud mínima `3500 m` y máxima `2000 m` con los demás campos obligatorios completos. El sistema bloqueó el guardado y mostró el mensaje claro en español `La altitud mínima no puede superar a la máxima.` sin registrar la planta. | Reprobado ( ) / Aprobado (X) | `evidencias/P-009_altitud_invalida.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-009_regresion.png` |
 
 ---
@@ -344,7 +344,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-010_wizard_huerto.png`, `evidencias/P-010_huerto_pendiente_grid.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Corrección V1 verificada en Chrome y API: recorrido completo del configurador creando `Huerto QA Visual Cerca Viva` (`24 m²`, `Margoso`, `Cerca viva`, `Goteo`, `Compost`, `3×4`); HTTP 201, estado inicial `PENDIENTE` y matriz `3×4` renderizada. | Reprobado ( ) / Aprobado (X) | `evidencias/P-010_huerto_pendiente_grid.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-010_regresion.png` |
 
 ---
@@ -372,7 +372,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-011_suelo_arcilloso.png`, `evidencias/P-011_suelo_arenoso.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Corrección V1 verificada en Paso 3 del configurador: `Arcilloso` desplegó *Llantén, Matico, Menta, Toronjil* y al cambiar a `Arenoso` actualizó a *Caléndula, Cedrón, Hierbaluisa, Orégano, Romero, Ruda, Sábila* acorde a Tabla 1 MSP 2017 (se registró observación menor `BUG-003` por dos registros de Toronjil heredados de V1). | Reprobado ( ) / Aprobado (X) | `evidencias/P-011_suelo_arcilloso.png`, `evidencias/P-011_suelo_arenoso.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-011_regresion.png` |
 
 ---
@@ -399,7 +399,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-012_area_0_y_450.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Verificado en Chrome y API: `0 m²` y `450 m²` fueron bloqueados (HTTP 400: `Área: debe estar entre 1 y 400.` y validación en formulario `El valor debe ser inferior o igual a 400`) conservando todos los campos previos (`Pichincha`, `Tumbaco`, coordenadas). | Reprobado ( ) / Aprobado (X) | `evidencias/P-012_area_0_y_450.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-012_regresion.png` |
 
 ---
@@ -426,7 +426,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-013_siembra_casilla_A1.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y API: se sembró `Caléndula` en casilla libre `A1` (`SURCOS`, `SEMILLAS`); HTTP 201, etapa inicial `PREPARACION`, tarjeta renderizada en tablero 2D sin duplicados. | Reprobado ( ) / Aprobado (X) | `evidencias/P-025_huerto_cerca_viva.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-013_regresion.png` |
 
 ---
@@ -453,7 +453,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-014_tablero_filtros_desktop.png`, `evidencias/P-014_tablero_movil.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Verificado en Chrome: tablero 2D muestra distintivo térmico (verde/fresca), etapa fenológica, barra de progreso (`25%`) y controles de acción en escritorio y vista móvil. | Reprobado ( ) / Aprobado (X) | `evidencias/P-025_huerto_cerca_viva.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-014_regresion.png` |
 
 ---
@@ -480,7 +480,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-015_sin_error_selectedPlant.png`, `evidencias/P-015_colision_409.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Corrección V1 verificada en Chrome y `test_iso25010_v2.mjs`: cero errores `selectedPlant is not defined` en consola; intento de segunda siembra en casilla ocupada `A1` rechazado con HTTP 409 (`Esta casilla ya tiene un cultivo registrado.`) preservando intacto el cultivo original. | Reprobado ( ) / Aprobado (X) | `evidencias/P-025_huerto_cerca_viva.png` + salida `test_iso25010_v2.mjs` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-015_regresion.png` |
 
 ---
@@ -507,7 +507,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-016_modal_labor_optima.png`, `evidencias/P-016_pendiente_factor_125.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Corrección V1 verificada en producción con foto PNG válida en fase vigente `WINAK_KILLA` + labor óptima `SIEMBRA` (`2.5 h`): HTTP 201, estado `PENDIENTE`, `lunarOptimal=true`, `factor=1.25` (+25 %), sin acreditar puntos hasta validación. | Reprobado ( ) / Aprobado (X) | Verificado en ejecución real sobre producción (V1-H05 cerrado) |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-016_regresion.png` |
 
 ---
@@ -535,7 +535,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-017_fuera_fase_factor_100.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en producción con foto PNG válida en fase `WINAK_KILLA` + labor no óptima `PREPARACION`: HTTP 201, estado `PENDIENTE`, `lunarOptimal=false`, `factor=1.00`. | Reprobado ( ) / Aprobado (X) | Verificado en ejecución real sobre producción |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-017_regresion.png` |
 
 ---
@@ -562,7 +562,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-018_sin_foto.png`, `evidencias/P-018_mayor_5mb.png`, `evidencias/P-018_pdf_falso.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Corrección V1 verificada en producción: sin foto HTTP 400 (`Adjunta una fotografía en formato JPG, PNG o WEBP (máximo 5 MB).`); imagen `5.3 MB` HTTP 413 con mensaje completo en español (`La fotografía supera el tamaño máximo permitido de 5 MB. Reduce su tamaño o selecciona otra imagen (JPG, PNG o WEBP).`, sin `Error 413` crudo); PDF renombrado a `.jpg` HTTP 400 (`El archivo no corresponde a una imagen JPG, PNG o WEBP válida.`). | Reprobado ( ) / Aprobado (X) | Verificado en `test_iso25010_v2.mjs` y prueba de archivo 5.3 MB (V1-H06 cerrado) |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-018_regresion.png` |
 
 ---
@@ -589,7 +589,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-019_aprobacion_puntos_prj.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en producción: propietario distinto del colaborador aprobó la evidencia óptima con `2.5 h` (`PATCH /api/actividades/:id/validar-maestro`, HTTP 200), cambiando a `APROBADA` y acreditando `16.5` puntos (base lunar 1.25x + bono horas) al colaborador. | Reprobado ( ) / Aprobado (X) | Verificado en ejecución real sobre producción |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-019_regresion.png` |
 
 ---
@@ -615,7 +615,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-020_aprobar_huerto_ranking.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado como `ADMINISTRADOR`: se aprobó `Huerto QA Visual Cerca Viva` (`Comunidad QA Visual 2026`), cambiando de `PENDIENTE` a `ACTIVO` (evento `Validación de huerto: Estado ACTIVO` en `AuditLog`) y apareciendo publicado en el Ranking Nacional Justo ordenado descendentemente por `Índice PRJ`. | Reprobado ( ) / Aprobado (X) | `evidencias/P-020_aprobar_huerto_ranking.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-020_regresion.png` |
 
 ---
@@ -643,7 +643,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-021_bloqueo_autovalidacion.png`, `evidencias/P-021_rechazo_sin_obs.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en producción: intento de autovalidación del propietario rechazado con HTTP 403 (`Por transparencia comunitaria, no puedes autovalidar tus propias evidencias.`); intento de rechazo con observación vacía rechazado con HTTP 400 (`El rechazo debe incluir una observación.`), manteniendo estados y puntos intactos. | Reprobado ( ) / Aprobado (X) | Verificado en ejecución real sobre producción |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-021_regresion.png` |
 
 ---
@@ -674,7 +674,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-022_mapa_ecuador.png`, `evidencias/P-022_mapa_popup.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y API: `GET /api/huertos/mapa` público devolvió HTTP 200 (131 ms, 7 huertos); filtro por `Pichincha` mostró 5 pines y el popup desplegó todos los datos técnicos. Se registró hallazgo menor `BUG-001` (opción `Pichincha` y `PICHINCHA` duplicadas por sensibilidad a mayúsculas). | Reprobado ( ) / Aprobado (X) | `evidencias/P-022_mapa_ecuador.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-022_regresion.png` |
 
 ---
@@ -703,7 +703,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-023_consentimiento_faltante.png`, `evidencias/P-023_registro_3_consentimientos.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y `test_iso25010_v2.mjs`: omitir cualquiera de los 3 consentimientos bloqueó el registro (HTTP 400 y toast `Debes aceptar los términos y condiciones, la política de uso de datos personales y las reglas de participación del foro para registrarte.`) conservando todos los campos escritos; al marcar los 3 se completó con HTTP 201. | Reprobado ( ) / Aprobado (X) | `evidencias/P-023_consentimiento_faltante.png`, `evidencias/P-001_registro_aprendiz.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-023_regresion.png` |
 
 ---
@@ -730,7 +730,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-024_labores_v2_horas.png`, `evidencias/P-024_rango_horas_invalido.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en producción: `BANO_PLANTAS`, `LIMPIEZA`, `SECADO` y `EMPAQUETADO` con foto PNG válida y `hoursWorked=1.5` devolvieron HTTP 201; intentos inválidos `hoursWorked=0` y `hoursWorked=15` fueron rechazados con HTTP 400. | Reprobado ( ) / Aprobado (X) | Verificado en ejecución real sobre producción |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-024_regresion.png` |
 
 ---
@@ -757,7 +757,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-025_huerto_cerca_viva.png`, `evidencias/P-025_ciclo_crecimiento.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome: el tablero 2D del huerto con `CERCA_VIVA` renderizó el borde perimetral verde rayado de cerca viva, ficha de tipología `En tierra`, y la tarjeta de `Caléndula` mostró barra/etapa visible de crecimiento (`25%`). (Se anotó detalle ortográfico menor `Preparacion` sin tilde en `BUG-003`). | Reprobado ( ) / Aprobado (X) | `evidencias/P-025_huerto_cerca_viva.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-025_regresion.png` |
 
 ---
@@ -784,7 +784,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-026_misiones_xp_insignias.png`, `evidencias/P-026_ranking_actualizado.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y producción: acreditación de puntos + bono de horas (`16.5 pts`), actualización automática del reto `Sembrador Ancestral` a `1 / 2 (50%)` tras sembrar y visualización correcta del Ranking Nacional Justo (`7` huertos activos ordenados por PRJ). | Reprobado ( ) / Aprobado (X) | `evidencias/P-026_misiones_xp_insignias.png`, `evidencias/P-026_ranking_actualizado.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-026_regresion.png` |
 
 ---
@@ -812,7 +812,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-027_reporte_foro.png`, `evidencias/P-027_moderacion_admin_audit.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Flujo completo ejecutado en producción: publicación y reporte de usuario (rechazo `<8` caracteres HTTP 400 y creación válida HTTP 201), atención por `ADMINISTRADOR` aplicando `OCULTAR` con nota formal de moderación y verificación en `Registro de auditoría` (`Moderación de foro aplicada · Action: OCULTAR`). | Reprobado ( ) / Aprobado (X) | `evidencias/P-027_reporte_foro.png`, `evidencias/P-027_moderacion_admin_audit.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-027_regresion.png` |
 
 ---
@@ -839,7 +839,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-028_bodega_implementos.png`, `evidencias/P-028_stock_negativo_y_etiqueta.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y API: `GET /api/bodega/categorias` devolvió las 4 categorías incluyendo `IMPLEMENTOS`; se creó `Guantes QA` en `Implementos y Equipos Auxiliares` (cantidad `5`), salida de `2` actualizó stock a `3`, salida de `10` fue rechazada con HTTP 400 (`Stock insuficiente: disponible 3 unidades, intentas retirar 10 unidades.`) y se generó lote de secado + etiqueta `100 g` con HTTP 200. | Reprobado ( ) / Aprobado (X) | `evidencias/P-028_bodega_implementos.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-028_regresion.png` |
 
 ---
@@ -869,7 +869,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-029_saberes_ancestrales.png`, `evidencias/P-029_fuentes_oficiales.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome sobre `#saberes`: visibles la advertencia sanitaria permanente, clasificación térmica cálidas/frías, calendario lunar Killa (4 fases), buenas prácticas MSP 2017 y bibliografía IEEE completa (MSP 2017, MAIS-FCI, LOPDP, ISO/IEC 25010:2023 y créditos Wikimedia). | Reprobado ( ) / Aprobado (X) | `evidencias/P-029_saberes_ancestrales.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-029_regresion.png` |
 
 ---
@@ -899,7 +899,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-030_propuesta_pendiente.png`, `evidencias/P-030_autorizacion_msp_catalogo.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Flujo completo ejecutado en producción: `Maria Alquinga QA` propuso `Borraja Visual QA` (`Borrago visual-20261217`), creada en estado `PENDIENTE` y oculta al público; luego `ADMINISTRADOR` la aprobó (`Propuesta de planta revisada (MSP) · Decision: APROBADA` en `AuditLog`) y apareció publicada en el Catálogo General (`17 especies registradas`, `Validación editorial registrada`, `Estado de ficha: aprobada`). | Reprobado ( ) / Aprobado (X) | `evidencias/P-030_propuesta_pendiente.png`, `evidencias/P-030_autorizacion_msp_catalogo.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-030_regresion.png` |
 
 ---
@@ -928,7 +928,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-031_rotacion_casilla.png`, `evidencias/P-031_historial_puntos_intactos.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutado en Chrome y `test_iso25010_v2.mjs`: desde `Mis Plantas Activas (1)` se ejecutó `Finalizar ciclo / Rotar` en `A1` (`Caléndula` → `Manzanilla`, nota `Fin de ciclo QA`, HTTP 200). `A1` pasó a `Manzanilla` y `Historial de Ciclos (1)` conservó `Caléndula` archivada sin perder puntos ni actividades. | Reprobado ( ) / Aprobado (X) | `evidencias/P-031_rotacion_casilla.png`, `evidencias/P-031_historial_puntos_intactos.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/P-031_regresion.png` |
 
 ---
@@ -959,7 +959,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-001_operabilidad_flujo.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Recorrido completo en Chrome (registro → comunidad → configurador de huerto → siembra en tablero 2D → rotación) completado de forma continua sin callejones sin salida ni errores de navegación. | Reprobado ( ) / Aprobado (X) | `evidencias/P-001_registro_aprendiz.png`, `evidencias/P-025_huerto_cerca_viva.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-001_regresion.png` |
 
 ---
@@ -985,7 +985,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-002_proteccion_4_formularios.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Verificado en 4 formularios/operaciones en producción: registro sin consentimiento (datos conservados + toast claro), huerto `450 m²` (datos conservados + mensaje de rango `1–400`), foto `>5 MB` (HTTP 413 en español sin `Error 413` crudo) y casilla ocupada `A1` (HTTP 409 claro). | Reprobado ( ) / Aprobado (X) | `evidencias/P-023_consentimiento_faltante.png`, `evidencias/P-012_area_0_y_450.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-002_regresion.png` |
 
 ---
@@ -1011,7 +1011,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-003_modo_comunidad_jugable.png`, `evidencias/PC-003_modo_admin_msp.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Verificado el contraste visual real entre la experiencia comunitaria «jugable» (`body.kp-mode-community`: tablero 2D con cerca viva, barras de ciclo, misiones/retos y XP) y el panel formal sobrio del Administrador MSP (`body.kp-mode-msp`: tablas institucionales limpias de moderación y auditoría `Rol: Administrador MSP`). | Reprobado ( ) / Aprobado (X) | `evidencias/P-025_huerto_cerca_viva.png`, `evidencias/P-026_misiones_xp_insignias.png`, `evidencias/P-027_moderacion_admin_audit.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-003_regresion.png` |
 
 ---
@@ -1036,7 +1036,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-004_modo_claro.png`, `evidencias/PC-004_modo_oscuro_teclado.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Alternancia Modo claro / Modo oscuro verificada con contraste legible en todas las vistas principales. Se documentaron observaciones menores en `REPORTE_DEFECTOS_V2.md` (`BUG-003` botón de tema duplicado en vistas públicas y `BUG-004` avisos DevTools sobre `for`/`id` y `autocomplete`). | Reprobado ( ) / Aprobado (X) | `evidencias/PC-004_modo_claro.png`, `evidencias/PC-004_modo_oscuro_teclado.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-004_regresion.png` |
 
 ---
@@ -1061,7 +1061,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-005_consola_sin_errores.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Auditoría de consola DevTools durante todo el recorrido completo en Chrome sobre producción: `0` errores `Uncaught`, `0` promesas rechazadas sin capturar y `0` violaciones CSP. | Reprobado ( ) / Aprobado (X) | Auditado vía Chrome DevTools Console (`0 Uncaught`, `0 CSP`) |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-005_regresion.png` |
 
 ---
@@ -1087,7 +1087,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-006_api_health_recargas.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | 5 llamadas consecutivas a `GET https://kawsapacha.ejedigital.io/api/health` devolvieron 5/5 HTTP 200 `{ ok: true }` con tiempos de `107 ms` a `412 ms` y sesión estable tras navegación/recargas. | Reprobado ( ) / Aprobado (X) | Verificado en `test_iso25010_v2.mjs` y serie 5× `/api/health` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-006_regresion.png` |
 
 ---
@@ -1114,7 +1114,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-007_cookie_httponly_https.png`, `evidencias/PC-007_network_sin_password.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Verificado en producción HTTPS: certificado TLS activo, cookie `kawsapacha_session` emitida con `HttpOnly; Secure; SameSite=Lax`, cabeceras Helmet presentes (`CSP` activa, `X-Powered-By` oculto) y cero campos `password`/`passwordHash` en respuestas JSON. | Reprobado ( ) / Aprobado (X) | Verificado en DevTools Network (`Set-Cookie`) y `test_iso25010_v2.mjs` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-007_regresion.png` |
 
 ---
@@ -1139,7 +1139,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-008_integridad_controles.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Verificados los 3 controles de integridad en producción: anti-autovalidación bloqueada (HTTP 403), archivo `.pdf` renombrado a `.jpg` rechazado por Magic Bytes (HTTP 400) y salida de bodega mayor al stock bloqueada (HTTP 400). | Reprobado ( ) / Aprobado (X) | Verificado en `test_iso25010_v2.mjs` y pruebas API producción |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-008_regresion.png` |
 
 ---
@@ -1169,7 +1169,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-009_rbac_401_403.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Verificado en producción: ruta protegida sin sesión devolvió HTTP 401; cuenta `USUARIO` invocando `/api/admin/plantas/propuestas` y gestión de comunidad ajena devolvieron HTTP 403 con mensajes claros en español. | Reprobado ( ) / Aprobado (X) | Verificado en `test_iso25010_v2.mjs` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-009_regresion.png` |
 
 ---
@@ -1195,7 +1195,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real sobre develop integrado]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-010_modularidad_github.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Auditada la estructura real de `develop` (`b3cdfe5`): `codigo-v2/src/` modularizado en `config/`, `middlewares/`, `routes/` (12 archivos de rutas), `controllers/`, `services/` y `domain.js` (`server.js` reducido a 11 líneas); `codigo-v2/public/js/modules/` con 11 módulos ES por dominio. | Reprobado ( ) / Aprobado (X) | Auditoría directa de repositorio `codigo-v2/src/` y `public/js/modules/` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-010_regresion.png` |
 
 ---
@@ -1224,7 +1224,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real sobre develop integrado]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-011_analizabilidad_muestra.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Muestreo realizado sobre 3 archivos refactorizados: `src/middlewares/errorHandler.js` (16 líneas, mapeo limpio 413/409/404/500), `src/domain.js` (reglas MSP/lunares/permisos comentadas) y `public/js/modules/map-ecuador.js` (proyección calibrada y comentada, indentación uniforme de 2 espacios, sin secretos). | Reprobado ( ) / Aprobado (X) | Revisión directa de código fuente en `develop` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-011_regresion.png` |
 
 ---
@@ -1251,7 +1251,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real sobre entorno V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-012_npm_check_y_test.png`, `evidencias/PC-012_script_iso25010.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Ejecutados localmente y contra producción: `npm.cmd run check` → `Syntax check OK` (exit 0); `npm.cmd test` → `14/14` pruebas unitarias aprobadas (`fail 0`); `node tests/quality/test_iso25010_v2.mjs` contra producción → `15/15` checks sin admin aprobados (`FAIL=0`). | Reprobado ( ) / Aprobado (X) | Salida real verificada de `npm.cmd run check`, `npm.cmd test` y `test_iso25010_v2.mjs` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-012_regresion.png` |
 
 ---
@@ -1277,7 +1277,7 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-013_escritorio_1920.png`, `evidencias/PC-013_laptop_1366.png`, `evidencias/PC-013_tableta_768.png`, `evidencias/PC-013_celular_390.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Evaluado en 4 resoluciones reales en Chrome: Escritorio `1920×1080`, Laptop `1366×768` y Tableta `768×1024` sin desbordamientos horizontales; en **Celular `390×844`** la barra superior no colapsa a menú hamburguesa y recorta parcialmente el botón derecho `Ingresar →` (registrado como `BUG-002` en `REPORTE_DEFECTOS_V2.md`). | Reprobado (X) / Aprobado ( ) | `evidencias/PC-013_escritorio_1920.png`, `evidencias/PC-013_laptop_1366.png`, `evidencias/PC-013_tableta_768.png`, `evidencias/PC-013_celular_390.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-013_regresion.png` |
 
 ---
@@ -1302,5 +1302,5 @@
 
 | Ciclo | Fecha | Responsable | Resultados obtenidos | Dictamen | Capturas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Ciclo 1 | 14-diciembre-2026 | María Alquinga | *[Pendiente de ejecución real en la aplicación V2]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-014_chrome_edge.png`, `evidencias/PC-014_firefox_escalabilidad.png` |
+| Ciclo 1 | 16-diciembre-2026 | María Alquinga | Flujos clave verificados en **2 navegadores distintos** (**Google Chrome** y **Mozilla Firefox**): carga consistente de estilos, Mapa del Ecuador (`131 ms` con 7+ huertos activos y popup completo en Firefox), catálogo y tablero 2D con múltiples cultivos sin errores ni congelamientos. | Reprobado ( ) / Aprobado (X) | `evidencias/P-022_mapa_ecuador.png`, `evidencias/PC-014_firefox_escalabilidad.png` |
 | Ciclo 2 (Regresión) | 15-diciembre-2026 | María Alquinga | *[Pendiente si aplica regresión]* | Reprobado ( ) / Aprobado ( ) | `evidencias/PC-014_regresion.png` |
